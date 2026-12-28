@@ -168,10 +168,8 @@ func _oath_fx(key,location,width,phase,mod=Color.WHITE):
 func _oath_backdrop(home):
  if home:
   draw_texture_rect_region(getres("maps/willowbrook.jpg"),Rect2(0,0,1600,900),Rect2(1000,689,1600,900))
-  draw_rect(Rect2(0,0,1600,900),Color("f3bb540b"))
  else:
   bg("audience")
-  draw_rect(Rect2(0,0,1600,900),Color("11062620"))
 
 func _oath_hero(i):
  var t=oath_time

@@ -289,7 +289,9 @@ func honor_card(index,x,y):
    if progress>0:fade_rect(Rect2(x+540,y+132,147.0*progress/goal,9),"ffe4a1","c48731")
 
 func honors_screen():
- desk_header("Achievements",["honor_back"],"Guild Ledger" if honor_origin=="ledger" else "Village","council",.76)
+ desk_header("Achievements",["honor_back"],"Guild Ledger" if honor_origin=="ledger" else "Village","council",0)
+ draw_rect(Rect2(0,822,1600,78),DARK)
+ draw_line(Vector2(65,822),Vector2(1535,822),EDGE,1.4)
  for j in HONOR_TABS.size():
   var cx=800+(j-(HONOR_TABS.size()-1)*.5)*246
   tree_button(HONOR_TABS[j],cx,175,222,61,["honor_tab",j],j==honor_tab)
@@ -327,7 +329,9 @@ func journal_screen():
  tree_button("All monsters",433,53,211,53,["find_foes","bestiary"])
 
 func sightings_screen():
- desk_header("Monster Guide",["sight_back"],"Achievements" if sight_origin=="honors" else "Field Journal","guild",.8)
+ desk_header("Monster Guide",["sight_back"],"Achievements" if sight_origin=="honors" else "Field Journal","guild",0)
+ draw_rect(Rect2(0,108,1600,77),DARK)
+ draw_rect(Rect2(0,788,1600,112),DARK)
  var group=HUNTS[sight_category]
  var discovered=sightings_for(group)
  var sorted=[]

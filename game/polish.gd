@@ -69,7 +69,6 @@ func party_portrait(j,count,id,lv,hp,life,charge,on,action):
  var r=Rect2(x,y,314,121)
  var hovered=r.has_point(get_local_mouse_position())
  var trim=Color("ffda7a") if on or hovered else Color("a48758")
- if on:aura(r.get_center(),245,147,Color("ffad3954"))
  bevel(r.grow(4),12,Color("0a0713"),Color("fff2ab") if on else Color("120e1a"),1.8)
  bevel(r,9,Color("351e18") if on else Color("24202a"),trim,2)
  fade_rect(r.grow(-6),"503220" if on else "26212c","100d16")

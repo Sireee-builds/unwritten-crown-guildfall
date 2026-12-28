@@ -92,7 +92,6 @@ func music_landscape() -> void:
   0:
    var birds=Vector2(fposmod(age*52+124,2050)-108,101+52*sin(age*.3))+shift
    draw_texture_rect_region(tex("codex/menu_anim/birds"),Rect2(birds,Vector2(95,95)),Rect2(int(age*5)%4*128,0,128,128),Color(.53,.4,.4,.88))
-   image_at("codex/menu_anim/cloud_0",175+137*sin(age*.066),175,475,153,Color(1,.92,.86,.43))
   1:
    village_light(Vector2(1272,704)+shift,180,.54+.09*sin(age*3.1))
    for i in 29:
@@ -111,7 +110,6 @@ func music_landscape() -> void:
   var alpha=.43+.37*sin(age*1.65+i)
   aura(p,13,13,Color(1,.65,.13,.53*alpha))
   draw_circle(p,1+i%2,Color(1,.97,.65,alpha))
- aura(Vector2(800,423),653,785,Color(.045,.016,.086,.91))
  fade_rect(Rect2(0,757,1600,143),"0d061100","080611df")
 
 func title_actions():
@@ -161,10 +159,6 @@ func tree_button(label,x,y,w,h,action,chosen=false,enabled=true):
  var texture=tex("ui/kit/button_tree_main" if chosen and label!="Back" else "ui/kit/button_tree")
  var tint=Color(1.24,1.19,1.09) if chosen else Color(1.09,1.06,1.05)
  if not enabled:tint=Color(.63,.6,.65)
- if chosen:
-  var alpha=.4+.09*sin(age*3.7)
-  aura(Vector2(x,y),w*.74,h*1.06,Color(1,.6,.14,alpha))
-  for side in [-1,1]:aura(Vector2(x+side*(w-h)*.5,y),h*.94,h*.94,Color(1,.61,.13,alpha))
  var tw=texture.get_width()
  var th=texture.get_height()
  var edge=round(h*1.04)
@@ -182,8 +176,7 @@ func title_screen():
  title_landscape()
  var drop=13*pow(1.0-minf(1,at_title/.84),2)
  image_at("brand/logo",800,176+drop+1.6*sin(age*1.38),496,331)
- if backdrop>=0:aura(Vector2(800,355),436,65,Color(.05,.02,.08,.8))
- txt(OATH_LINE,800,355,22,LIGHT)
+ ink(OATH_LINE,Vector2(800,355),22,LIGHT)
  var opts=title_actions()
  for j in 7:
   var item=opts[j]

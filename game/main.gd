@@ -457,7 +457,6 @@ func forge_strip():
  guild_box(Rect2(227,734,117,111))
  var tier=gear_tier(v)
  var tint=RARITY_COLORS[tier]
- aura(Vector2(286,790),78,78,Color(tint,.34))
  bevel(Rect2(233,740,105,99),8,Color(tint,.05),tint,1.6)
  if k==1:
   image_at(loadout_icon(selected,2),285,774,78)
@@ -605,7 +604,6 @@ func forge_details():
   var col=Color("90cdef") if i!=3 else GOLD
   if i:draw_line(Vector2(1000,y-54),Vector2(1526,y-54),Color("69513c"),1)
   bevel(Rect2(1005,y-40,80,80),10,Color("110e19"),col)
-  aura(Vector2(1045,y),40,40,Color(col,.27))
   draw_texture_rect_region(tex("guild/fx/"+key),Rect2(Vector2(1045,y)-size*.5,size),Rect2(fr[0],fr[1],fr[2],fr[3]),Color(1.6,1.6,1.6))
   txt(skill_name.capitalize(),1104,y-18,22,LIGHT,-1)
   txt(str(CD[i]).trim_suffix(".0")+" s",1518,y-18,17,col,1)
@@ -1305,11 +1303,6 @@ func village():
  draw_texture_rect_region(getres("maps/willowbrook.jpg"),Rect2(0,0,1600,900),Rect2(cam,Vector2(1600,900)))
  estate_exterior(-cam,1.0)
  recovery_exterior(-cam,1.0)
- for l in town.lamps:
-  var p=pair(l)-cam
-  if Rect2(-60,-60,1720,1020).has_point(p):aura(p,66,79,Color(1,.66,.21,.12+.08*sin(age*6+l[0])))
- var flame=pair(town.portal)-cam
- aura(flame,74,119,Color(.65,.29,1,.29+.16*sin(age*3)))
  var fountain=pair(town.fountain)-cam
  var frame=int(age*9)%16
  draw_texture_rect_region(tex("environments/kingdom/props/fountain"),Rect2(fountain-Vector2(97.5,187.9),Vector2(195,187.9)),Rect2((frame%4)*192,int(frame/4)*185,192,185))
@@ -2005,7 +1998,6 @@ func gear_confirm():
   var locked=fitted_locked(id,slot) if j==0 else spare_locked(item)
   var label="Equipped" if j==0 else ("Storage" if estate_source else "Backpack")
   txt(label+("   •   Locked" if locked else ""),x,333,19,GOLD if locked else SUB)
-  aura(Vector2(x,420),98,92,Color(RARITY_COLORS[grade],.27))
   image_at(loadout_icon(id,slot,grade),x,417,117)
   txt(RARITIES[grade]+"  +"+str(rank),x,510,22,RARITY_COLORS[grade],0,true)
  draw_line(Vector2(766,416),Vector2(834,416),GOLD,3,true)
@@ -2229,7 +2221,6 @@ func estate_inventory():
   var current=item_rank(item[0],item[1])
   var rank=spare_rank(item)
   txt(RARITIES[grade]+"  +"+str(rank),x,211,22,tint,0,true)
-  aura(Vector2(x,286),101,86,Color(tint,.33))
   image_at(loadout_icon(item[0],item[1],grade),x,287,112)
   gear_lock_control(x+122,287,spare_locked(item),["estate","lock"])
   var armor=item[1] in [1,2,3]

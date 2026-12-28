@@ -1099,7 +1099,6 @@ func battlefield():
  bg(arena_map)
  if mode==6:tower_art(tower_theme(tier),age,tier)
  if mode in [1,2,3]:dress_floor(mode+4,tier)
- if mode in [4,5]:draw_rect(Rect2(0,0,1600,900),Color("180c1721"))
  if shake>0:draw_set_transform(Vector2(randf_range(-3,3),randf_range(-2,2)))
  var units=team+foes
  units.sort_custom(func(l,r):return l.p.y<r.p.y)
@@ -1252,8 +1251,6 @@ func dress_floor(style,floor_no):
   for x in [left,right]:aura(Vector2(x,rear-52),94,81,Color(light,.13+.05*sin(age*2)))
 
 func tower_art(style:int,clock_time:float,floor_no:int):
- if style in [1,2,4]:
-  draw_rect(Rect2(0,0,1600,900),Color("100b2424"))
  dress_floor(style,floor_no)
  for side in [0,1]:
   var x=61 if side==0 else 1518

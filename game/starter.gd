@@ -40,7 +40,6 @@ func starter_screen() -> void:
   var slot:=Rect2(x-99,y-99,198,260)
   var chosen:bool=i==starter_pick
   var lit:bool=chosen or slot.has_point(get_local_mouse_position())
-  if chosen:aura(Vector2(x,y),158,160,Color(1,.57,.19,.64))
   framed_face(i,x,y,188 if lit else 174,lit)
   if chosen:
    jewel(x,y-99,9,GOLD,Color("74412f"),2)
@@ -54,7 +53,6 @@ func starter_screen() -> void:
  outlined(NAMES[id],1250,229,37,GOLD)
  txt(ROLE[id],1250,274,21,LIGHT)
  var feet:=Vector2(1250,492)
- aura(feet-Vector2(0,100),165,151,Color(.69,.34,.18,.39))
  oval(feet,97,24,Color("080515a0"))
  ring(feet,90,Color("edb464b0"))
  hero(id,feet,Vector2.DOWN,"stand",-1,1.26)

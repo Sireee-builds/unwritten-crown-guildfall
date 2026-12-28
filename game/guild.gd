@@ -225,7 +225,6 @@ func ledger_screen():
   var r=Rect2(x,y,674,279)
   var hot=r.has_point(get_local_mouse_position())
   guild_box(r,hot,hot)
-  aura(Vector2(x+112,y+136),167,174,Color(1,.65,.15,.19))
   image_at("chronicle/"+entry[1],x+112,y+139+sin(age*1.8+i)*3,154)
   txt(entry[2],x+227,y+74,32,GOLD,-1,true)
   txt(entry[3],x+227,y+137,19,LIGHT,-1)
