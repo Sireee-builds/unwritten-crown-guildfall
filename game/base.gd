@@ -81,7 +81,6 @@ func music_init():
   if song!=null:song.loop=true
   channel.stream=song
   music_players.append(channel)
- if not OS.has_feature("web") and DisplayServer.get_name()!="headless":music_unlock()
 
 func _exit_tree():
  for channel in music_players:

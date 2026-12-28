@@ -49,17 +49,26 @@ func music_key(k):
 const OATH_LINE="The crown betrayed us. Our oath is to each other."
 var exit_choice=0
 
-# Keep the visual rotation separate from audio preferences and Journey saves.
-# -1 is the layered village. The other indices match the four track covers.
+# -1 opens Willowbrook at dusk with Road to Aurelis. Other scenes and
+# their soundtrack files share the same index.
 var backdrop: int = -1
 
 func _ready() -> void:
  super._ready()
  title_index=1 if save_data.begun else 0
- if developer_tools:return
+ if not developer_tools:rotate_title_pair()
+ # Resolve the scene first, so native playback never starts the previous
+ # visit's track. Web playback still waits for a click or key press.
+ if not OS.has_feature("web") and DisplayServer.get_name()!="headless":music_unlock()
+
+func rotate_title_pair() -> void:
  var visits:=ConfigFile.new()
  if visits.load(audio_path()+".scene")==OK:
   backdrop=wrapi(int(visits.get_value("title","last",-2))+1,-1,MUSIC_FILES.size())
+ # A launch must preserve a zero music level. Explicit track selection
+ # uses choose_music(), which can turn music back on.
+ music_choice=maxi(0,backdrop)
+ audio_save()
  remember_scene()
 
 func remember_scene() -> void:
@@ -235,7 +244,7 @@ func volume_row(name,action,value,x,y,step):
  txt(str(value*10)+"%",x+10*step+117,y,22,GOLD,1)
 
 func music_screen():
- menu_header("Music Themes","Choose a track to use its illustration. The title scene changes on each visit.",["music_back"])
+ menu_header("Music Themes","The title scene and music change together on each visit. Pick a track to switch both.",["music_back"])
  tree_button("Village scene",1396,61,286,60,["village_scene"],backdrop==-1)
  for i in 4:
   var y=217+127*i

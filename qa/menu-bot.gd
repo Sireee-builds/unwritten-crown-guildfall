@@ -100,12 +100,39 @@ func require_title(active):
   check(has(action),"title needs "+str(action))
  if active:check(has(["launch",false]),"active journey needs Continue")
 
+func check_soundtrack(expected:int, silent:bool=false):
+ # Trigger the same unlock as the first browser input. Let all fades settle
+ # and check real player streams, not just the title caption.
+ var event=InputEventKey.new()
+ event.keycode=KEY_SHIFT
+ event.pressed=true
+ a._input(event)
+ for tick in 16:a.music_update(.05)
+ check(a.music_choice==expected,"correct track selected for scene "+str(a.backdrop))
+ var track_names=["theme_1","theme_2","festival_1","festival_2"]
+ var live=a.music_players.filter(func(channel):return channel.playing)
+ if silent:
+  check(live.is_empty(),"no music plays after a muted or zero-volume launch")
+ elif check(live.size()==1,"one playing stream for scene "+str(a.backdrop)):
+  check(live[0].stream.resource_path.ends_with("/"+track_names[expected]+".ogg"),"audible track matches artwork")
+  check(live[0].volume_db>-80,"matched track faded in")
+ var cfg=ConfigFile.new()
+ check(cfg.load(a.audio_path())==OK and cfg.get_value("audio","theme",-1)==expected,"stored track matches scene")
+
 func visits():
  check(a.backdrop==-1,"first visit uses layered village")
+ check_soundtrack(0)
  for expected in [0,1,2,3,-1]:
   await boot()
   check(a.backdrop==expected,"rotate title scene once per visit")
-  check(a.music_choice==0,"changing artwork does not change soundtrack preference")
+  check_soundtrack(maxi(0,expected))
+ a.set_music_volume(0)
+ await boot()
+ await boot()
+ check(a.backdrop==1 and a.music_volume==0,"zero music volume survives a scene change")
+ check_soundtrack(1,true)
+ a.set_music_volume(7)
+ check_soundtrack(1)
  if not await click(["music_menu"],"music"):return
  for i in 4:
   if not await click(["choose_music",i],"music"):return
@@ -152,7 +179,8 @@ func first_open():
  if not await click(["title"],"title"):return
  check(FileAccess.file_exists(a.audio_path()),"preferences saved")
  await boot()
- check([a.music_choice,a.music_volume,a.fx_volume,a.voice_volume,a.muted]==[2,3,6,8,true],"all settings persisted across restart")
+ check([a.music_choice,a.music_volume,a.fx_volume,a.voice_volume,a.muted]==[3,3,6,8,true],"track advances with the illustration while mix levels and mute persist")
+ check_soundtrack(3,true)
  check(not a.save_data.begun,"settings do not start a journey")
  print("Title, credits, audio navigation and settings reload completed.")
 
@@ -266,7 +294,7 @@ func campaigns():
  if not await choose(4):return
  if not await click(["load_slot"],"village"):return
  check(a.journey==4 and a.save_data.gold==1004,"load across pages")
- check([a.music_choice,a.music_volume,a.fx_volume,a.voice_volume,a.muted]==[2,3,6,8,true],"preferences survive journey changes")
+ check([a.music_choice,a.music_volume,a.fx_volume,a.voice_volume,a.muted]==[maxi(0,a.backdrop),3,6,8,true],"matched music and mix settings survive journey changes")
  if not await esc("title"):return
  if not await click(["launch",false],"village"):return
  a.enter("help")

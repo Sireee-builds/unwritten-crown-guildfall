@@ -9,7 +9,7 @@ After an update, reload with Ctrl+F5. If the link stops responding after a resta
 - Open **Backpack** on a dungeon victory screen, press **I** in the village or open **Armory → Details → Backpack**. Select a drop, choose **Equip**, check the change and confirm. The item goes to its named guildmate, including heroes in reserve. The old item returns to the same backpack space with its precise rank, even if the backpack is full.
 - At **My Home → Manage items**, choose a stored item to equip it directly. Keep one backpack slot free for the old item. If your backpack is full, deposit something first.
 - Each armor piece adds 4% of base health per rank. Individual swaps leave the other two pieces alone. The smith upgrades all three equipped pieces together up to rank 15. Weapon ranks add attack and accessories improve skills.
-- Select **Music** from the title screen or **Help** in the village. Choose one of the four tracks using a click or keys 1–4. Adjust music alone with the volume bar or arrow keys. **Mute all** silences the whole game. **Settings** lets you change music, sound effects and voices independently. The matching illustration appears on the title screen. Select **Village scene** to return to the layered village. Each launch advances the background while preserving the audio settings. The browser needs a click or keypress to start playback. The theme and sound settings persist across journeys.
+- Select **Music** from the title screen or **Help** in the village. Choose one of the four tracks using a click or keys 1–4. Adjust music alone with the volume bar or arrow keys. **Mute all** silences the whole game. **Settings** lets you change music, sound effects and voices independently. The matching illustration appears on the title screen. Select **Village scene** to return to the layered village. Each launch advances both the scene and its track. The default village opens with **Road to Aurelis**. The four illustrations use **Road to Aurelis**, **Moonlit Crossing**, **Lantern Reel** and **River Fair** in order. On the web, click or press a key to start playback. A muted mix or music volume of zero stays silent when you reopen the game.
 
 ## Where to begin
 
@@ -105,7 +105,7 @@ Use **qa/Run-bots.cmd** to repeat the twelve Godot 4.7.2 test suites with isolat
 | Combat | 225 simulated battles | 2,206 |
 | Home | Save migration, item transfers, upgrades, capacity limits, selling and salvage | 2,558 |
 | Equipment | Dungeon drops, five gear slots, old gear, save compatibility and stat changes | 388 |
-| Title menu | 21 layouts, button bounds, restarts, manual checkpoints, eight Journeys and restore copies | 1,907 |
+| Title menu | 21 layouts, scene and track rotation, mute, manual checkpoints, eight Journeys and restore copies | 1,956 |
 | Music | Looping, crossfades, dialogue volume, reloads and controls | 2,729 |
 
-All twelve suites passed 79,141 checks in development. The combat simulator uses a simple rotation. Its results do not predict a human player’s win rate.
+All twelve suites passed 79,190 checks in development. The combat simulator uses a simple rotation. Its results do not predict a human player’s win rate.

@@ -1,5 +1,12 @@
 # Guildfall patch notes
 
+## Matching title music
+
+- Each launch now pairs the rotating illustration with its soundtrack before playback starts. Willowbrook opens with Road to Aurelis. The next four visits show the four track illustrations in order.
+- The music, voice and effects levels carry over. Muting the game or turning music down to zero keeps it silent through the next launch.
+- The updated [Music screen](docs/screenshots/music.jpg) explains the rotation. Pick a different track at any time to switch its artwork and music together.
+- All twelve Godot suites passed 79,190 checks. The menu tests verify the playing audio file, the number of active tracks and silent restarts.
+
 ## Eight beginnings in Willowbrook
 
 - Start a new Journey with any guildmate. Preview all eight portraits, animated stances and skills before confirming. Back cancels the selection without creating a new save.

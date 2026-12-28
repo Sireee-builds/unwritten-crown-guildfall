@@ -16,7 +16,9 @@ Select **New Game** and click a portrait or use **1–8**. Preview the hero’s 
 
 ## Title menu
 
-The first visit opens on Willowbrook at dusk. On each new launch the title moves through **Road to Aurelis**, **Moonlit Crossing**, **Lantern Reel** and **River Fair**, then returns to Willowbrook. This changes the scenery while keeping your preferred soundtrack. Choose **Music** to hear a track and see its illustration immediately. **Village scene** restores Willowbrook.
+The first visit opens on Willowbrook at dusk with **Road to Aurelis**. Later launches cycle through the four illustrations, each with its matching soundtrack, then return to Willowbrook. Your volume levels and mute setting stay the same. In a browser, click or press a key to start playback.
+
+Select **Music** to change the song and scene together. **Village scene** restores the animated village with lighting that suits the current track.
 
 **Settings** adjusts music, voices and effects separately. **Credits** lists the artists, tools, engine and typefaces over the moving landscape. In the browser, **Exit** stops play and offers a way back without closing the tab.
 
