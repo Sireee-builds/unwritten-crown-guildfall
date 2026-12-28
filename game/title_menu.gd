@@ -183,7 +183,9 @@ func title_screen():
   tree_button(item[0],item[2],item[3],440 if j<3 else 188,76 if j<3 else 53,item[1],j==title_index,item[1][0]!="no_journey")
  if save_data.begun and age>=until:
   var id=save_data.party[0]
-  outlined("Journey %d   •   %s   Lv. %d"%[journey,NAMES[id],level(id)],800,750,19)
+  var player=save_data.player_name
+  var byline=player+"   •   " if player!=NAMES[id] else ""
+  ink("Journey %d   •   %s%s   Lv. %d"%[journey,byline,NAMES[id],level(id)],Vector2(800,750),19,LIGHT)
  var color=GOLD if title_index==7 else LIGHT
  melody_bars(38,855)
  txt("Music   •   "+SCENES[music_choice]+("   (muted)" if muted or music_volume==0 else ""),100,854,18,color,-1)
@@ -374,7 +376,9 @@ func load_journey(manual):
 
 func save_details(data,manual,y):
  guild_box(Rect2(743,y-119,747,272),not manual)
- txt("Manual save" if manual else "Autosave",1118,y-79,29,GOLD,0,true)
+ var save_title="Manual save" if manual else "Autosave"
+ if data.is_empty():txt(save_title,1118,y-79,29,GOLD,0,true)
+ else:txt(save_title+"   •   "+player_label(data),1118,y-79,25,GOLD)
  if data.is_empty():
   txt("No manual save yet" if manual else "No autosave available",1118,y+4,25,LIGHT)
   if manual:txt("Use Save Game on the title screen or in the Field Guide.",1118,y+60,18,SUB)
@@ -407,7 +411,8 @@ func save_list():
    var lead_id=int(data.party[0])
    framed_face(lead_id,195,y,72)
    txt("Journey %d"%n,255,y-16,24,LIGHT,-1,true)
-   txt("%s   •   Tower floor %d"%[NAMES[lead_id],data.get("tower",1)],255,y+17,18,SUB,-1)
+   var detail="%s   •   Tower floor %d"%[player_label(data),data.get("tower",1)]
+   txt(detail,255,y+17,fitted_text_size(detail,395,18),SUB,-1)
   else:txt("Journey %d"%n,255,y,22,LIGHT,-1,true)
   if n==journey:txt("Current",645,y-16,18,GOLD,1)
   mark(area,["pick_slot",n])

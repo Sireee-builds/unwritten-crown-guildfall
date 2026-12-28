@@ -103,7 +103,7 @@ func _cast_oath():
   var lines=OATH_EXCHANGES[oath_starter][j]
   var speaker="The Necromancer" if beat==1 else NAMES[oath_starter]
   oath_lines[beat].append_array([speaker,lines[0],lines[1],8 if beat==1 else oath_starter])
- oath_lines[6][2]=oath_lines[6][2]%NAMES[oath_starter]
+ oath_lines[6][2]=oath_lines[6][2]%clean_player_name(save_data.get("player_name",""),oath_starter)
 
 func begin_intro():
  _cast_oath()

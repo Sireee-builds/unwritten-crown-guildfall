@@ -36,6 +36,7 @@ func _process(dt):
 func _input(e):
  if e is InputEventMouseMotion and screen in ["title","exit_prompt"]:menu_pointer(e.position)
  if ((e is InputEventMouseButton or e is InputEventKey) and e.pressed) or (e is InputEventScreenTouch and e.pressed):music_unlock()
+ if screen=="starter" and starter_input(e):return
  if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and e.pressed:
   tap(e.position)
  if not e is InputEventKey or not e.pressed or e.echo:return
@@ -205,6 +206,7 @@ func tap(p):
   if p.y>112 and p.y<742:battle_tap(p)
  else:super.tap(p)
 func enter(target):
+ if screen=="starter" and target!="starter":close_player_name()
  halt_walk()
  if target in ["roster","shop","quests"] and screen!="fight":
   if screen in ["village","guild","dungeons","arena","campaign"]:nav_origin=screen
@@ -896,12 +898,15 @@ func execute(a):
   "new_game":
    starter_pick=0
    enter("starter")
+   prepare_player_name()
   "preview_starter":preview_starter(a[1])
   "begin_journey":
    if screen!="starter":return
    if qa:profile(false)
    if save_data.begun:choose_journey(journey_count+1)
    if not set_starter(starter_pick):return
+   save_data.player_name=clean_player_name(name_input.text if is_instance_valid(name_input) else "",starter_pick)
+   close_player_name()
    save_data.begun=true
    persist()
    selected_q=0

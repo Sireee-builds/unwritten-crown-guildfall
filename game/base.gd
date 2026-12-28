@@ -164,11 +164,29 @@ func choose_journey(n):
  slots.set_value("slots","current",journey)
  if slots.save(slots_path())!=OK:notify("Could not remember this Journey.")
  profile(false)
+const PLAYER_NAME_LIMIT=16
+var name_spaces=RegEx.create_from_string("[\\p{Z}\\p{Cc}\\p{Cf}]+")
+func clean_player_name(value,founder:int) -> String:
+ var player=""
+ if value is String:
+  player=name_spaces.sub(value," ",true).strip_edges().left(PLAYER_NAME_LIMIT).strip_edges()
+ if not player.is_empty():return player
+ return NAMES[founder] if founder>=0 and founder<NAMES.size() else NAMES[0]
+
+func player_label(data) -> String:
+ return clean_player_name(data.get("player_name",""),int(data.get("starter",0)))
+
+func fitted_text_size(label:String,available:float,preferred:int) -> int:
+ while preferred>12 and sans.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,preferred).x>available:
+  preferred-=1
+ return preferred
+
 func set_starter(id:int) -> bool:
  # Only a fresh Journey can choose its free recruit. Changing the party
  # leader later must leave both the founder and purchased slots intact.
  if qa or save_data.get("begun",true) or id<0 or id>=NAMES.size():return false
  save_data.starter=id
+ save_data.player_name=NAMES[id]
  save_data.party=[id]
  save_data.owned=[id]
  save_data.slots=1
@@ -195,6 +213,7 @@ func profile(test):
   for j in save_data[k].size():
    save_data[k][j]=int(save_data[k][j])
  if save_data.starter<0 or save_data.starter>=NAMES.size():save_data.starter=0
+ save_data.player_name=player_label(save_data)
  save_data.campaign=clampi(save_data.campaign,0,8)
  init_holdings()
  reset_day()
@@ -385,8 +404,11 @@ func village_overlay():
  var lead=save_data.party[0]
  image_at("guild/ui/companion_frame",192,72,348,107)
  framed_face(lead,72,72,91)
- txt(NAMES[lead],126,49,25,LIGHT,-1,true)
- txt("Lv. "+str(level(lead)),343,48,18,GOLD,1)
+ var player=save_data.player_name
+ var named=player!=NAMES[lead]
+ txt(NAMES[lead],126,40 if named else 49,23 if named else 25,LIGHT,-1,true)
+ txt("Lv. "+str(level(lead)),343,40 if named else 48,18,GOLD,1)
+ if named:txt(player,235,67,fitted_text_size(player,215,17),SUB)
  bar(134,87,201,15,(save_data.xp[lead]%600)/600.0,Color("4fd4af"))
  txt(str(save_data.xp[lead]%600)+" / 600 XP" if level(lead)<100 else "MAX",234,94,14)
  mark(Rect2(20,21,343,98),["go","roster"])

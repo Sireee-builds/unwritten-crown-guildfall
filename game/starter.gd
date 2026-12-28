@@ -12,9 +12,67 @@ const STARTER_STYLE=[
 ]
 var starter_pick: int = 0
 
+var name_input: LineEdit
+const NAME_AREA=Rect2(301,780,449,57)
+
+func prepare_player_name():
+ if not is_instance_valid(name_input):
+  name_input=LineEdit.new()
+  name_input.name="PlayerName"
+  name_input.max_length=PLAYER_NAME_LIMIT
+  name_input.alignment=HORIZONTAL_ALIGNMENT_CENTER
+  name_input.clear_button_enabled=true
+  name_input.caret_blink=true
+  name_input.add_theme_font_override("font",sans)
+  name_input.add_theme_font_size_override("font_size",23)
+  name_input.add_theme_color_override("font_color",LIGHT)
+  name_input.add_theme_color_override("font_placeholder_color",Color("ac9c91"))
+  name_input.add_theme_color_override("caret_color",GOLD)
+  name_input.add_theme_color_override("selection_color",Color("8c3744"))
+  for state in ["normal","focus"]:name_input.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+  add_child(name_input)
+  name_input.position=NAME_AREA.position
+  name_input.size=NAME_AREA.size
+ name_input.clear()
+ name_input.placeholder_text=NAMES[starter_pick]
+ name_input.show()
+
+func close_player_name():
+ if is_instance_valid(name_input):
+  name_input.release_focus()
+  name_input.hide()
+
+func starter_input(e):
+ if not is_instance_valid(name_input) or not name_input.visible:return false
+ if e is InputEventMouseButton and e.pressed:
+  if NAME_AREA.has_point(e.position):return true
+  name_input.release_focus()
+ if not e is InputEventKey or not e.pressed:return false
+ if e.keycode==KEY_TAB or (name_input.has_focus() and e.keycode in [KEY_ESCAPE,KEY_ENTER,KEY_KP_ENTER]):
+  if not e.echo:
+   if name_input.has_focus():name_input.release_focus()
+   else:name_input.grab_focus()
+  get_viewport().set_input_as_handled()
+  return true
+ # Leave navigation, numbers and spaces to the editor while it has focus.
+ return name_input.has_focus()
+
+func draw_player_name():
+ if not is_instance_valid(name_input):return
+ var active=name_input.has_focus()
+ var border=GOLD if active or NAME_AREA.has_point(get_local_mouse_position()) else EDGE
+ txt("Your name",187,808,23,GOLD,0,true)
+ bevel(NAME_AREA.grow(6),10,Color("100c18"),border,2)
+ bevel(NAME_AREA.grow(1),7,Color.TRANSPARENT,Color(border,.42),1)
+ for x in [NAME_AREA.position.x-6,NAME_AREA.end.x+6]:jewel(x,808,6,border)
+ txt("%d / %d"%[name_input.text.length(),PLAYER_NAME_LIMIT],831,808,17,SUB)
+ var hint="Enter to finish typing. Leave blank to use "+NAMES[starter_pick]+"." if active else "1–8 to choose a hero     •     Tab to edit your name     •     Enter to begin"
+ txt(hint,493,866,18,SUB)
+
 func preview_starter(id: int) -> void:
  if screen!="starter" or id<0 or id>=NAMES.size():return
  starter_pick=id
+ if is_instance_valid(name_input):name_input.placeholder_text=NAMES[id]
  say(id,"start_1",true)
 
 func starter_key(key: Key) -> void:
@@ -47,7 +105,7 @@ func starter_screen() -> void:
   txt(NAMES[i],x,y+113,25,GOLD if chosen else LIGHT,0,true)
   txt(ROLE[i],x,y+144,17,SUB)
   mark(slot,["preview_starter",i])
- txt("Choose with 1–8 or the arrow keys. Press Enter to begin.",492,816,18,SUB)
+ draw_player_name()
  var id:int=starter_pick
  guild_box(Rect2(956,175,587,681),true)
  outlined(NAMES[id],1250,229,37,GOLD)
