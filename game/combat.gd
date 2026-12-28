@@ -19,22 +19,42 @@ func tactic_for(id):
  return clampi(int(prefs[id]),0,2) if id>=0 and id<prefs.size() else 0
 const QUESTS=["The North Road","A Stolen Banner","Shadow at the Ruins"]
 const DROPS=[6400,2800,4100]
+# The village board, guild desk, encounter and payout all read these contracts.
+const CONTRACTS=[
+ {"level":1,"xp":350,"repeat":650,"power":1.0,"goal":"Clear the hounds and defeat the wolf.","waves":[["field_hound","field_hound"],["mountain_wolf"]]},
+ {"level":5,"xp":550,"repeat":1050,"power":1.85,"goal":"Recover the banner from the troll chief.","waves":[["orc_fighter","orc_shaman"],["orc_fighter","troll_chief"]]},
+ {"level":10,"xp":750,"repeat":1475,"power":3.2,"goal":"Defeat the fallen champion in the ruins.","waves":[["shadow_assassin","skeleton_warrior"],["skeleton_warrior","fallen_champion"]]}]
+func quest_gold(i):
+ return CONTRACTS[i].repeat if (save_data.quests & (1<<i)) else DROPS[i]
+
 const THEME=["Whispering Forest","The Forgotten Vault","Archive of Echoes","The Hollow Depths","Practice Arena","Monster Arena","Endless Tower"]
 # Campaign progress lives on the selected profile. Only first clears advance the road.
 var campaign_index=0
+const SUGGESTED_GEAR=[0,0,1,2,3,5,7,9]
 const CHAPTERS=[
  {"name":"A Bell at Dawn","zone":"Willowbrook","map":"forest","level":1,"power":.9,"gold":6400,"xp":720,"cores":1,"story":"Nell heard boots beyond the mill. Drive off the pack before the grain carts arrive.","waves":[["field_hound","field_hound"],["mountain_wolf"]]},
  {"name":"The Lost Scout","zone":"Pine Hollow","map":"forest","level":3,"power":1.65,"gold":3900,"xp":910,"cores":2,"story":"Kestrel’s scout vanished under the pines. Follow the broken arrows to the raiders’ camp.","waves":[["mountain_wolf","field_hound"],["orc_fighter","orc_shaman"]]},
- {"name":"Iron for the Gate","zone":"The Old Mine","map":"gold","level":5,"power":4.5,"gold":4800,"xp":1190,"cores":3,"story":"The smith needs iron to mend the gate. Clear the mine and wake its stone guardian.","waves":[["rock_beetle","rock_beetle"],["skeleton_warrior","ancient_guardian"]]},
- {"name":"The Empty Wagon","zone":"Ashen Road","map":"forest","level":9,"power":9.5,"gold":5900,"xp":1410,"cores":4,"story":"The missing caravan left a trail of ash. Break the ambush and bring the families home.","waves":[["orc_fighter","orc_shaman"],["orc_fighter","shadow_assassin"],["troll_chief"]]},
- {"name":"A Bitter Spring","zone":"Moonwell","map":"core","level":15,"power":19,"gold":7200,"xp":1700,"cores":5,"story":"A black core poisons the village well. Descend with Liora’s lantern and shatter it.","waves":[["rock_beetle","skeleton_warrior"],["shadow_assassin","orc_shaman"],["abyssal_beast"]]},
- {"name":"The Signal Fire","zone":"Northwatch","map":"xp","level":24,"power":34,"gold":8600,"xp":1980,"cores":6,"story":"The watch has fallen silent. Retake the post and signal the refugees to leave Willowbrook.","waves":[["skeleton_warrior","orc_shaman"],["shadow_assassin","skeleton_warrior","shadow_assassin"],["fallen_champion"]]},
- {"name":"Beyond the River","zone":"Last Crossing","map":"forest","level":34,"power":64,"gold":10800,"xp":2250,"cores":7,"story":"Escort the last wagon across the river. Aurelis has opened its gates to the guild.","waves":[["mountain_wolf","orc_fighter","orc_shaman"],["skeleton_warrior","shadow_assassin"],["orc_shaman","troll_chief"]]},
- {"name":"Home Is Here","zone":"Aurelis","map":"throne","level":45,"power":110,"gold":15000,"xp":3000,"cores":10,"story":"The Crown’s dead have reached the keep. Defend the people who gave your guild a home.","waves":[["skeleton_warrior","shadow_assassin","skeleton_warrior"],["orc_shaman","fallen_champion"],["shadow_assassin","forgotten_king"]]}]
+ {"name":"Iron for the Gate","zone":"The Old Mine","map":"gold","level":5,"power":6.2,"gold":4800,"xp":1190,"cores":3,"story":"Bring two iron caches to the smith. Watch for the guardian beneath the mine.","waves":[["rock_beetle","rock_beetle"],["skeleton_warrior","ancient_guardian"]]},
+ {"name":"The Empty Wagon","zone":"Ashen Road","map":"forest","level":9,"power":19,"gold":5900,"xp":1410,"cores":4,"story":"The missing caravan left a trail of ash. Break the ambush and bring the families home.","waves":[["orc_fighter","orc_shaman"],["orc_fighter","shadow_assassin"],["troll_chief"]]},
+ {"name":"A Bitter Spring","zone":"Moonwell","map":"core","level":15,"power":32,"gold":7200,"xp":1700,"cores":5,"story":"A black core poisons the village well. Stand in the spring to cleanse it.","waves":[["rock_beetle","skeleton_warrior"],["shadow_assassin","orc_shaman"],["abyssal_beast"]]},
+ {"name":"The Signal Fire","zone":"Northwatch","map":"xp","level":24,"power":56,"gold":8600,"xp":1980,"cores":6,"story":"The watch has fallen silent. Retake the post and signal the refugees to leave Willowbrook.","waves":[["skeleton_warrior","orc_shaman"],["shadow_assassin","skeleton_warrior","shadow_assassin"],["fallen_champion"]]},
+ {"name":"Beyond the River","zone":"Last Crossing","map":"forest","level":34,"power":82,"gold":10800,"xp":2250,"cores":7,"story":"Escort the last wagon across the river. Aurelis has opened its gates to the guild.","waves":[["mountain_wolf","orc_fighter","orc_shaman"],["skeleton_warrior","shadow_assassin"],["orc_shaman","troll_chief"]]},
+ {"name":"Home Is Here","zone":"Aurelis","map":"throne","level":45,"power":110,"gold":15000,"xp":3000,"cores":10,"story":"The Crown’s dead have reached the keep. Guard the refugees at the gate.","waves":[["skeleton_warrior","shadow_assassin","skeleton_warrior"],["orc_shaman","fallen_champion"],["shadow_assassin","forgotten_king"]]}]
 
 func campaign_loot(index):
  var ch=CHAPTERS[index]
  return [int(ch.gold*.5),int(ch.xp*.5),0] if index<save_data.campaign else [ch.gold,ch.xp,ch.cores]
+
+func chapter_strength(index):
+ var chapter=CHAPTERS[index]
+ if index<3:return chapter.power
+ # A large level deficit leaves a party vulnerable, without locking entry.
+ # Training the deployed heroes removes this penalty smoothly.
+ var average=0.0
+ for id in save_data.party:average+=level(id)
+ average/=maxi(1,save_data.party.size())
+ var gap=clampf(1.0-average/chapter.level,0.0,1.0)
+ return chapter.power*(1.0+gap*gap*(.34 if index==3 else 1.8))
 
 const SPIRE_GUARDS=["moonfang_wolf","dusk_knight","tempest_lich"]
 const SPIRE_MINIBOSSES=["corrupted_knight","mountain_troll","undead_knight","lava_golem","infernal_knight"]
@@ -153,9 +173,11 @@ func combat(m,rank=1):
  multiplier=1.0
  match mode:
   0:
-   multiplier=[1.0,1.85,3.2][selected_q]
-   win_gold=DROPS[selected_q] if (save_data.quests & (1<<selected_q))==0 else [650,1050,1475][selected_q]
-   win_xp=350+selected_q*200
+   var contract=CONTRACTS[selected_q]
+   multiplier=contract.power
+   waves=contract.waves.size()
+   win_gold=quest_gold(selected_q)
+   win_xp=contract.xp
   1,2,3:
    multiplier=dungeon_strength(m-1,tier)
    win_gold=850*tier if m==1 else 0
@@ -178,7 +200,7 @@ func combat(m,rank=1):
    var chapter=CHAPTERS[campaign_index]
    var loot=campaign_loot(campaign_index)
    waves=chapter.waves.size()
-   multiplier=chapter.power
+   multiplier=chapter_strength(campaign_index)
    win_gold=loot[0]
    win_xp=loot[1]
    win_cores=loot[2]
@@ -231,8 +253,7 @@ func spawn_wave():
  var pack=[]
  match mode:
   0:
-   var packs=[[["field_hound","field_hound"],["mountain_wolf"]],[["orc_fighter","orc_shaman"],["orc_fighter","troll_chief"]],[["shadow_assassin","skeleton_warrior"],["skeleton_warrior","fallen_champion"]]]
-   pack=packs[selected_q][wave-1]
+   pack=CONTRACTS[selected_q].waves[wave-1]
   1,2,3:
    var kind=["skeleton_warrior","field_hound","rock_beetle"][mode-1]
    pack=[kind,kind] if wave==1 else ([kind,["orc_shaman","shadow_assassin","skeleton_warrior"][mode-1],kind] if wave==2 else [BOSSES[mode-1]])
@@ -432,6 +453,10 @@ func hurt(a,amount):
  if a.hp<=0 or a.inv>0:return
  var victim=a.id>=0 and a in team
  if victim:amount*=1.0-.01*equipment_reduction(a.id)
+ # Late campaign waves punish endless healing loops. Pressure resets when
+ # the next wave arrives, so teams with enough damage see little or none.
+ if victim and mode==7 and tier>=4:
+  amount*=1.0+clampf((playtime-wave_started-21.0)*.046,0.0,3.0)
  var damage=maxi(1,int(round(amount*(.36 if a.guard>0 else 1.0))))
  a.hp=max(0.0,a.hp-damage)
  a.flash=.12

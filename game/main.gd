@@ -590,17 +590,18 @@ func quest_menu():
   var done=save_data.quests & (1<<i)
   panel(Rect2(x,190,477,498),i==selected_q)
   draw_texture_rect(getres("maps/"+"forest.jpg"),Rect2(x+10,202,457,208),false,Color(.84,.81,.88))
-  var id=["mountain_wolf","troll_chief","fallen_champion"][i]
+  var contract=CONTRACTS[i]
+  var id=contract.waves.back().back()
   sprite(tex("foes/"+id),beasts[id].stand[int(age*5)%8],Vector2(x+239,393),1.1,false)
   txt(QUESTS[i],x+239,454,29,GOLD,0,true)
-  txt(QUEST_COPY[i],x+239,504,21)
-  txt(["Scout   •   Lv. 1","Veteran   •   Lv. 5","Elite   •   Lv. 10"][i],x+239,548,19,SUB)
-  var coins=[650,1050,1475][i] if done else DROPS[i]
+  txt(contract.goal,x+239,504,19)
+  txt(["Scout","Veteran","Elite"][i]+"   •   Lv. "+str(contract.level),x+239,548,19,SUB)
+  var coins=quest_gold(i)
   txt(("Replay" if done else "First clear")+"   •   "+str(coins)+" gold",x+239,596,21,GREEN)
-  txt(str(350+i*200)+" XP per hero",x+239,641,19,SUB)
+  txt(str(contract.xp)+" XP per hero",x+239,641,19,SUB)
   mark(Rect2(x,190,477,498),["choose",i])
  teamstrip(797)
- txt("Two waves",1023,797,20,SUB)
+ txt("%d waves"%CONTRACTS[selected_q].waves.size(),1023,797,20,SUB)
  cta("Accept Quest",1333,798,373,["start",0])
 func arena_buttons(y):
  for i in 3:crest_button(["practice","monster","tower"][i],MODENAMES[i],350+i*450,y,372,87,["tab",i],arena_tab==i)
@@ -941,7 +942,8 @@ func execute(a):
     upgrade_fitted(selected,j)
     persist()
     notify(NAMES[selected]+"   •   "+GEAR[j]+" +"+str(v+1))
-  "choose":selected_q=a[1]
+  "choose":
+   if a[1]>=0 and a[1]<QUESTS.size():selected_q=a[1]
   "chapter":
    if screen=="campaign":campaign_index=clampi(a[1],0,CHAPTERS.size()-1)
   "tab":arena_tab=a[1]
@@ -1008,20 +1010,20 @@ func guild_sign(x,y,w,caption,detail,icon_path,route,hotspot,highlight):
 
 func guild_mission_strip():
  var cleared=(save_data.quests & (1<<selected_q))!=0
- var reward_gold=[650,1050,1475][selected_q] if cleared else DROPS[selected_q]
+ var reward_gold=quest_gold(selected_q)
  var r=Rect2(212,720,1176,140)
  guild_box(r,true)
  guild_box(Rect2(227,734,117,111))
  image_at("ui/kingdom/crest_ironridge",285,790,94)
  txt("Replay mission" if cleared else "Selected mission",370,754,17,GOLD,-1)
  txt(QUESTS[selected_q],370,792,25,LIGHT,-1,true)
- txt("Lv. %d    •    %d / 4 deployed" % [[1,5,10][selected_q],save_data.party.size()],370,827,18,SUB,-1)
+ txt("Lv. %d    •    %d / 4 deployed" % [CONTRACTS[selected_q].level,save_data.party.size()],370,827,18,SUB,-1)
  draw_line(Vector2(712,744),Vector2(712,835),EDGE,1.3)
  txt("Rewards",746,762,18,GOLD,-1)
  image_at(COIN,764,808,36)
  txt(reward_gold,791,808,20,LIGHT,-1)
  image_at("codex/kit/icons/exp",882,808,36)
- txt("%d XP" % (350+200*selected_q),906,808,20,LIGHT,-1)
+ txt("%d XP" % CONTRACTS[selected_q].xp,906,808,20,LIGHT,-1)
  cta("Accept Mission",1183,790,333,["start",0])
  for side in [-1,1]:
   var p=Vector2(800+side*635,790)
@@ -1810,7 +1812,8 @@ func campaign_card(i):
  fade_rect(Rect2(1124,280,426,67),"100b1500","110c17ef")
  ink("%d waves    •    "%ch.waves.size()+rival.capitalize(),Vector2(cx,323),18,LIGHT,false,4)
  draw_line(Vector2(1120,347),Vector2(1550,347),EDGE,1.4,true)
- txt("Chapter "+CAMPAIGN_NUMBERS[i]+"    •    Lv. "+str(ch.level),cx,381,20,GOLD,0,true)
+ var gear_hint="   •   Gear +%d"%SUGGESTED_GEAR[i] if SUGGESTED_GEAR[i]>0 else ""
+ txt("Chapter "+CAMPAIGN_NUMBERS[i]+"   •   Lv. "+str(ch.level)+gear_hint,cx,381,19,GOLD,0,true)
  var font_size=mini(35,floori(35.0*391.0/maxf(1.0,serif.get_string_size(ch.name,HORIZONTAL_ALIGNMENT_LEFT,-1,35).x)))
  txt(ch.name,cx,426,font_size,LIGHT,0,true)
  draw_line(Vector2(1152,461),Vector2(1522,461),EDGE,1.1,true)
