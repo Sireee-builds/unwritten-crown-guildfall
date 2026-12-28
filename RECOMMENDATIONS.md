@@ -1,6 +1,6 @@
 # Guildfall recommendations
 
-These are proposals for future updates. The order below reflects what I would playtest first.
+The original proposals below are preserved for reference. The [play guide](QA.md) covers the released versions of paired skills, optional bosses, Auto tactics, presets, chapter objectives, gear protection, village repairs, the journal, the Aurelis hall and personal endings. Reunion quests and temporary tower blessings remain proposals.
 
 ## 1. Reunion quests
 
@@ -45,6 +45,6 @@ Award a trophy for the guild hall and a one-time choice of equipment for an owne
 | Later | Tower choices | After each fifth-floor miniboss, pick one temporary blessing for the next five floors. Let players save a default choice for automatic climbs. |
 | Later | Personal endings | Revisit the starter’s opening conflict after Chapter VIII. Liora could lay the captain to rest. Corvin could rewrite the city wards. |
 
-## Suggested first release
+## Proposed reunion quest prototype
 
 Build **The Last Wagon** with the existing characters and one bridge map. If the trial ally and the two costs make sense to players, add the Halla and Garrick combo. Use the same quest structure for the other guildmates after the first two heroes work well together.

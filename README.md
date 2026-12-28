@@ -4,7 +4,33 @@
 
 ![Guildfall title screen at dusk, with an autumn canopy framing the village of Willowbrook](docs/screenshots/title.jpg)
 
-Choose one of eight guildmates to challenge the Fallen Sovereign. Each hero has a different reason to break their oath. After the Archmage saves the guild, your hero wakes in Willowbrook and takes on quests to bring the others home. Recruit the remaining seven with gold, build a party of four and lead them across the river to Aurelis. The campaign spans eight chapters, with daily dungeons, monster battles and the Endless Tower.
+Choose one of eight guildmates to challenge the Fallen Sovereign. Each hero has a different reason to break their oath. After the Archmage saves the guild, your hero wakes in Willowbrook and takes on contracts to fund the guild. Recruit the remaining seven with gold, build a party of four and lead them across the river to Aurelis. The campaign spans eight chapters, with daily dungeons, monster battles and the Endless Tower.
+
+## Building a guild
+
+Open **Party → Auto Tactics** to change how each recruit fights. Save different formations for the campaign, tower and dungeons under **Party Presets**. Press **T** or click the linked portraits’ skill button when two compatible heroes are ready. All pairs share one use per wave.
+
+Press **G** in Willowbrook or select **Guild Ledger** inside the Guild Hall. Send a reserve hero on an expedition, read Oren’s observations, or repair Nell’s mill after completing **The North Road**. The new council room in Aurelis opens after Chapter VII.
+
+| [Party tactics](docs/screenshots/tactics.jpg) | [Three saved formations](docs/screenshots/presets.jpg) |
+| :---: | :---: |
+| ![Individual orders for all eight guildmates](docs/screenshots/tactics.jpg) | ![Different teams for campaign, tower and dungeons](docs/screenshots/presets.jpg) |
+| **Willowbrook contracts** | **Guild Ledger** |
+| ![First-clear gold and XP on all three quest cards](docs/screenshots/quests.jpg) | ![Ledger with expeditions, field journal, village repairs and the council](docs/screenshots/ledger.jpg) |
+| **Expeditions** | **Field Journal** |
+| ![Three routes and a choice of reserve heroes](docs/screenshots/expeditions.jpg) | ![Oren’s field notes about the hound and gear found after victory](docs/screenshots/journal.jpg) |
+| **Restored mill** | **Gear protection** |
+| ![Nell’s repaired mill and Mara’s bread stall](docs/screenshots/mill.jpg) | ![Armor set reduction and individual equipment locks](docs/screenshots/sets.jpg) |
+
+## The road to Aurelis
+
+The map shows the goal, recommended level, gear and payout for each chapter. Protect the people at Ashen Road, cross the river with the last wagon, then defend the refugees. After Chapter VI, challenge the Bell Keeper for a one-time legendary item. After VIII, **Epilogues** opens on your starter’s story.
+
+| Chapter VII | Aurelis Guild Hall |
+| :---: | :---: |
+| ![The party guarding the wagon on the river road](docs/screenshots/escort.jpg) | ![Reserve members gathered beside the map table at sunset](docs/screenshots/council.jpg) |
+| **The Bell Keeper** | **Reserve training** |
+| ![Bell Keeper challenge after earning the clapper](docs/screenshots/keeper.jpg) | ![Training limit in the Aurelis yard](docs/screenshots/training.jpg) |
 
 ## Choose your hero
 
@@ -79,7 +105,7 @@ The game loads the original JPEG backgrounds directly and caches each texture on
 
 ## Development
 
-The source lives in `game/`. The `qa/` directory contains twelve automated suites. With Godot available, run `node run-tests.cjs` from the root. The runner imports assets and uses temporary fixtures for test inventory and audio settings.
+The source lives in `game/`. The `qa/` directory contains 20 automated suites. With Godot available, run `node run-tests.cjs` from the root. The runner imports assets and uses temporary fixtures for test inventory and audio settings.
 
 Development guides used for this update include [dialogue systems](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/dialogue-systems/SKILL.md), [GDScript patterns](https://github.com/alexmeckes/godot-claude-skills) and [Godot testing and exports](https://github.com/Randroids-Dojo/Godot-Claude-Skills).
 

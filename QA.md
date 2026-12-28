@@ -23,11 +23,64 @@ After an update, reload with Ctrl+F5. If the link stops responding after a resta
 - **Save Game** makes a manual checkpoint for the current Journey. Press **H** in the village to save through the Field Guide, or press **Esc** in the village to save on the title screen. Saving again replaces just that Journey’s manual checkpoint.
 - In **Load Game**, select a Journey. Choose **Continue** for its latest autosave or **Restore copy** to open its checkpoint in a new Journey. Both return you to Willowbrook. Browser saves stay in the current browser profile. Clearing site data or ending a private browsing session can remove them.
 
+## Guild Ledger and party orders
+
+- Select **Party → Auto Tactics** to assign Adaptive, Aggressive or Cautious behavior per recruit. Aggressive heroes press the attack. Cautious heroes leave more space and dodge earlier. You can still take direct control.
+- **Party → Party Presets** saves a separate formation for the campaign, tower and dungeons. **Deploy** restores the leader and order. A missing hero, a guildmate on expedition or too few purchased slots leaves the current party unchanged.
+- Press **T** in combat, or use the paired skill button. Switch directly between partners to favor that pair. Both must be alive and free of stun. Auto can trigger the skill. One use is shared across the entire party each wave.
+- Lock a copy of an item in your bag, home storage or **Guildmate Details**. It stays locked through swaps. Unlock before selling, salvaging or upgrading. Matching two or three head, body and foot pieces of the same Uncommon or higher rarity gives **2% or 4%** incoming damage reduction respectively.
+- Open the [Willowbrook Guild Hall](docs/screenshots/willowbrook-hall.jpg) and select **Guild Ledger**, or press **G** in the village. Oren’s **Field Journal** records monster behavior when you encounter it, counters you actually used, and loot from won battles. Practice fights do not add entries.
+- After **The North Road**, pay **4,800 gold** to restore [Nell’s mill](docs/screenshots/restoration.jpg). Mara’s stall supplies 75 XP to each deployed hero once daily. Spending the first bounty on the second slot and another hero leaves the mill for a later visit.
+- After Chapter VII, visit **Aurelis Hall**. Select a reserve to hear from them after the crossing and again after the defense. **Training Yard** costs 1,200 gold for up to 300 reserve XP. It stops one level below the strongest hero currently deployed. **Trophies** displays your Bell Keeper, defense and tower progress.
+
+| Pair | Skill | Effect |
+| --- | --- | --- |
+| Halla and Garrick | Shatter | Stun and spear strike |
+| Halla and Edda | Sunburst | Area damage with burning |
+| Garrick and Torren | Ironclad | Party guard and stun |
+| Kestrel and Nyra | Nightfall | Focused damage against a weakened foe |
+| Corvin and Liora | Stormlight | Cleanse, healing and lightning |
+
+### Expeditions
+
+Send one reserve at a time. Two departures are available per local calendar day. The timer keeps running between sessions using your device clock. Recall forfeits the departure and its rewards. Claiming frees the hero for deployment. Only that hero receives expedition XP.
+
+| Route | Opens | Duration | Gold | XP | Cores |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Pine Hollow | With a reserve | 10 min | 400 | 120 | 0 |
+| Iron Convoy | Clear III | 30 min | 800 | 240 | 1 |
+| Aurelis Watch | Clear VII | 90 min | 1,500 | 420 | 2 |
+
+### Quest Board
+
+Each contract has two waves. The Guild Hall and village board share completion flags. The first-clear bounty is paid once per Journey. Replays pay the listed repeat amount. XP goes to each deployed hero. These fights use no dungeon attempts.
+
+| Contract | Final enemy | First gold | Repeat gold | XP |
+| --- | --- | ---: | ---: | ---: |
+| The North Road | Mountain Wolf | 6,400 | 650 | 350 |
+| A Stolen Banner | Troll Chief | 2,800 | 1,050 | 550 |
+| Shadow at the Ruins | Fallen Champion | 4,100 | 1,475 | 750 |
+
 ## Campaign and Endless Tower
 
 Select **Campaign** above the fountain in the village. Choose a marker on the parchment to see the last enemy, wave count, recommended level and current rewards. Select **Change Party** or press P before the fight. Clearing a chapter opens the next and saves progress. Replays award half the gold and XP, with no additional cores. Retreating or losing leaves the chapter available.
 
-The first six chapters protect Willowbrook and its surrounding roads. Chapter VII escorts the villagers across the river. Chapter VIII defends the keep at Aurelis. These are eight combat chapters with short story briefs. After a battle, Continue returns to the map and Village returns to the hub.
+| Chapter | Recommended level | Gear rank | Goal alongside clearing waves |
+| --- | ---: | ---: | --- |
+| I · A Bell at Dawn | 1 | 0 | Drive off the pack |
+| II · The Lost Scout | 3 | 0 | Reach the scout and stay nearby |
+| III · Iron for the Gate | 5 | +1 | Recover both iron caches |
+| IV · The Empty Wagon | 9 | +2 | Keep the families alive |
+| V · A Bitter Spring | 15 | +3 | Stand in the spring to cleanse it |
+| VI · The Signal Fire | 24 | +5 | Stay by the beacon to light it |
+| VII · Beyond the River | 34 | +7 | Walk with the wagon until it crosses |
+| VIII · Home Is Here | 45 | +9 | Protect the refugees at the gate |
+
+From Chapter IV on, enemies become stronger when your deployed heroes’ average level falls below the recommendation. Enemy damage also increases if a wave lasts longer than 21 seconds. That increase resets each wave. Stay close to a protected objective to absorb pressure from raiders. A loss leaves you free to train, change party or gear, and try again.
+
+After VI, open **Campaign → Bell Keeper**. Stun the Keeper as the bell swings to interrupt a toll. Up to two guards can fight at once. The first victory grants 12,000 gold, 2,400 XP per deployed hero, 10 cores, a trophy and a legendary gear choice for an owned hero. If your bag is full, return later to choose the item. Replays have no payout and the fight costs no dungeon attempts.
+
+After VIII, use **Epilogues** to read [the ending for your starter](docs/screenshots/ending.jpg) or browse the other seven stories.
 
 For **Endless Tower**, choose **Arena → Endless Tower → Climb**. Check the upcoming enemies and rewards before entering. Moonfang Wolves, Dusk Knights and Tempest Liches rotate through the observatory. The fifth floor of each set has a miniboss with a charging attack. The tenth has a boss that casts eruptions under the party. Watch its casting animation and move before it strikes. The first pair is the Corrupted Knight and the Astral Colossus. Health and damage increase as you climb. Floors 1–4 have one opponent. Another joins at floors 5, 10, 15 and 20, up to five at once. Their health and damage scale with floor, party size and average level. There is no daily entry cost for this mode.
 
@@ -77,13 +130,14 @@ Tiers follow the existing saved ranks. Reaching a threshold changes the art and 
 | Village map | M or Map |
 | Visit a stop or talk | Click a building or resident, or press E nearby |
 | During a conversation | 1 or 2 to ask, D to dance, Esc to leave |
-| Party, quests, field guide | P, J, H in the village |
+| Party, quests, field guide, guild ledger | P, J, H, G in the village |
 | Backpack | I in the village, roster, armory or dungeon lobby |
 | Music and sound | Title screen or village Help menu |
 | Change leader or active fighter | 1–4 or click a party portrait |
 | Select enemy | Click the enemy |
 | Approach and attack | Hold Space |
 | Skills | Q, E, R, F or the skill frames |
+| Paired skill | T or the linked skill button |
 | Dodge | Shift or Dodge |
 | Back or pause in normal combat | Esc |
 
@@ -91,21 +145,31 @@ The first click enables browser audio. The story uses written dialogue, characte
 
 ## Automated checks
 
-Use **qa/Run-bots.cmd** to repeat the twelve Godot 4.7.2 test suites with isolated test characters. Run **node build-web.cjs** to export **game** into **web**. New equipment art is in **game/art/gear**.
+Use **qa/Run-bots.cmd** to repeat the 20 Godot 4.7.2 test suites with isolated test characters. Run **node build-web.cjs** to export **game** into **web**. New equipment art is in **game/art/gear**.
 
 | Suite | Coverage | Checks |
 | --- | --- | --- |
-| Village | 8 homes, 13 residents, 26 answers, 13 dances, 5 venues, 200 equipment images and 30 purchases | 14,868 |
-| Interface | 147 screen states, hit areas, controls, equipment routing and dungeon entry | 25,645 |
+| Village | 8 homes, 13 residents, 26 answers, 13 dances, 5 venues, 200 equipment images and 30 purchases | 19,303 |
+| Interface | 147 screen states, hit areas, controls, equipment routing and dungeon entry | 26,292 |
 | Starter story | Eight perspectives, speaker portraits, cue timing, rescue and legacy saves | 788 |
 | Starter battles | Recruitment, saved leaders and 384 first quest and chapter battles | 467 |
 | Prologue | 60-second fight and hero orders | 87 |
-| Controls | Auto, Pause, countdown, defeat, scaling, 100 tower layouts and 80 room previews | 21,035 |
-| Campaign | 8 chapters, replay rewards, 17 campaign battles and enemy assets across 50 tower floors | 6,463 |
-| Combat | 225 simulated battles | 2,206 |
-| Home | Save migration, item transfers, upgrades, capacity limits, selling and salvage | 2,558 |
+| Controls | Auto, Pause, countdown, defeat, scaling, 100 tower layouts and 80 room previews | 21,252 |
+| Campaign | 8 chapters, replay rewards, 17 campaign battles and enemy assets across 50 tower floors | 7,202 |
+| Combat | 225 simulated battles | 2,247 |
+| Home | Save migration, item transfers, upgrades, capacity limits, selling and salvage | 2,715 |
 | Equipment | Dungeon drops, five gear slots, old gear, save compatibility and stat changes | 388 |
 | Title menu | 21 layouts, scene and track rotation, mute, manual checkpoints, eight Journeys and restore copies | 1,956 |
 | Music | Looping, crossfades, dialogue volume, reloads and controls | 2,729 |
+| Combat decisions | Five linked skills, cooldowns, evasions, tactics and starter viability across 312 fights | 586 |
+| Story objectives | Mission conditions, Bell Keeper, guard limits, legendary choice and epilogues | 1,579 |
+| Contracts | Board and desk, both waves, previews, first-clear and replay rewards, failure and saved progress | 145 |
+| Equipment sets | Individual locks, old saves, swaps, protection and damage reduction | 544 |
+| Guild and village | Timed expeditions, day limits, mill, training, trophy and council views | 1,211 |
+| Journal | Actual encounters, counters, victories, dropped gear, page controls and persistence | 939 |
+| Orders | Three party presets, tactics, slots, save migration and availability | 1,096 |
+| Campaign balance | All 70 four-member rosters, 437 battles, recommended progress and alternative teams | 446 |
 
-All twelve suites passed 79,190 checks in development. The combat simulator uses a simple rotation. Its results do not predict a human player’s win rate.
+All 20 suites passed **91,972 checks** in development. The progression test uses Auto and one fixed order per four-hero combination. At level 10 without upgrades, the 70 teams scored zero wins in each of Chapters VI, VII and VIII. At the suggested level and gear rank, Halla, Garrick, Kestrel and Liora won all 15 trials across IV–VIII. Five other teams without Liora each won all nine of their VI–VIII trials with level 45 and rank 9 gear.
+
+The browser smoke test used a fresh Journey in Chrome, chose Halla, opened the ledger, expeditions, roster and tactics, then cleared The North Road. It earned 6,400 gold, 350 XP and an equipment drop. Simulated battles do not measure time spent grinding or human win rates.

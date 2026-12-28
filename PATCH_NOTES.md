@@ -1,5 +1,30 @@
 # Guildfall patch notes
 
+## The Guild Ledger and the road to Aurelis
+
+### Party and combat
+
+- **Party** now has [Auto Tactics](docs/screenshots/tactics.jpg) and [Party Presets](docs/screenshots/presets.jpg). Save different leaders and teams for the campaign, tower and dungeons. Deployment checks recruitment, open slots and expeditions.
+- Five pairs can perform a linked skill with **T** or Auto. The whole party shares one activation per wave. Heroes and enemies use target priorities, timed dodges, repositioning and skill cooldowns. Manual movement still takes priority.
+- Lock individual gear to protect it through swaps, storage and upgrades. Two matching armor pieces of Uncommon or higher rarity reduce incoming damage by 2%. Three give 4%. Gear comparisons show the effect of replacing a piece.
+
+### Contracts and story
+
+- The board, guild desk and fight now use the same contracts for enemies, first-clear rewards, replays and deployed XP. Nell, Mara and Oswin react to progress.
+- The [campaign map](docs/screenshots/campaign.jpg) shows the current objective, rewards and recommended preparation. Rescue the scout, collect iron, protect families, cleanse the spring, light the beacon, [escort the wagon](docs/screenshots/escort.jpg) and defend the refugees.
+- Starting in Chapter IV, fighting below the recommended average party level increases enemy strength. Enemy damage ramps up during drawn-out waves. The finale recommends level 45 and rank 9 equipment. Earlier saves keep their unlocks.
+- The [Bell Keeper](docs/screenshots/keeper.jpg) opens after Chapter VI. Interrupt a toll to prevent a guard joining the fight. The first victory earns a trophy and a choice of legendary equipment. The choice waits for bag space. After Chapter VIII, open **Epilogues** for the starter’s ending or any of the seven other stories.
+
+### Village and guild
+
+- Open the [Guild Ledger](docs/screenshots/ledger.jpg) from the hall or press **G** in Willowbrook. Send a reserve on a timed expedition. Each Journey has two departures per day and one active mission at a time.
+- After The North Road, 4,800 gold repairs the mill and opens the bread stall. Collect 75 XP per deployed hero once a day. Oren records actual sightings, counters and battle loot in the Field Journal.
+- Chapter VII opens the [Aurelis Guild Hall](docs/screenshots/council.jpg) with reserve conversations, trophies and a training yard. Paid training stops one level below the strongest deployed hero.
+
+### Verification
+
+All 20 suites passed 91,972 checks. Across all 70 four-hero combinations on Auto, level 10 parties with base gear won 0 of 210 tests in Chapters VI–VIII. The reference party won 15 of 15 at the recommended levels and equipment ranks in Chapters IV–VIII. These are fixed trials, not predictions of human win rates. A fresh browser Journey also cleared The North Road and received the advertised rewards.
+
 ## Matching title music
 
 - Each launch now pairs the rotating illustration with its soundtrack before playback starts. Willowbrook opens with Road to Aurelis. The next four visits show the four track illustrations in order.
