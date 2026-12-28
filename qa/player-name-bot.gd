@@ -137,7 +137,11 @@ func begin(id,expected,by_click=false):
  check(stored_name(a.save_path())==expected,"name persisted before prologue")
  a.execute(["begin_journey"])
  check(a.journey==slot and a.journey_count==slot,"second start ignored")
- a.execute(["skip_intro"])
+ for beat in a.OATH_CUES.size():
+  check(a.screen=="intro" and a.oath_beat==beat,"player follows story beat "+str(beat))
+  if beat==3:a.execute(["skip_battle"])
+  else:a.intro_update(a.oath_lines[beat][0]+.001)
+ check(not a.save_data.has("intro_beat"),"cleared marker after the final exchange")
  check(a.screen=="village" and current()==expected,"name reaches Willowbrook")
  hidden_field()
 

@@ -131,7 +131,6 @@ func _input(e):
    if k==KEY_SPACE:duel_freeze=not duel_freeze
    if k>=KEY_1 and k<=KEY_4:issue_order(k-KEY_1)
   elif k in [KEY_ENTER,KEY_SPACE]:intro_advance()
-  if k==KEY_ESCAPE:end_intro()
   return
  if screen=="title":
   title_key(k)
@@ -949,6 +948,7 @@ func execute(a):
    save_data.player_name=clean_player_name(name_input.text if is_instance_valid(name_input) else "",starter_pick)
    close_player_name()
    save_data.begun=true
+   save_data.intro_beat=0
    persist()
    selected_q=0
    floor_d=1
@@ -957,10 +957,11 @@ func execute(a):
    practice_party=true
    auto_attack=true
    begin_intro()
-  "skip_intro":end_intro()
+  "skip_battle":skip_oath_battle()
   "next_line":intro_advance()
   "launch":
    profile(a[1])
+   if resume_intro():return
    enter("village")
    say(save_data.party[0],"start_1",true)
   "settings","credits":enter(a[0])
@@ -983,6 +984,7 @@ func execute(a):
    if not qa and not save_data.begun:
     execute(["new_game"])
     return
+   if resume_intro():return
    enter("village")
    notify("QA save loaded" if qa else "Journey loaded")
   "village_scene":
@@ -1084,7 +1086,8 @@ func open_title():
  at_title=.6 if screen in ["credits","settings","saves","exit_prompt"] else 0
  enter("title")
 func end_intro():
- if screen!="intro":return
+ if screen!="intro" or oath_beat!=OATH_CUES.size()-1:return
+ if save_data.erase("intro_beat"):persist()
  voice_bus.stop()
  pos=Vector2(1800,1320)
  way=Vector2.DOWN

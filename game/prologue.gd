@@ -105,34 +105,52 @@ func _cast_oath():
   oath_lines[beat].append_array([speaker,lines[0],lines[1],8 if beat==1 else oath_starter])
  oath_lines[6][2]=oath_lines[6][2]%clean_player_name(save_data.get("player_name",""),oath_starter)
 
+# Only freshly created Journeys carry a marker. Older saves already reached town.
+func resume_intro():
+ if not save_data.has("intro_beat") or not save_data.get("begun",false) or qa:return false
+ begin_intro()
+ return true
+
 func begin_intro():
  _cast_oath()
  screen="intro"
  buttons.clear()
  until=0
  voice_bus.stop()
- oath_beat=0
- oath_time=0.0
- oath_reveal=false
+ var saved=save_data.get("intro_beat",0)
+ var beat=int(saved) if saved is float or saved is int else 0
+ _begin_beat(beat if beat>=0 and beat<OATH_CUES.size() else 0)
  way=Vector2.DOWN
  queue_redraw()
+
+func _begin_beat(beat):
+ oath_beat=beat
+ duel_freeze=false
+ if beat==3:
+  setup_oath()
+  rally=maxi(0,ORDER.find(oath_starter))
+ oath_time=0.0
+ oath_reveal=false
+ buttons.clear()
+
+func skip_oath_battle():
+ if screen=="intro" and oath_beat==3:_oath_next()
 
 func _oath_next():
  buttons.clear()
  if oath_beat+1>=OATH_CUES.size():
   call("end_intro")
   return
- oath_beat+=1
- if oath_beat==3:
-  setup_oath()
-  rally=maxi(0,ORDER.find(oath_starter))
- oath_time=0
- oath_reveal=false
+ _begin_beat(oath_beat+1)
+ if save_data.has("intro_beat"):
+  save_data.intro_beat=oath_beat
+  persist()
 
 func intro_advance():
  if screen!="intro" or oath_time<.12 or oath_beat==3:return
  var cue=oath_lines[oath_beat]
- if cue.size()>2 and not oath_reveal and oath_time<.25+(cue[2].length()+cue[3].length())/47.0:
+ if cue.size()<3:return
+ if not oath_reveal and oath_time<.25+(cue[2].length()+cue[3].length())/47.0:
   oath_reveal=true
  else:
   _oath_next()
@@ -241,8 +259,7 @@ func _oath_curse():
   _oath_fx("thousand_cuts",center,545,wave_progress)
  for at in OATH_PLACES:
   var q=(t-.91-(824-at.x)*.00132)/1.03
-  _oath_fx("shadow_step",at-Vector2(0,39),197,q)
-  _oath_fx("smoke",at-Vector2(37,62),186,q-.36)
+  _oath_fx("smoke",at-Vector2(0,62),138,q-.12,Color(1,1,1,.72))
  draw_rect(Rect2(0,0,1600,900),Color(.1,.035,.18,.51*smoothstep(1.86,3.0,t)))
 
 func _oath_rescue():
@@ -276,7 +293,6 @@ func _oath_necromancer():
   elif t>1.94 and t<4.43:
    pose="channel"
    progress=(t-1.94)/2.49
-   aura(p-Vector2(77,151),99,95,Color(.48,.19,.79,.27*sin(progress*PI)))
  elif oath_beat==2:
   if t>2.77:
    pose="raise"
@@ -376,7 +392,6 @@ func intro_draw():
  txt("Prologue",55,52,26,GOLD,-1,true)
  draw_line(Vector2(238,35),Vector2(238,70),EDGE,1.5)
  txt("Willowbrook Village" if home else "The Broken Oath",266,52,24,LIGHT,-1)
- btn("Skip intro",1438,52,233,["skip_intro"])
  fade_rect(Rect2(0,610,1600,112),"08051100","080511ee")
  draw_rect(Rect2(0,722,1600,178),Color("080511ee"))
  _oath_dialogue(cue)

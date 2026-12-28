@@ -5,10 +5,25 @@ const ORDER=[4,6,5,7]
 const OATH_LEVEL=[54,52,53,51]
 const STATIONS=[Vector2(550,600),Vector2(1030,521),Vector2(304,393),Vector2(1238,619)]
 const CROWN_AT=Vector2(800,474)
-const MAX_CROWN=36000.0
+const MAX_CROWN=46500.0
 const OPENING_HP=[2280,1560,1320,1380]
 const ROTATION=[["shield_bash","challenge","attack","lions_bastion","shield_wall"],["poisoned_blades","shadow_step","attack","smoke","thousand_cuts"],["gust","storm_cloud","attack","eye_of_the_storm","chain_spark"],["attack","mend","attack","dawnlight","circle_of_light"]]
-const EXCHANGE=[[.32,2,0],[.94,0,0],[1.49,1,0],[2.42,3,0],[3.06,0,1],[3.8,1,1],[4.15,2,1],[5.3,3,1],[6.18,1,2],[6.69,0,2],[7.02,2,2],[7.49,3,2],[8.14,0,4],[8.14,1,4],[8.14,2,4],[8.14,3,4],[10.27,2,3],[10.56,1,3],[10.9,0,3],[11.12,3,3]]
+# A twelve-second phrase of alternating strikes. The quartet regroups for
+# the volley, then takes different lanes for the next pass.
+const EXCHANGE=[
+ [.32,2,0],[.94,0,0],[1.49,1,0],[1.93,2,2],[2.42,3,0],
+ [3.06,0,1],[3.8,1,1],[4.15,2,1],[4.58,0,2],[5.05,1,2],
+ [5.3,3,1],[6.18,1,2],[6.69,0,2],[7.02,2,2],[7.49,3,2],
+ [8.14,0,4],[8.14,1,4],[8.14,2,4],[8.14,3,4],
+ [10.27,2,3],[10.56,1,3],[10.9,0,3],[11.12,3,3]
+]
+const OATH_LANES=[
+ [Vector2(523,542),Vector2(511,411),Vector2(569,625),Vector2(456,558)],
+ [Vector2(1086,408),Vector2(1028,561),Vector2(1135,501),Vector2(1046,374)],
+ [Vector2(320,427),Vector2(235,560),Vector2(396,373),Vector2(277,477)],
+ [Vector2(1291,592),Vector2(1381,469),Vector2(1250,385),Vector2(1347,535)]
+]
+const STRIKE_MOVES=["shield_bash","attack","poisoned_blades","shadow_step","thousand_cuts"]
 var oath_party=[]
 var duel_t=0.0
 var crown_hp=MAX_CROWN
@@ -108,6 +123,40 @@ func crown_impact():
   var stolen=minf(MAX_CROWN-crown_hp,416.0)
   crown_hp+=stolen
  snd("player_hurt",-15)
+func oath_footwork(j,delta):
+ var a=oath_party[j]
+ a.walk=false
+ if a.hp<=0:return
+ var beat=fposmod(duel_t,12.0)
+ var cycle=floori(duel_t/12.0)
+ var side=-1 if j==0 or j==2 else 1
+ if a.phase>0:
+  # Let the attack animation carry the last step. Once the weapon hits,
+  # plant the feet until the recovery finishes, including for manual orders.
+  if j<2 and a.move in STRIKE_MOVES and not a.hit:
+   var depth=[57,-20,87,17][(cycle+j+int(beat/3.0))%4]
+   var target=CROWN_AT+Vector2(side*(122 if j==1 else 132),depth)
+   a.p=a.p.move_toward(target,delta*(860 if a.move=="shadow_step" else 680))
+  return
+ a.move=""
+ var leg=0 if beat<1.8 else (1 if beat<4.75 else (2 if beat<7.0 else 3))
+ var goal=OATH_LANES[j][(cycle+leg)%4]
+ # Break away from the drain, fan out to cover the casters, then close again.
+ if beat>=7.0 and beat<9.5:goal=STATIONS[j]
+ elif beat>9.5 and beat<11.4:goal=OATH_LANES[j][cycle%4]
+ elif j<2 and (beat<1.62 or (beat>=5.92 and beat<7.0)):
+  goal=CROWN_AT+Vector2(side*189,64 if (cycle+j)%2==0 else -35)
+ elif j<2 and beat>=4.75 and beat<5.92:
+  goal=CROWN_AT+Vector2(side*314,119 if j==0 else -84)
+ if casting=="throw" and cast_slot==j and not cast_hit and cast_time>.55:
+  goal.y=380 if goal.y>505 else 605
+ var pace=[264,363,231,240][j]
+ var next=a.p.move_toward(goal,pace*delta)
+ if not a.p.is_equal_approx(next):
+  a.walk=true
+  a.dir=a.p.direction_to(next)
+  a.p=next
+
 func oath_step(delta):
  var old=duel_t
  duel_t+=delta
@@ -137,20 +186,11 @@ func oath_step(delta):
   a.charge=minf(1,a.charge+delta/(9.0 if j==rally else 15.0))
   a.phase=maxf(0,a.phase-delta)
   var f=1-a.phase/a.dur
+  oath_footwork(j,delta)
   if a.phase>0 and f>.46 and not a.hit:
    a.hit=true
    oath_hit(j)
-  var dest=STATIONS[j]
-  var distance=0.0
-  if a.phase>0 and a.hp>0:
-   if j==0 and a.move in ["shield_bash","attack"]:distance=165.0
-   if j==1 and a.move in ["attack","poisoned_blades","shadow_step"]:distance=142
-   if j>1 and a.move=="attack":distance=36
-  if a.phase<=0:a.move=""
-  var motion=sin(f*PI)*distance
-  a.p=dest+dest.direction_to(CROWN_AT)*motion
-  if a.move=="shadow_step":a.p.y-=sin(f*PI)*68
-  if a.flash>.0:a.p+=CROWN_AT.direction_to(dest)*a.flash*92
+
 # Long cloaks cover one foot on many frames. Keep the lower shoe anchored to the
 # same tile as the idle frame, even when the actor changes between atlas sheets.
 func oath_contact(p,radius,opacity=1.0):
@@ -174,14 +214,14 @@ func royal_actor(sage,p,scale_factor,facing,pose="",progress=0.0,tint=Color.WHIT
  oath_contact(p,(54 if east else 67)*scale_factor,tint.a)
  sprite(image,[frame*width,row*256,width,256,-width*.5,-foot],p,scale_factor,facing<0,tint)
 
-func oath_guildmate(id,p,dir,action,progress,scale_factor,tint=Color.WHITE):
+func oath_guildmate(id,p,dir,action,progress,scale_factor,tint=Color.WHITE,battle=false):
  var anim=art.people[rules.heroes[id]][action].at
  var face="east" if absf(dir.x)>.55 else ("north" if dir.y<0 else "south")
  if action=="walk" and absf(dir.x)>.3 and absf(dir.y)>.3:
   face="north-east" if dir.y<0 else "south-east"
  if not anim.has(face):face="east" if anim.has("east") else "south"
  var frames=anim[face]
- var clock_value=duel_t if screen=="intro" and action=="stand" and p in STATIONS else age
+ var clock_value=duel_t if battle else age
  var j=int((clock_value+id)*(11 if action=="walk" else 4))%frames.size() if progress<0 else clampi(int(progress*frames.size()),0,frames.size()-1)
  var frame=frames[j]
  var correction=(frame[3]+frame[5]-1)*scale_factor
@@ -222,7 +262,7 @@ func draw_oath_ally(j):
  var act=a.move
  var fxphase=clampf(phase,.04,.95)
  var pose="ultimate" if act==KIT[a.id][3] else act
- if pose=="":pose="stand"
+ if pose=="":pose="walk" if a.walk else "stand"
  oath_contact(p,68 if j<2 else 54)
  if a.hp<=0:
   oath_guildmate(a.id,p,Vector2.DOWN,"kneel",.98,1.2)
@@ -234,7 +274,8 @@ func draw_oath_ally(j):
   aura(p,199,94,Color("ffc31672"))
   oath_sprite_fx(act,p-Vector2(0,9),258,fxphase)
  var tint=Color(1.6,.64,.62) if a.flash>0 else Color.WHITE
- oath_guildmate(a.id,p,Vector2.LEFT if j in [1,3] else Vector2.RIGHT,pose,phase if act!="" else -1,[1.22,1.24,1.19,1.16][j],tint)
+ var facing=a.dir if a.walk else (Vector2.LEFT if j in [1,3] else Vector2.RIGHT)
+ oath_guildmate(a.id,p,facing,pose,phase if act!="" else -1,[1.22,1.24,1.19,1.16][j],tint,true)
  if act=="":return
  if act=="chain_spark":
   var start=p+Vector2(83,-86)
@@ -245,9 +286,18 @@ func draw_oath_ally(j):
   for i in 2:
    var mid=start.lerp(end,.25+.5*i)
    aura(mid,139,46,Color("4e9cff9e"))
-   oath_sprite_fx("spark_bolt",mid,194,fposmod(fxphase+i*.22,1.0),.073)
+   oath_sprite_fx("spark_bolt",mid,start.distance_to(end)*.54,fposmod(fxphase+i*.22,1.0),start.angle_to_point(end))
   oath_sprite_fx("spark_node",end,88,fxphase)
  elif act=="shield_wall":oath_sprite_fx(act,p+Vector2(110,-78),161,fxphase)
+ elif act=="shadow_step":
+  # Nyra's blade crosses the target at impact. Don't place the field
+  # version's flame sprite on the Sovereign.
+  if phase>.25 and phase<.7:
+   var sweep=(phase-.25)/.45
+   var blade=p.lerp(CROWN_AT,.24+.69*sweep)-Vector2(0,44+82*sweep)
+   oath_sprite_fx("cleave",blade,154,sweep,-.59,true)
+ elif act=="storm_cloud":
+  oath_sprite_fx(act,CROWN_AT-Vector2(0,225),209,fxphase)
  elif act=="thousand_cuts":
   oath_sprite_fx(act,p-Vector2(68,76),274,fxphase,0,true)
  elif act in ["mend","circle_of_light","dawnlight"]:
@@ -255,28 +305,34 @@ func draw_oath_ally(j):
   oath_sprite_fx("cold_star",p-Vector2(45,135),55,fxphase)
  elif act=="attack":
   if j>=2:
-   var start=p-Vector2(0,91)
-   oath_sprite_fx("spark_bolt" if j==2 else "cold_star",start.lerp(Vector2(800,336),phase),125,fxphase,(Vector2(800,336)-start).angle())
-  else:oath_sprite_fx("shield_bash",p.lerp(CROWN_AT,.55)-Vector2(0,65),113,fxphase)
+   var start=p+Vector2(65 if j==2 else -55,-91)
+   var end=CROWN_AT-Vector2(0,120)
+   if phase<.46:
+    var flight=clampf((phase-.09)/.37,0,1)
+    oath_sprite_fx("spark_bolt" if j==2 else "cold_star",start.lerp(end,flight),119,flight,start.angle_to_point(end))
+   elif phase<.81:
+    oath_sprite_fx("spark_node" if j==2 else "cold_star_hit",end,125,(phase-.46)/.35)
+  elif phase>.28 and phase<.78:
+   oath_sprite_fx("shield_bash" if j==0 else "poisoned_blades",p.lerp(CROWN_AT,.6)-Vector2(0,72),142,(phase-.28)*2.0,0,j==1)
  else:
   var spot=p-Vector2(0,70) if act in ["smoke","challenge","lions_bastion"] else Vector2(800,358)
   oath_sprite_fx(act,spot,364 if pose=="ultimate" else 211,fxphase)
 func oath_battle_draw():
- bg("throne")
- aura(CROWN_AT,314,125,Color("e9146570"))
+ bg("audience")
  # Curses strike the edge of the formation behind the silhouettes.
  draw_cast()
- draw_oath_ally(2)
+ for j in 4:
+  if oath_party[j].p.y<CROWN_AT.y:draw_oath_ally(j)
  var t=cast_time/2.06
  var pose=casting
- if pose=="ultimate" and t>.27 and t<.7:t=.56
  royal_actor(false,CROWN_AT,1.25,0,pose,t,Color(1.45,.75,.76) if crown_flash>0 else Color.WHITE,duel_t)
- for j in [0,1,3]:draw_oath_ally(j)
+ for j in 4:
+  if oath_party[j].p.y>=CROWN_AT.y:draw_oath_ally(j)
  fade_rect(Rect2(0,659,1600,241),"08031300","050412fd")
  crown_meter(crown_hp/MAX_CROWN,trailing/MAX_CROWN)
  for j in 4:
   var a=oath_party[j]
   party_portrait(j,4,a.id,OATH_LEVEL[j],a.hp,a.maxhp,a.charge,rally==j,["rally",j])
- btn("Skip intro",1462,49,218,["skip_intro"],false,48,18)
+ btn("Skip Battle",1454,49,247,["skip_battle"],false,51,18)
  if duel_t<4.5 and not duel_freeze:ink("Select a hero with 1–4 or a portrait. Tap when charged to use an ultimate.",Vector2(800,678),18,LIGHT)
  if duel_freeze:ink("Paused   •   Space to resume",Vector2(800,685),23,LIGHT)

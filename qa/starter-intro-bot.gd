@@ -4,6 +4,7 @@ class Trial:
  var spoken=[]
  var places=[]
  var portrait=""
+ var skips=[]
  var ended=0
  var draws=0
  func _ready():
@@ -16,17 +17,22 @@ class Trial:
   spoken.append([id,line])
  func end_intro():
   screen="village"
+  save_data.erase("intro_beat")
   ended+=1
+ func crest_button(key,label,x,y,w,h,action,selected_state=false,requested_size=0):
+  if str(label).to_lower().contains("skip"):skips.append([label,action])
+  super.crest_button(key,label,x,y,w,h,action,selected_state,requested_size)
  func tex(k):
   if k.begins_with("guild/faces/"):portrait=k
   return super.tex(k)
- func oath_guildmate(id,p,dir,action,progress,scale_factor,tint=Color.WHITE):
+ func oath_guildmate(id,p,dir,action,progress,scale_factor,tint=Color.WHITE,battle=false):
   places.append([id,p,action])
-  super.oath_guildmate(id,p,dir,action,progress,scale_factor,tint)
+  super.oath_guildmate(id,p,dir,action,progress,scale_factor,tint,battle)
  func _draw():
   if screen!="intro":return
   buttons.clear()
   places.clear()
+  skips.clear()
   portrait=""
   intro_draw()
   draws+=1
@@ -47,7 +53,11 @@ func show():
  await process_frame
  await process_frame
  verify(a.draws>prev,"cue not drawn")
- verify(a.buttons.any(func(b):return b[1]==["skip_intro"]),"Skip intro")
+ var battle=a.oath_beat==3
+ var controls=a.buttons.filter(func(b):return b[1][0].begins_with("skip"))
+ verify(controls.size()==int(battle),"only the duel has a skip control")
+ verify(a.skips==([["Skip Battle",["skip_battle"]]] if battle else []),"skip label and route")
+ if a.oath_beat in [5,7]:verify(a.buttons.is_empty(),"collapse and rescue play through")
 func run():
  a=Trial.new()
  root.add_child(a)

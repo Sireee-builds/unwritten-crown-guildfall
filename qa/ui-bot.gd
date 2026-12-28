@@ -27,7 +27,9 @@ func check_frame():
  await process_frame
  await process_frame
  views+=1
- verify(a.buttons.size()>0,"No controls on "+a.screen)
+ if a.screen=="intro" and a.oath_beat in [5,7]:
+  verify(a.buttons.is_empty(),"Silent story beat must play through")
+ else:verify(a.buttons.size()>0,"No controls on "+a.screen)
  var safe=Rect2(0,0,1600,900)
  for i in a.buttons.size():
   var r=a.buttons[i][0]

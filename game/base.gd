@@ -340,7 +340,7 @@ func action_crest(label,a):
   "browse":return "prev" if a[1]<0 else "next"
   "home_leave":return "home_exit" if label=="Village" else "leave_home"
   "title":return "back" if label=="Back" else "start_game"
-  "skip_intro":return "skip"
+  "skip_battle":return "skip"
   "music_back":return "back"
   "mute":return "sound"
   "launch","toggle","load_slot":return "journey"

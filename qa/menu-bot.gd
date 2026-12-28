@@ -184,10 +184,26 @@ func first_open():
  check(not a.save_data.begun,"settings do not start a journey")
  print("Title, credits, audio navigation and settings reload completed.")
 
+func saved_beat(beat):
+ var data=JSON.parse_string(read_file(a.journey_path(a.journey)))
+ if not check(data is Dictionary,"read persisted story progress"):return false
+ if beat<0:
+  return check(not data.has("intro_beat") and not a.save_data.has("intro_beat"),"finished Journey has no prologue marker")
+ return check(a.screen=="intro" and a.oath_beat==beat and a.save_data.get("intro_beat")==beat and data.get("intro_beat")==beat,"live and saved beat "+str(beat))
+
+func follow_story(start=0,end=10):
+ for beat in range(start,end):
+  if not saved_beat(beat):return false
+  if beat==3:a.execute(["skip_battle"])
+  else:a.intro_update(a.oath_lines[beat][0]+.001)
+ if end<10:return saved_beat(end)
+ return check(a.screen=="village","story ends in Willowbrook") and saved_beat(-1)
+
 func fresh_journey(n):
  if not await click(["new_game"],"starter"):return false
  if not await click(["begin_journey"],"intro"):return false
- if not await esc("village"):return false
+ if not await esc("intro"):return false
+ if not follow_story():return false
  check(a.journey==n and a.journey_count==n and a.save_data.begun,"fresh journey "+str(n))
  check(a.save_data.gold==0 and a.save_data.party==[0] and a.save_data.backpack.is_empty(),"new journey blank inventory")
  return true
@@ -319,7 +335,8 @@ func preview_choices():
  if not await click(["preview_starter",7],"starter"):return
  if not await click(["begin_journey"],"intro"):return
  check(a.oath_starter==7 and a.oath_lines[0][1]=="Liora","prologue follows starter")
- if not await esc("village"):return
+ if not await esc("intro"):return
+ if not follow_story():return
  check(a.save_data.party==[7] and a.save_data.owned==[7],"Liora starts alone")
  await boot()
  check(a.journey==original+1 or a.journey==a.journey_count,"fresh slot")
@@ -330,6 +347,62 @@ func preview_choices():
  if not await click(["exit_game"],"rest"):return
  if not await click(["title"],"title"):return
  check(a.save_data.starter==7 and a.save_data.begun,"reopen preserves Journey")
+
+func interrupted():
+ # Recreate the entire scene on each interruption. Load through the same
+ # title, autosave and checkpoint controls that a returning player uses.
+ if not await click(["new_game"],"starter"):return
+ if not await click(["preview_starter",5],"starter"):return
+ a.name_input.text="Ari"
+ if not await click(["begin_journey"],"intro"):return
+ var source=a.journey
+ if not saved_beat(0):return
+ await boot()
+ if not await click(["launch",false],"intro"):return
+ if not follow_story(0,3):return
+ a.intro_update(2.25)
+ await boot()
+ if not await click(["saves"],"saves"):return
+ if not await choose(source):return
+ if not await click(["load_slot"],"intro"):return
+ if not saved_beat(3):return
+ check(a.oath_party.size()==4 and not a.duel_freeze and a.oath_starter==5,"resume builds the correct battle")
+ if not await click(["skip_battle"],"intro"):return
+ if not follow_story(4,5):return
+ await boot()
+ if not await click(["save_game"],"title"):return
+ var manual=read_file(a.snapshot_path(source))
+ check(JSON.parse_string(manual).get("intro_beat")==5,"manual save contains mandatory collapse")
+ if not await click(["launch",false],"intro"):return
+ if not follow_story(5,7):return
+ check(a.oath_lines[6][2].begins_with("Ari,"),"rescue remembers player on Continue")
+ await boot()
+ if not await click(["saves"],"saves"):return
+ if not await choose(source):return
+ if not await click(["restore_save"],"intro"):return
+ check(a.journey!=source and a.oath_starter==5,"unfinished manual save restored to independent Journey")
+ if not follow_story(5):return
+ check(read_file(a.snapshot_path(source))==manual and JSON.parse_string(read_file(a.journey_path(source))).get("intro_beat")==7,"restoring a checkpoint preserves unfinished source")
+ await boot()
+ if not await click(["launch",false],"village"):return
+ if not saved_beat(-1):return
+ if not await esc("title"):return
+ if not await click(["saves"],"saves"):return
+ if not await choose(source):return
+ if not await click(["load_slot"],"intro"):return
+ if not follow_story(7,9):return
+ await boot()
+ if not await click(["launch",false],"intro"):return
+ if not follow_story(9):return
+ # Legacy saves have no marker, including players who never won a fight.
+ var old={"begun":true,"party":[1],"owned":[1],"starter":1,"gold":125}
+ var slot=a.journey_count+1
+ if not check(a.write_checkpoint(a.journey_path(slot),old),"legacy fixture write"):return
+ a.choose_journey(slot)
+ await boot()
+ if not await click(["launch",false],"village"):return
+ check(a.save_data.gold==125 and a.save_data.party==[1] and not a.save_data.has("intro_beat"),"older Journeys do not replay the story")
+ print("Interrupted opening, battle, collapse, rescue and final dialogue resumed from independent saves.")
 
 func run():
  # Fail closed if someone launches this test against an earlier build
@@ -357,6 +430,7 @@ func run():
   await esc("village")
   await esc("title")
   await preview_choices()
+ if a.screen=="title":await interrupted()
  if is_instance_valid(a):a.queue_free()
  await process_frame
  AudioServer.set_bus_mute(0,initial_mute)

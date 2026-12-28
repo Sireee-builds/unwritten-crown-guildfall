@@ -371,6 +371,7 @@ func load_journey(manual):
   notify("This autosave is unavailable.")
   return
  choose_journey(n)
+ if resume_intro():return
  enter("village")
  if manual:notify("Checkpoint restored in Journey %d."%n)
 
