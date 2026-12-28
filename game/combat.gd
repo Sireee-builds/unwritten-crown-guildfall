@@ -21,9 +21,9 @@ const QUESTS=["The North Road","A Stolen Banner","Shadow at the Ruins"]
 const DROPS=[6400,2800,4100]
 # The village board, guild desk, encounter and payout all read these contracts.
 const CONTRACTS=[
- {"level":1,"xp":350,"repeat":650,"power":1.0,"goal":"Clear the hounds and defeat the wolf.","waves":[["field_hound","field_hound"],["mountain_wolf"]]},
- {"level":5,"xp":550,"repeat":1050,"power":1.85,"goal":"Recover the banner from the troll chief.","waves":[["orc_fighter","orc_shaman"],["orc_fighter","troll_chief"]]},
- {"level":10,"xp":750,"repeat":1475,"power":3.2,"goal":"Defeat the fallen champion in the ruins.","waves":[["shadow_assassin","skeleton_warrior"],["skeleton_warrior","fallen_champion"]]}]
+ {"level":1,"xp":350,"repeat":650,"power":1.27,"goal":"Clear the hounds and defeat the wolf.","waves":[["field_hound","field_hound"],["mountain_wolf"]]},
+ {"level":5,"xp":550,"repeat":1050,"power":4.0,"goal":"Recover the banner from the troll chief.","waves":[["orc_fighter","orc_shaman"],["orc_fighter","troll_chief"]]},
+ {"level":10,"xp":750,"repeat":1475,"power":7.8,"goal":"Defeat the fallen champion in the ruins.","waves":[["shadow_assassin","skeleton_warrior"],["skeleton_warrior","fallen_champion"]]}]
 func quest_gold(i):
  return CONTRACTS[i].repeat if (save_data.quests & (1<<i)) else DROPS[i]
 
@@ -32,9 +32,9 @@ const THEME=["Whispering Forest","The Forgotten Vault","Archive of Echoes","The 
 var campaign_index=0
 const SUGGESTED_GEAR=[0,0,1,2,3,5,7,9]
 const CHAPTERS=[
- {"name":"A Bell at Dawn","zone":"Willowbrook","map":"forest","level":1,"power":.9,"gold":6400,"xp":720,"cores":1,"story":"Nell heard boots beyond the mill. Drive off the pack before the grain carts arrive.","waves":[["field_hound","field_hound"],["mountain_wolf"]]},
- {"name":"The Lost Scout","zone":"Pine Hollow","map":"forest","level":3,"power":1.65,"gold":3900,"xp":910,"cores":2,"story":"Kestrel’s scout vanished under the pines. Follow the broken arrows to the raiders’ camp.","waves":[["mountain_wolf","field_hound"],["orc_fighter","orc_shaman"]]},
- {"name":"Iron for the Gate","zone":"The Old Mine","map":"gold","level":5,"power":6.2,"gold":4800,"xp":1190,"cores":3,"story":"Bring two iron caches to the smith. Watch for the guardian beneath the mine.","waves":[["rock_beetle","rock_beetle"],["skeleton_warrior","ancient_guardian"]]},
+ {"name":"A Bell at Dawn","zone":"Willowbrook","map":"forest","level":1,"power":1.22,"gold":6400,"xp":720,"cores":1,"story":"Nell heard boots beyond the mill. Drive off the pack before the grain carts arrive.","waves":[["field_hound","field_hound"],["mountain_wolf"]]},
+ {"name":"The Lost Scout","zone":"Pine Hollow","map":"forest","level":3,"power":3.72,"gold":3900,"xp":910,"cores":2,"story":"Kestrel’s scout vanished under the pines. Follow the broken arrows to the raiders’ camp.","waves":[["mountain_wolf","field_hound"],["orc_fighter","orc_shaman"]]},
+ {"name":"Iron for the Gate","zone":"The Old Mine","map":"gold","level":5,"power":7.5,"gold":4800,"xp":1190,"cores":3,"story":"Bring two iron caches to the smith. Watch for the guardian beneath the mine.","waves":[["rock_beetle","rock_beetle"],["skeleton_warrior","ancient_guardian"]]},
  {"name":"The Empty Wagon","zone":"Ashen Road","map":"forest","level":9,"power":19,"gold":5900,"xp":1410,"cores":4,"story":"The missing caravan left a trail of ash. Break the ambush and bring the families home.","waves":[["orc_fighter","orc_shaman"],["orc_fighter","shadow_assassin"],["troll_chief"]]},
  {"name":"A Bitter Spring","zone":"Moonwell","map":"core","level":15,"power":32,"gold":7200,"xp":1700,"cores":5,"story":"A black core poisons the village well. Stand in the spring to cleanse it.","waves":[["rock_beetle","skeleton_warrior"],["shadow_assassin","orc_shaman"],["abyssal_beast"]]},
  {"name":"The Signal Fire","zone":"Northwatch","map":"xp","level":24,"power":56,"gold":8600,"xp":1980,"cores":6,"story":"The watch has fallen silent. Retake the post and signal the refugees to leave Willowbrook.","waves":[["skeleton_warrior","orc_shaman"],["shadow_assassin","skeleton_warrior","shadow_assassin"],["fallen_champion"]]},
@@ -54,7 +54,7 @@ func chapter_strength(index):
  for id in save_data.party:average+=combat_level(id)
  average/=maxi(1,save_data.party.size())
  var gap=clampf(1.0-average/chapter.level,0.0,1.0)
- return chapter.power*(1.0+gap*gap*(.34 if index==3 else 1.8))
+ return chapter.power*(1.0+gap*gap*(1.28 if index==3 else 1.8))
 
 const SPIRE_GUARDS=["moonfang_wolf","dusk_knight","tempest_lich"]
 const SPIRE_MINIBOSSES=["corrupted_knight","mountain_troll","undead_knight","lava_golem","infernal_knight"]
@@ -114,7 +114,7 @@ var down=0
 
 func init_unit(id,kind,p,life,power,attack_range):
  return {"id":id,"kind":kind,"p":p,"hp":float(life),"maxhp":float(life),"power":float(power),"reach":attack_range,"dir":Vector2.RIGHT,"act":"stand","anim":0.0,"dur":.55,"cool":0.0,"skills":[0.0,0.0,0.0,0.0],"flash":0.0,"guard":0.0,"freeze":0.0,"dot":0.0,"tick":0.0,"inv":0.0,"cast":0.0,"aim":Vector2.ZERO,"rad":110,"boss":false,"speed":220.0,"taunt":0.0,"walk":false,"boost":0.0,"mind":1.5,"index":0,
-  "stance":tactic_for(id),"evade_cd":0.0,"evade_t":0.0,"evade_dir":Vector2.ZERO,"dodges":0}
+  "flank":1.0 if id%2==0 else -1.0,"stance":tactic_for(id),"evade_cd":0.0,"evade_t":0.0,"evade_dir":Vector2.ZERO,"dodges":0}
 # Starting gear supports four full level gains. Each rank opens more of
 # the existing level curve. Keep a small gain for XP above that point.
 func full_growth_through(rank):
@@ -284,6 +284,14 @@ func spawn_wave():
   var boss=(i==pack.size()-1) and (((mode<4 or mode==7) and wave==waves) or (mode==5 and tier%5==0) or grade>0)
   var life=(690.0 if boss else 291.0)*multiplier
   var damage=(105 if boss else 65)*pow(multiplier,.76)
+  # Give starters time to read both waves before the first bounty. Add a
+  # flat reserve in the solo arenas, so later floors keep their own curve.
+  if (mode==0 and selected_q==0) or (mode==7 and tier==1):
+   life*=1.42
+   damage*=1.28
+  if mode in [5,6]:
+   life+=1280.0
+   damage+=44.0
   # Later colosseum stages must survive four upgraded opening skills.
   if mode==5 and tier>40:
    var late=pow((tier-40)/60.0,2)
@@ -300,6 +308,8 @@ func spawn_wave():
   var f=init_unit(-1,k,p,life,damage,355 if k in ["orc_shaman","tempest_lich"] else (165 if boss else 117))
   f.dir=Vector2.LEFT
   f.boss=boss
+  f.index=i
+  f.flank=1.0 if i%2==1 else -1.0
   f.stance=2 if f.reach>300 else (1 if k in ["shadow_assassin","mountain_wolf","moonfang_wolf"] else 0)
   # Players get an opening before enemies start anticipating projectiles.
   f.evade_cd=1.1+i*.35
@@ -308,7 +318,8 @@ func spawn_wave():
    f.spire_turn=0
    f.spire_special=false
    f.spire_marks=[]
-  f.speed=minf(268,139+tier*6+(19 if boss else 0)+i*6)
+  f.speed=minf(268,165+tier*6+(19 if boss else 0)+i*6)
+  if k in ["field_hound","mountain_wolf","moonfang_wolf"]:f.speed=maxf(f.speed,228.0)
   f.cool=.34+i*.4
   if grade>0:f.cool=.45
   f.rad=158 if boss else 105
@@ -504,7 +515,7 @@ func move_unit(a,d,dt,speed):
 func basic(a,b,hostile=false):
  if b==null or a.cool>0 or a.anim>0 or a.freeze>0 or a.hp<=0:return
  if a.p.distance_to(b.p)>a.reach:return
- if not hostile:a.dir=a.p.direction_to(b.p)
+ a.dir=a.p.direction_to(b.p)
  animate(a,"attack",.42)
  a.cool=.7 if a.id!=6 else .47
  if not hostile and 0 in practice_roster and 3 in practice_roster:a.cool/=1.1
@@ -673,6 +684,12 @@ func auto_skill(a,b,hostile=false):
  var friends=foes if hostile else team
  var enemies=team if hostile else foes
  var gap=a.p.distance_to(b.p)
+ # Preserve a short footwork window between casts. Interrupts and healing
+ # can preempt it. Finish exposed targets with a basic attack when possible.
+ if a.id!=7 and b.cast<=0:
+  if a.cool>.08:return
+  if gap<=a.reach and b.hp<=a.power and b.guard<=0:return
+  if b.inv>.12:return
  var order=[]
  var bold=a.stance==1
  var careful=a.stance==2
@@ -686,7 +703,9 @@ func auto_skill(a,b,hostile=false):
    if f.hp<=0:continue
    if f.p.distance_to(b.p)<440:crowd+=1
    if f.cast>0:under_attack=true
-  var major=b.boss or crowd>1 or b.hp>a.power*(1.7 if bold else 3.0)
+  var major=b.boss or crowd>1 or b.hp>a.power*(3.0 if bold else 4.1)
+  var opening=playtime-wave_started<1.55
+  if opening and not b.boss and not bold:major=false
   var exposed=a.inv<=0 and a.guard<=0
   # Interrupt casts before spending a long ultimate, especially on guard.
   if not bold and b.cast>0 and b.freeze<=0:
@@ -712,6 +731,7 @@ func auto_skill(a,b,hostile=false):
   if a.skills[j]>0:continue
   skill(a,j,hostile)
   if a.skills[j]>0:
+   a.cool=maxf(a.cool,a.dur+(.17 if bold else .26))
    a.mind=(.83 if bold else (1.28 if careful else 1.03)) + (.17 if hostile else 0.0)
    return
  a.mind=.14
@@ -730,15 +750,26 @@ func incoming_point(a,hostile,window):
  return Vector2.ZERO
 
 # Compare actual reachable endpoints so nobody rolls into a wall.
-func escape_heading(a,point,enemy):
+func escape_heading(a,point,enemy,hostile=false):
  var away=point.direction_to(a.p)
  if away.is_zero_approx():away=enemy.p.direction_to(a.p)
  if away.is_zero_approx():away=Vector2.RIGHT
  var best=Vector2.ZERO
  var score=-INF
- for dir in [away,away.orthogonal(),-away.orthogonal(),-away]:
+ var hazards=[]
+ for hit in inbound:
+  if hit.hostile!=hostile and hit.time<.56:hazards.append([hit.center,hit.rad])
+ if not hostile:
+  for caster in foes:
+   if caster.hp<=0 or caster.cast<=0 or caster.cast>.56 or caster.freeze>0:continue
+   var centers=caster.spire_marks if caster.get("spire_special",false) else [caster.aim]
+   for center in centers:hazards.append([center,caster.rad])
+ for i in 8:
+  var dir=away.rotated(i*PI/4)
   var dest=(a.p+dir*142).clamp(Vector2(134,floor_limit()),Vector2(1360,682))
   var value=dest.distance_to(point)
+  for hazard in hazards:
+   if dest.distance_to(hazard[0])<hazard[1]+12:value-=245
   if a.reach>300 or a.stance==2:value+=dest.distance_to(enemy.p)*.36
   else:value-=absf(dest.distance_to(enemy.p)-a.reach*.8)*.32
   if value>score:
@@ -753,7 +784,7 @@ func evade_threat(a,enemy,hostile,d,controlled=false):
   if a.guard>0 and a.hp>.45*a.maxhp:return false
   var point=incoming_point(a,hostile,[.19,.135,.24][a.stance])
   if point==Vector2.ZERO:return false
-  a.evade_dir=escape_heading(a,point,enemy)
+  a.evade_dir=escape_heading(a,point,enemy,hostile)
   a.evade_t=.18
   a.evade_cd=[3.9,5.1,3.15][a.stance]+(1.6 if hostile else 0.0)
   a.inv=.31
@@ -768,29 +799,75 @@ func evade_threat(a,enemy,hostile,d,controlled=false):
   a.mind=maxf(a.mind,.43)
  var step=minf(d,a.evade_t)
  move_unit(a,a.evade_dir,step,790)
- # The controlled hero finishes the dash through the existing Dodge input path.
- a.evade_t=0.0 if controlled else a.evade_t-step
+ a.evade_t-=step
  return true
 
-func reposition(a,b,d,speed):
- var distance=a.p.distance_to(b.p)
- var range_factor=[.91,.78,.97][a.stance] if a.reach>300 else .9
- if distance>a.reach*range_factor:
-  move_unit(a,b.p-a.p,d,speed)
+# Keep the attack lane clear. During recovery, step around a target to give
+# allies space or back out to bow range. Keep the same flank until a wall
+# blocks it, so attacking from the north never flips to south every frame.
+func reposition(a,b,d,speed,hostile=false):
+ var gap=a.p.distance_to(b.p)
+ var forward=a.p.direction_to(b.p)
+ if forward.is_zero_approx():forward=Vector2.RIGHT
+ var ranged=a.reach>300
+ var ideal=a.reach*([.77,.56,.89][a.stance] if ranged else .80)
+ var side=forward.orthogonal()*a.flank
+ var limit=floor_limit()
+ var next=a.p+side*36
+ if next.y<limit or next.y>682 or next.x<134 or next.x>1360:
+  var other=a.p-side*36
+  if other.y>=limit and other.y<=682 and other.x>=134 and other.x<=1360:
+   a.flank=-a.flank
+   side=-side
+ var squad=foes if hostile else team
+ var spread=Vector2.ZERO
+ for friend in squad:
+  if friend==a or friend.hp<=0:continue
+  var apart=a.p.distance_to(friend.p)
+  if apart<164:spread+=friend.p.direction_to(a.p)*(1.0-apart/164.0)
+ if gap>a.reach:
+  # Flankers cut around the front. Others take a straighter line to the fight.
+  var angle=.36 if a.id==6 or a.kind in ["shadow_assassin","mountain_wolf","moonfang_wolf"] else .13
+  var heading=forward+side*angle+spread*.78
+  move_unit(a,heading,d,speed)
   return
- if a.cool<=.08 or b.freeze>0:return
- var retreat=a.reach*[.56,.32,.75][a.stance] if a.reach>300 else 0.0
- if a.stance==2 and a.hp<a.maxhp*.46:retreat=maxf(retreat,145)
- if distance<retreat:
-  var direction=escape_heading(a,b.p,b)
-  move_unit(a,direction,d,speed*.72)
-  a.dir=a.p.direction_to(b.p)
+ if a.cool<=.055:return
+ # A wounded support keeps distance even when its target is stationary.
+ var backstep=ranged and gap<ideal-35
+ if a.stance==2 and a.hp<a.maxhp*.46 and gap<146:backstep=true
+ var adjust=clampf((gap-ideal)/maxf(44.0,ideal*.34),-1,1)
+ var heading=side*.85+forward*adjust+spread*1.55
+ if backstep:heading=side*.52-forward+spread*.58
+ # Move clear of a committed swing even while the dodge is cooling down.
+ var threat=incoming_point(a,hostile,.55)
+ if threat!=Vector2.ZERO and a.evade_cd>.1:
+  heading=escape_heading(a,threat,b,hostile)
+ elif a.id==4 and not hostile and squad.size()>1 and not backstep:
+  # Torren moves between a vulnerable backliner and the nearest threat.
+  var protect=null
+  for member in squad:
+   if member.hp<=0 or member.reach<=300:continue
+   if protect==null or member.p.distance_to(b.p)<protect.p.distance_to(b.p):protect=member
+  if protect!=null:
+   var guard_at=b.p+b.p.direction_to(protect.p)*ideal
+   if guard_at.distance_to(a.p)>30:heading=a.p.direction_to(guard_at)
+ # Draw a clean step instead of shuffling against a corner.
+ if a.p.x<=137:heading.x=maxf(0,heading.x)
+ if a.p.x>=1357:heading.x=minf(0,heading.x)
+ if a.p.y<=limit+3:heading.y=maxf(0,heading.y)
+ if a.p.y>=679:heading.y=minf(0,heading.y)
+ move_unit(a,heading,d,speed*(.72 if ranged else .61))
 
 func controlled_step(a,d):
  var dir=keys_dir()
  var held=Input.is_key_pressed(KEY_SPACE)
  var b=hero_target(a)
  auto_hold=maxf(0.0,auto_hold-d)
+ if a.evade_t>0:
+  var step=minf(a.evade_t,d)
+  move_unit(a,a.evade_dir,step,790)
+  a.evade_t-=step
+  return
  if dodge_cd>2.12:
   move_unit(a,dodge_dir,d,990)
   return
@@ -828,8 +905,8 @@ func think(a,hostile):
  if evade_threat(a,target,hostile,dt_now):return
  auto_skill(a,target,hostile)
  if a.anim<=0:
-  reposition(a,target,dt_now,240)
-  a.dir=a.p.direction_to(target.p)
+  reposition(a,target,dt_now,240,hostile)
+  if not a.walk:a.dir=a.p.direction_to(target.p)
   basic(a,target,hostile)
 var dt_now=0.0
 # Lock impact positions at cast time so moving or dodging can avoid the hit.
@@ -886,9 +963,13 @@ func monster_step(a,d):
   if a.spire_grade==2 or a.p.distance_to(target.p)<515:
    spire_windup(a,target)
    return
- if a.p.distance_to(target.p)>a.reach:move_unit(a,a.dir,d,a.speed)
- elif a.cool>0 and a.reach>300:reposition(a,target,d,a.speed)
- elif a.cool<=0:
+ if a.p.distance_to(target.p)>a.reach or a.cool>0:
+  reposition(a,target,d,a.speed,true)
+ else:
+  # Stagger the pack's windups so a single roll cannot evade the whole pack.
+  if foes.any(func(f):return f!=a and f.hp>0 and f.cast>.40 and f.aim.distance_to(target.p)<96):
+   a.cool=.23
+   return
   if mode==6 and a.spire_grade>0:
    a.spire_turn+=1
    a.spire_special=false
@@ -1018,7 +1099,8 @@ func update_combat(d):
    else:
     wave+=1
     for f in team:
-     if f.hp>0:heal(f,.18)
+     var first_battle=(mode==0 and selected_q==0) or (mode==7 and tier==1)
+     if f.hp>0:heal(f,.06 if first_battle else .18)
     goal=Vector2.ZERO
     spawn_wave()
   return
