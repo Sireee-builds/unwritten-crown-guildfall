@@ -51,6 +51,8 @@ const MUSIC_NAMES=["Theme I","Theme II","Festival I","Festival II"]
 var music_players=[]
 var music_choice=0
 var music_volume=7
+var fx_volume=7
+var voice_volume=7
 var music_origin="title"
 var music_unlocked=false
 var music_envelope=[0.0,0.0,0.0,0.0]
@@ -65,7 +67,10 @@ func music_init():
  if cfg.load(audio_path())==OK:
   music_choice=clampi(int(cfg.get_value("audio","theme",0)),0,3)
   music_volume=clampi(int(cfg.get_value("audio","volume",7)),0,10)
+  fx_volume=clampi(int(cfg.get_value("audio","effects",7)),0,10)
+  voice_volume=clampi(int(cfg.get_value("audio","voice",7)),0,10)
   muted=bool(cfg.get_value("audio","mute_all",false))
+ apply_voice_volume()
  AudioServer.set_bus_mute(0,muted)
  for i in 4:
   var channel=AudioStreamPlayer.new()
@@ -89,6 +94,8 @@ func audio_save():
  var cfg=ConfigFile.new()
  cfg.set_value("audio","theme",music_choice)
  cfg.set_value("audio","volume",music_volume)
+ cfg.set_value("audio","effects",fx_volume)
+ cfg.set_value("audio","voice",voice_volume)
  cfg.set_value("audio","mute_all",muted)
  if cfg.save(audio_path())!=OK:notify("Audio options could not be saved.")
 
@@ -101,7 +108,7 @@ func music_update(dt):
  if not music_unlocked:return
  var talking=voice_bus.playing or screen=="intro"
  music_duck=move_toward(music_duck,1.0 if talking else 0.0,dt*(7 if talking else 2))
- var target_db=(0.0 if screen in ["title","music","saves"] else -3.0)-4.0*music_duck
+ var target_db=(0.0 if screen in ["title","music","saves","settings","credits"] else -3.0)-4.0*music_duck
  for i in music_players.size():
   var player=music_players[i]
   var target=1.0 if i==music_choice and music_volume>0 and not muted else 0.0
@@ -142,10 +149,9 @@ func _ready():
   developer_tools=JavaScriptBridge.get_interface("window").location.search=="?qa=1"
  texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
  add_child(voice_bus)
- voice_bus.volume_db=-4
  music_init()
  var slots=ConfigFile.new()
- if slots.load("user://journeys.cfg")==OK:
+ if slots.load(slots_path())==OK:
   journey_count=maxi(1,slots.get_value("slots","count",1))
   journey=clampi(slots.get_value("slots","current",1),1,journey_count)
  profile(false)
@@ -157,7 +163,7 @@ func choose_journey(n):
  var slots=ConfigFile.new()
  slots.set_value("slots","count",journey_count)
  slots.set_value("slots","current",journey)
- slots.save("user://journeys.cfg")
+ if slots.save(slots_path())!=OK:notify("Could not remember this Journey.")
  profile(false)
 func profile(test):
  qa=test
@@ -184,9 +190,14 @@ func profile(test):
  init_holdings()
  reset_day()
  pos=Vector2(1800,1320)
+func slots_path():
+ return "user://journeys.cfg"
+func journey_path(n):
+ return "user://journey.json" if n==1 else "user://journey%d.json"%n
+func snapshot_path(n):
+ return "user://checkpoint%d.json"%n
 func save_path():
- if qa:return "user://lab.json"
- return "user://journey.json" if journey==1 else "user://journey%d.json"%journey
+ return "user://lab.json" if qa else journey_path(journey)
 func persist():
  var f=FileAccess.open(save_path(),FileAccess.WRITE)
  if f:
@@ -225,16 +236,19 @@ func getres(path):
  return store[path]
 func tex(k):
  return getres("art/"+k+".png")
+func apply_voice_volume():
+ if voice_volume==0:voice_bus.stop()
+ voice_bus.volume_db=-4.0+linear_to_db(maxf(.0001,voice_volume/7.0))
 func snd(name,vol=-12.0):
- if muted:return
+ if muted or fx_volume==0:return
  var node=AudioStreamPlayer.new()
  add_child(node)
  node.stream=getres("art/audio/sfx/"+name+".wav")
- node.volume_db=vol
+ node.volume_db=vol+linear_to_db(fx_volume/7.0)
  node.finished.connect(node.queue_free)
  node.play()
 func say(id,line,priority=false):
- if muted or (not priority and (age<voice_after or voice_bus.playing)):return
+ if muted or voice_volume==0 or (not priority and (age<voice_after or voice_bus.playing)):return
  var k="art/audio/guild/"+rules.heroes[id]+"_"+line+".ogg"
  if ResourceLoader.exists("res://"+k):
   voice_bus.stream=getres(k)
@@ -412,8 +426,10 @@ func footer():
  if age<until:
   var w=sans.get_string_size(toast,HORIZONTAL_ALIGNMENT_LEFT,-1,21).x+62
   var y=734 if screen=="village" else (151 if screen=="fight" else 116)
-  panel(Rect2(800-w/2,y-25,w,50),true)
-  txt(toast,800,y,21,LIGHT)
+  var x=1130 if screen=="title" else 800
+  if screen=="title":y=683
+  panel(Rect2(x-w/2,y-25,w,50),true)
+  txt(toast,x,y,21,LIGHT)
 
 
 
@@ -466,7 +482,7 @@ func crest_button(key,label,x,y,w,h,action,selected_state=false,requested_size=0
  var fs=mini(size,roundi(box[0]*.385))
  while fs>12 and face.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x>space:fs-=1
  var center=x+(box[1]-box[2])*.5
- var adjust={"campaign":.042,"recruit":-.028,"bag_open":.112,"bag_back":.052,"home_upgrade":.038,"chest_upgrade":.039,"get_item":.026}.get(key,0.0)
+ var adjust={"save_game":.025,"load_game":.036,"settings":.024,"credits":.019,"campaign":.042,"recruit":-.028,"bag_open":.112,"bag_back":.052,"home_upgrade":.038,"chest_upgrade":.039,"get_item":.026}.get(key,0.0)
  txt(label,center,y+box[0]*adjust,fs,GOLD if selected_state or hover else LIGHT,0,not reg)
  if selected_state and key in ["practice","monster","tower","journey","start_game","loadslot"]:
   draw_colored_polygon(PackedVector2Array([Vector2(x-8,y+h*.5),Vector2(x+8,y+h*.5),Vector2(x,y+h*.5+7)]),GOLD)

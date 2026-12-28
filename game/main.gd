@@ -1,4 +1,4 @@
-extends "res://prologue.gd"
+extends "res://title_menu.gd"
 
 const QUEST_COPY=["Clear the road to Willowbrook.","Break the raiders’ blockade.","Hunt the champion in the ruins."]
 const GEAR=["Weapon","Armor","Skill mastery"]
@@ -15,9 +15,6 @@ const HELPLINES=[
 var selected=0
 var arena_tab=0
 var nav_origin="village"
-var slot_view=1
-var at_title=0.0
-var title_index=0
 
 func _process(dt):
  var d=minf(dt,.07)
@@ -79,7 +76,7 @@ func _input(e):
   if screen=="shop" and forge_page!=0:
    forge_page=0
    return
-  if screen=="saves":
+  if screen in ["saves","credits","settings"]:
    open_title()
    return
   if screen=="village":
@@ -107,6 +104,8 @@ func _draw():
   "title":title_screen()
   "music":music_screen()
   "saves":save_list()
+  "credits":credits_screen()
+  "settings":settings_screen()
   "intro":intro_draw()
   "village":village()
   "guild":guild_menu()
@@ -168,8 +167,6 @@ func enter(target):
  if screen in ["shop","roster"]:selected=save_data.party[0]
  until=0.0
  if screen!="fight":result=""
-func shade(alpha=.76):
- draw_rect(Rect2(0,0,1600,900),Color(0.035,0.021,0.066,alpha))
 func head(s,back="Village",map=""):
  if map=="":image_at("codex/backgrounds/creation",800,450,1600,900)
  else:bg(map)
@@ -750,70 +747,16 @@ func profiles():
  txt("Gold, upgrades, victories and entry limits are saved separately.",800,489,21,SUB)
  btn("Stay here",599,613,255,["go","village"])
  cta("Switch save",976,614,315,["toggle"])
-func music_key(k):
- if k==KEY_ESCAPE:enter(music_origin)
- elif k in [KEY_UP,KEY_DOWN]:choose_music(posmod(music_choice+(1 if k==KEY_DOWN else -1),4))
- elif k>=KEY_1 and k<=KEY_4:choose_music(k-KEY_1)
- elif k in [KEY_LEFT,KEY_RIGHT]:set_music_volume(music_volume+(1 if k==KEY_RIGHT else -1))
- elif k==KEY_M:execute(["mute"])
-
-func music_screen():
- title_landscape()
- shade(.64)
- fade_rect(Rect2(0,0,1600,293),"060413cc","06041300")
- btn("Back",157,61,226,["music_back"])
- outlined("Music Themes",800,65,46)
- for s in [-1,1]:gilded_line(800+236*s,65,s,168)
- txt("Select a theme to play throughout your journey.",800,122,20,SUB)
- var covers=["forest","throne","guild","solarium"]
- for i in 4:
-  var y=222+126*i
-  var area=Rect2(284,y-54,1032,108)
-  var active_track=music_choice==i
-  var audible=active_track and not muted and music_volume>0
-  var hot=area.has_point(get_local_mouse_position())
-  guild_box(area,active_track or hot,active_track)
-  var scene=getres("maps/"+covers[i]+".jpg")
-  var crop=scene.get_width()*(90.0/253.0)
-  draw_texture_rect_region(scene,Rect2(294,y-45,253,90),Rect2(0,(scene.get_height()-crop)*.44,scene.get_width(),crop))
-  draw_rect(Rect2(294,y-45,253,90),EDGE,false,1.0)
-  var pt=Vector2(554,y)
-  guild_diamond(pt,23,Color("4a2331") if active_track else DARK,GOLD if active_track else EDGE)
-  txt(i+1,554,y,18,GOLD)
-  txt(MUSIC_NAMES[i],616,y,31,GOLD if active_track else LIGHT,-1,true)
-  if audible:
-   for bar_id in 7:
-    var amp=8+absf(sin(age*4.0+bar_id*.68))*19+absf(cos(age*2.7+bar_id*2.0))*7
-    draw_rect(Rect2(965+bar_id*7,y-amp*.5,4,amp),GOLD)
-  if active_track:txt("Playing" if audible else "Selected",1079,y,18,GOLD)
-  elif hot:txt("Play",1079,y,18,LIGHT)
-  var duration=ceili(getres("art/audio/music/"+MUSIC_FILES[i]+".ogg").get_length())
-  txt("%d:%02d"%[int(duration/60),duration%60],1234,y,20,SUB)
-  mark(area,["choose_music",i])
- guild_box(Rect2(284,694,1032,126))
- txt("Music volume",331,757,21,LIGHT,-1)
- for j in 11:
-  var x=552+j*35
-  var lit=j<=music_volume and j>0
-  if j==0:txt("Off",x,757,17,GOLD if music_volume==0 else SUB)
-  else:
-   var height=18+j*2
-   var over=Rect2(x-17,727,34,60).has_point(get_local_mouse_position())
-   bevel(Rect2(x-12,757-height*.5,24,height),4,GOLD if lit else Color("241b2b"),LIGHT if over else EDGE,1)
-  mark(Rect2(x-17,727,34,60),["music_level",j])
- txt(str(music_volume*10)+"%",973,757,20,GOLD)
- btn("Sound "+("off" if muted else "on"),1166,757,241,["mute"])
- txt("All sound is muted. Select the sound button to unmute." if muted else "1–4 or ↑ ↓ to select    •    ← → for volume    •    Esc to return",800,859,18,GOLD if muted else SUB)
-
 func guide():
  head("Field Guide")
  panel(Rect2(173,182,1254,530))
  for j in HELPLINES.size():
   txt(str(j+1),224,238+j*60,20,GOLD)
   txt(HELPLINES[j],271,238+j*60,21,LIGHT,-1)
- btn("Sound "+("off" if muted else "on"),446,790,291,["mute"])
- crest_button("kit_music","Music",800,790,288,70,["music_menu"])
- btn("Title screen",1154,790,291,["title"])
+ btn("Sound "+("off" if muted else "on"),323,790,264,["mute"])
+ crest_button("kit_music","Music",636,790,256,66,["music_menu"])
+ if not qa:crest_button("save_game","Save Game",948,790,281,66,["save_game"])
+ btn("Title screen",1265,790,291,["title"])
 
 
 func spend(price,key="gold"):
@@ -850,13 +793,21 @@ func execute(a):
    profile(a[1])
    enter("village")
    say(save_data.party[0],"start_1",true)
+  "settings","credits":enter(a[0])
+  "volume_voice":
+   voice_volume=clampi(a[1],0,10)
+   apply_voice_volume()
+   audio_save()
+  "volume_fx":
+   fx_volume=clampi(a[1],0,10)
+   audio_save()
+  "save_game":save_checkpoint()
   "saves":
-   slot_view=journey
+   view_journey(journey)
    enter("saves")
-  "browse":slot_view=wrapi(slot_view+a[1],1,journey_count+1)
-  "load_slot":
-   choose_journey(slot_view)
-   enter("village")
+  "browse":view_journey(slot_view+a[1])
+  "pick_slot":view_journey(a[1])
+  "restore_save","load_slot":load_journey(a[0]=="restore_save")
   "toggle":
    profile(not qa)
    if not qa and not save_data.begun:
@@ -946,7 +897,8 @@ func execute(a):
   _:super.execute(a)
 func open_title():
  voice_bus.stop()
- profile(false)
+ if qa:profile(false)
+ elif screen in ["village","help"] and save_data.begun:persist()
  title_index=0
  at_title=0
  enter("title")
@@ -957,88 +909,7 @@ func end_intro():
  way=Vector2.DOWN
  enter("village")
  say(0,"start_1",true)
-func title_actions():
- var opts=[]
- if save_data.begun:opts.append(["Continue",["launch",false]])
- opts.append(["New Game",["new_game"]])
- if journey_count>1:opts.append(["Load Journey",["saves"]])
- return opts
-func title_landscape():
- var drift=sin(age*.13)*7+clampf((get_local_mouse_position().x-800)/800,-1,1)*3
- image_at("codex/menu/sky",800,450,1632,918)
- var birds=tex("codex/menu_anim/birds")
- draw_texture_rect_region(birds,Rect2(fposmod(80+age*67,2010)-118,215+31*sin(age*.46),183,183),Rect2(int(age*6)%4*128,0,128,128),Color(.52,.44,.52,.94))
- for j in 4:
-  image_at("codex/menu/layers/"+["mountains","castle","village","trees"][j],800+drift*(j+1)*.56,450,1650,929)
- draw_rect(Rect2(0,0,1600,900),Color("11081925"))
- for j in 24:
-  var size=18+(j%4)*4
-  var v=Vector2(fposmod(j*337+age*(21+j%4*11)+47*sin(age*1.4+j),1710)-58,fposmod(j*173+age*(38+j%6*8),1060)-110)
-  draw_texture_rect_region(tex("codex/menu_anim/leaf"),Rect2(v,Vector2(size,size)),Rect2((int(age*4)+j)%4*48,0,48,48),Color(1,1,1,.76))
-func title_screen():
- title_landscape()
- var y=12*pow(1.0-minf(1,at_title/1.2),2)
- var logo_w=618 if save_data.begun else 672
- var center_y=212 if save_data.begun else 228
- image_at("brand/logo",800,center_y+y+sin(age*1.25)*2,logo_w,logo_w*2.0/3.0)
- var opts=title_actions()
- for j in opts.size():
-  var at=513+j*98
-  var key={"new_game":"start_game","launch":"journey","saves":"loadslot"}[opts[j][1][0]]
-  crest_button(key,opts[j][0],800,at,410,84,opts[j][1],j==title_index,28)
- if save_data.begun:
-  var lead_id=save_data.party[0]
-  outlined("Journey "+str(journey)+"   •   "+NAMES[lead_id]+"   Lv. "+str(level(lead_id)),800,450,18)
- btn("Sound "+("off" if muted else "on"),147,837,215,["mute"],false,50,19)
- crest_button("kit_music","Music",1193 if developer_tools else 1451,837,226,61,["music_menu"])
- if developer_tools:btn("QA save",1453,837,215,["launch",true],false,50,19)
- if at_title<.5:shade(.7*(1-at_title*2.0))
-func save_list():
- title_landscape()
- shade(.65)
- panel(Rect2(298,145,1004,612))
- txt("Load Journey",800,232,46,GOLD,0,true)
- var src="user://journey.json" if slot_view==1 else "user://journey%d.json"%slot_view
- var data=JSON.parse_string(FileAccess.get_file_as_string(src))
- txt("Journey "+str(slot_view)+" of "+str(journey_count),800,312,25,LIGHT)
- if data is Dictionary and data.has("party"):
-  for j in data.party.size():
-   framed_face(int(data.party[j]),800+130*(j-(data.party.size()-1)*.5),434,107)
-  txt("%d gold     •     %d cores" % [data.gold,data.cores],800,549,24,GOLD)
-  cta("Continue",998,662,328,["load_slot"])
- btn("Previous",470,310,227,["browse",-1])
- btn("Next",1130,310,227,["browse",1])
- btn("Back",602,662,268,["title"])
-
 # Aurelis hall. The desks and notice board share the village's live destinations.
-func guild_diamond(p,size,fill,border):
- var points=PackedVector2Array([p+Vector2.UP*size,p+Vector2.RIGHT*size,p+Vector2.DOWN*size,p+Vector2.LEFT*size])
- draw_colored_polygon(points,fill)
- points.append(points[0])
- draw_polyline(points,border,1.7,true)
-
-func guild_box(r,bright=false,red=false):
- var cut=12.0
- var ink=GOLD if bright else Color("bb996c")
- for j in 3:
-  var box=r.grow(-4.5 if j==2 else 0.0)
-  if j==0:box.position.y+=5
-  var l=box.position.x
-  var t=box.position.y
-  var b=box.end.y
-  var e=box.end.x
-  var pts=PackedVector2Array([Vector2(l+cut,t),Vector2(e-cut,t),Vector2(e,t+cut),Vector2(e,b-cut),Vector2(e-cut,b),Vector2(l+cut,b),Vector2(l,b-cut),Vector2(l,t+cut)])
-  if j==0:
-   draw_colored_polygon(pts,Color("08041499"))
-   continue
-  if j==1:
-   var topcol=Color("62252f") if red else Color("26202e")
-   var basecol=Color("34151e") if red else Color("120f19")
-   draw_polygon(pts,PackedColorArray([topcol,topcol,topcol,basecol,basecol,basecol,basecol,topcol]))
-  pts.append(pts[0])
-  draw_polyline(pts,ink if j==1 else Color(ink,.46),2.1 if j==1 else 1.0,true)
-  cut=9.5
-
 func guild_sign(x,y,w,caption,detail,icon_path,route,hotspot,highlight):
  var r=Rect2(x-w*.5,y-35,w,70)
  var lit=r.has_point(get_local_mouse_position()) or hotspot.has_point(get_local_mouse_position())
@@ -1603,7 +1474,7 @@ func npc_talk(id):
  villager_gesture=age
  villager_dances.erase(id)
  voice_bus.stop()
- if not muted:
+ if not muted and voice_volume>0:
   voice_bus.stream=getres("art/homes/voice/"+RESIDENT_CUES[id]+".ogg")
   voice_bus.play()
   voice_after=age+3.0
