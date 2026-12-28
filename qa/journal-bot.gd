@@ -94,7 +94,7 @@ func open_journal():
 func empty_and_practice():
  check(a.save_data.journal=={},"new journey already has sightings")
  if not await open_journal():return
- check(a.buttons.size()==1,"empty journal should have no monster links")
+ check(a.buttons.size()==2 and a.buttons.any(func(b):return b[1]==["find_foes","bestiary"]) and not a.buttons.any(func(b):return b[1][0]=="page"),"empty journal links the monster guide without recorded entries")
  click(["go","ledger"])
  check(a.screen=="ledger","journal must return to the ledger")
  setup_party([4])

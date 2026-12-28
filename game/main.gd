@@ -40,6 +40,10 @@ func _input(e):
   tap(e.position)
  if not e is InputEventKey or not e.pressed or e.echo:return
  var k=e.keycode
+ if screen=="sightings":
+  if k in [KEY_ESCAPE,KEY_B]:honor_action(["sight_back"])
+  elif k in [KEY_LEFT,KEY_RIGHT]:honor_action(["sight_page",sight_page+(1 if k==KEY_RIGHT else -1)])
+  return
  if screen=="honors":
   if k in [KEY_ESCAPE,KEY_B]:honor_action(["honor_back"])
   elif k in [KEY_LEFT,KEY_RIGHT]:honor_action(["honor_tab",posmod(honor_tab+(1 if k==KEY_RIGHT else -1),HONOR_TABS.size())])
@@ -149,6 +153,7 @@ func _draw():
   "guild":guild_menu()
   "ledger":ledger_screen()
   "honors":honors_screen()
+  "sightings":sightings_screen()
   "council":council_screen()
   "mill":mill_screen()
   "expeditions":expeditions_screen()
@@ -858,7 +863,7 @@ func spend(price,key="gold"):
  return true
 func execute(a):
  match a[0]:
-  "honors","honor_back","honor_tab","claim_honor":honor_action(a)
+  "honors","honor_back","honor_tab","claim_honor","find_foes","sight_page","sight_back":honor_action(a)
   "orders","rule","use_plan","save_plan":orders_action(a)
   "ledger","reserve_pick","route","dispatch","claim","recall","train","facility":ledger_action(a)
   "bread":bread_stall()

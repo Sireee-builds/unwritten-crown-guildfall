@@ -20,8 +20,38 @@ const HONORS=[
  ["depths","Into the Depths","Win in all three daily dungeons.",3,450,1],
  ["arena","Arena Victor","Win stage 10 in the Monster Arena.",10,500,1],
  ["spire","A Star Above","Clear Endless Tower floor 10.",10,550,1],
- ["sky","Beyond the Clouds","Clear Endless Tower floor 50.",50,1250,3]]
-const HONOR_TABS=["Story","Guild","Trials"]
+ ["sky","Beyond the Clouds","Clear Endless Tower floor 50.",50,1250,3],
+ ["first_ascent","First Ascent","Clear Endless Tower floor 5.",5,200,0],
+ ["canopy","Above the Canopy","Clear Endless Tower floor 20.",20,400,1],
+ ["frost","Heart of Winter","Clear Endless Tower floor 30.",30,500,1],
+ ["forge","Clockwork Fire","Clear Endless Tower floor 40.",40,600,1],
+ ["highrise","Among the Stars","Clear Endless Tower floor 75.",75,950,2],
+ ["pinnacle","Sunspire","Clear Endless Tower floor 100.",100,1300,3],
+ ["tracks","Twin Tracks","Find both wild canines of the forest.",2,125,0],
+ ["raiders","The Warband","Discover the three raider types.",3,175,0],
+ ["crypt","The King’s Dead","Find the king and his three retainers.",4,350,1],
+ ["patrol","Night Watch","Find all three tower sentries.",3,200,0],
+ ["lords","Lords of the Tower","Discover all five tower bosses.",5,500,1],
+ ["bestiary","Master Naturalist","Discover all 26 monsters.",26,1000,2],
+ ["veteran","Veteran","Raise a guildmate to level 45.",45,500,1],
+ ["edge","Masterwork","Equip a weapon at rank +15.",15,550,1],
+ ["champion","Crowned in Sand","Win stage 50 in the Monster Arena.",50,600,1],
+ ["estate","Hearth and Hoard","Fully upgrade your home and chest.",6,450,0],
+ ["scout","Beyond the Map","Collect ten expedition rewards.",10,350,1],
+ ["tactician","Counterplay","Record counters for five monsters.",5,300,1]]
+const HONOR_TABS=["Story","Guild","Trials","Tower","Journal","Mastery"]
+const HONOR_FRAMES=["bronze","gold","jade"]
+const TOWER_GOALS=["spire","sky","first_ascent","canopy","frost","forge","highrise","pinnacle"]
+# The Keeper has its own journal entry even though the captain shares its sprite.
+const JOURNAL_SPECIES=MOBS+["ancient_guardian","abyssal_beast"]+SPIRE_GUARDS+SPIRE_MINIBOSSES+SPIRE_BOSSES+["bell_keeper"]
+const HUNTS={
+ "tracks":["field_hound","mountain_wolf"],
+ "raiders":["orc_fighter","orc_shaman","troll_chief"],
+ "crypt":["skeleton_warrior","shadow_assassin","fallen_champion","forgotten_king"],
+ "patrol":SPIRE_GUARDS,"lords":SPIRE_BOSSES,"bestiary":JOURNAL_SPECIES}
+var sight_category="bestiary"
+var sight_page=0
+var sight_origin="honors"
 const HONOR_PAGE_SIZE=6
 var honor_origin="village"
 var honor_tab=0
@@ -54,7 +84,17 @@ func profile(test):
 func three_count(mask):
  return (mask&1)+((mask>>1)&1)+((mask>>2)&1)
 
+func sightings_for(keys,counters=false):
+ var total=0
+ for key in keys:
+  if not save_data.journal.has(key):continue
+  if counters and save_data.journal[key].get("counter","").strip_edges().is_empty():continue
+  total+=1
+ return total
+
 func honor_progress(key):
+ if key in TOWER_GOALS:return maxi(0,save_data.tower-1)
+ if HUNTS.has(key):return sightings_for(HUNTS[key])
  match key:
   "road":return save_data.quests&1
   "contracts":return three_count(save_data.quests)
@@ -64,16 +104,22 @@ func honor_progress(key):
   "squad":return save_data.party.size()
   "mill":return int(save_data.mill==true)
   "voyage":return save_data.expeditions_done
-  "scholar":return save_data.journal.size()
-  "steel","armor":
+  "scholar":return sightings_for(JOURNAL_SPECIES)
+  "tactician":return sightings_for(JOURNAL_SPECIES,true)
+  "veteran":
+   var highest=0
+   for id in save_data.owned:highest=maxi(highest,level(id))
+   return highest
+  "estate":return save_data.home_rank+save_data.chest_rank
+  "edge","steel","armor":
    var best=0
    for id in save_data.owned:
-    if key=="steel":best=maxi(best,item_rank(id,0))
+    if key!="armor":best=maxi(best,item_rank(id,0))
     else:best=maxi(best,armor_set_info(id).pieces)
    return best
   "depths":return three_count(save_data.dungeon_mask)
-  "arena":return maxi(0,save_data.arena-1)
-  "spire","sky":return maxi(0,save_data.tower-1)
+  "arena","champion":return maxi(0,save_data.arena-1)
+  "scout":return save_data.expeditions_done
  return 0
 
 func sync_honors(announce=true):
@@ -104,7 +150,7 @@ func save_checkpoint():
 func rewards_ready(tab=-1):
  var count=0
  for i in HONORS.size():
-  if tab!=-1 and floori(i/6.0)!=tab:continue
+  if tab!=-1 and floori(float(i)/HONOR_PAGE_SIZE)!=tab:continue
   if save_data.honors.get(HONORS[i][0],0)==1:count+=1
  return count
 
@@ -143,12 +189,24 @@ func honor_action(a):
    honor_until=0
    enter("honors")
   "honor_tab":
-   if screen!="honors" or a[1] not in [0,1,2]:return
+   if screen!="honors" or a[1]<0 or a[1]>=HONOR_TABS.size():return
    honor_tab=a[1]
    buttons.clear()
   "honor_back":
    if screen=="honors":enter(honor_origin)
   "claim_honor":claim_honor(a[1])
+  "find_foes":
+   if screen not in ["honors","journal"] or not HUNTS.has(a[1]):return
+   sight_origin=screen
+   sight_category=a[1]
+   sight_page=0
+   enter("sightings")
+  "sight_page":
+   if screen!="sightings":return
+   sight_page=posmod(a[1],sight_pages())
+   buttons.clear()
+  "sight_back":
+   if screen=="sightings":enter(sight_origin)
 
 
 func honor_marker(p,count):
@@ -158,12 +216,17 @@ func honor_marker(p,count):
  draw_arc(p,16,0,TAU,40,GOLD,1.6,true)
  txt(count,p.x,p.y,16,LIGHT)
 
+func framed_honor(key,state,mid,side):
+ # Both layers use the same center, including the compact HUD and reward sizes.
+ image_at("honor_frames/"+HONOR_FRAMES[state],mid.x,mid.y,side,side)
+ image_at("honors/"+key,mid.x,mid.y,side*.64,side*.64)
+
 func village_overlay():
  super.village_overlay()
  var r=Rect2(388,23,243,59)
  var available=rewards_ready()
  guild_box(r,available>0 or r.has_point(get_local_mouse_position()),available>0)
- image_at("honors/sky",425,51,53)
+ framed_honor("sky",1 if available else 0,Vector2(425,52),59)
  txt("Achievements",532,52,17,LIGHT,0,true)
  honor_marker(Vector2(624,27),available)
  mark(r,["honors"])
@@ -187,7 +250,7 @@ func honor_notice():
  var center=Vector2(800,187 if screen!="fight" else 147)
  var r=Rect2(center-Vector2(243,36),Vector2(486,72))
  guild_box(r,true)
- image_at("honors/"+def[0],r.position.x+50,center.y,61)
+ framed_honor(def[0],1,Vector2(r.position.x+50,center.y),70)
  txt("Achievement earned",center.x+26,center.y-14,16,GOLD)
  txt(def[1],center.x+26,center.y+12,21,LIGHT,0,true)
 
@@ -201,10 +264,7 @@ func honor_card(index,x,y):
  var progress=goal if done else mini(goal,honor_progress(key))
  guild_box(Rect2(x,y,719,184),ready,ready)
  var mid=Vector2(x+94,y+92)
- if done:aura(mid,150,150,Color(1,.68,.26,.28 if ready else .14))
- draw_circle(mid,68,Color("110c1a99"))
- draw_arc(mid,69,0,TAU,80,Color("a27a45") if done else Color("594751"),1.3,true)
- image_at("honors/"+key,mid.x,mid.y,128,128,Color.WHITE if done else Color(.8,.77,.85))
+ framed_honor(key,state,mid,176)
  var left=x+187
  var fs=27
  while fs>19 and serif.get_string_size(def[1],HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x>330:fs-=1
@@ -222,15 +282,18 @@ func honor_card(index,x,y):
   txt("Claimed",x+613,y+136,19,GREEN,0,true)
  else:
   txt("%d / %d"%[progress,goal],x+614,y+42,19,SUB)
-  bevel(Rect2(x+538,y+130,151,13),5,Color("100b19"),Color("78604a"),1)
-  if progress>0:fade_rect(Rect2(x+540,y+132,147.0*progress/goal,9),"ffe4a1","c48731")
+  if HUNTS.has(key):
+   tree_button("Find foes",x+606,y+134,183,54,["find_foes",key])
+  else:
+   bevel(Rect2(x+538,y+130,151,13),5,Color("100b19"),Color("78604a"),1)
+   if progress>0:fade_rect(Rect2(x+540,y+132,147.0*progress/goal,9),"ffe4a1","c48731")
 
 func honors_screen():
  desk_header("Achievements",["honor_back"],"Guild Ledger" if honor_origin=="ledger" else "Village","council",.76)
  for j in HONOR_TABS.size():
-  var cx=800+(j-1)*333
-  tree_button(HONOR_TABS[j],cx,175,301,65,["honor_tab",j],j==honor_tab)
-  honor_marker(Vector2(cx+134,155),rewards_ready(j))
+  var cx=800+(j-(HONOR_TABS.size()-1)*.5)*246
+  tree_button(HONOR_TABS[j],cx,175,222,61,["honor_tab",j],j==honor_tab)
+  honor_marker(Vector2(cx+99,154),rewards_ready(j))
  for slot in HONOR_PAGE_SIZE:
   honor_card(honor_tab*HONOR_PAGE_SIZE+slot,65+(slot%2)*751,230+floori(slot/2.0)*199)
  var count=save_data.honors.size()
@@ -239,6 +302,61 @@ func honors_screen():
  for j in HONORS.size():
   var lit=save_data.honors.has(HONORS[j][0])
   var color=GOLD if lit else Color("513f3d")
-  guild_diamond(Vector2(553+j*29,856),7,color,EDGE)
+  guild_diamond(Vector2(512.5+j*15+floori(j/6.0)*10,856),5.3,color,EDGE)
  var caption="All rewards claimed" if count==HONORS.size() and waiting==0 else ("%d ready to claim"%waiting if waiting else "No rewards pending")
  txt(caption,1260,856,21,GOLD if waiting else SUB)
+
+func sight_pages():
+ return ceili(HUNTS[sight_category].size()/10.0)
+
+func encounter_hint(key):
+ if key=="bell_keeper":return "Bell Keeper challenge   •   After Chapter VI"
+ for i in CHAPTERS.size():
+  var chapter=CHAPTERS[i]
+  for w in chapter.waves.size():
+   if key in chapter.waves[w]:
+    return chapter.name+"   •   Wave %d"%(w+1)
+ # Use the current floor as the starting point since the tower repeats.
+ for offset in 50:
+  var floor_no=save_data.tower+offset
+  if key in encounter_pack(true,floor_no):return "Endless Tower   •   Floor %d"%floor_no
+ return "Location unknown"
+
+func journal_screen():
+ super.journal_screen()
+ tree_button("All monsters",433,53,211,53,["find_foes","bestiary"])
+
+func sightings_screen():
+ desk_header("Monster Guide",["sight_back"],"Achievements" if sight_origin=="honors" else "Field Journal","guild",.8)
+ var group=HUNTS[sight_category]
+ var discovered=sightings_for(group)
+ var sorted=[]
+ for known in [false,true]:
+  for key in group:
+   if save_data.journal.has(key)==known:sorted.append(key)
+ txt("%d / %d discovered     •     Meet a foe in battle to add it to Oren’s journal."%[discovered,group.size()],800,152,21,GOLD)
+ var first=sight_page*10
+ var end=mini(sorted.size(),first+10)
+ var dy=(5-ceili((end-first)/2.0))*58
+ for i in range(first,end):
+  var key=sorted[i]
+  var known=save_data.journal.has(key)
+  var x=94+(i%2)*720
+  var y=204+dy+floori((i-first)/2.0)*116
+  if i==end-1 and i%2==0:x+=360
+  guild_box(Rect2(x,y,691,103),known)
+  var kind="ironridge_captain" if key=="bell_keeper" else key
+  var anim=beasts[kind].stand
+  var frame=anim[int(age*5)%anim.size()]
+  var sc=minf(86.0/frame[2],83.0/frame[3])
+  var at=Vector2(x+67,y+90)
+  oval(at,37,7,Color("0a0711aa"))
+  sprite(tex("foes/"+kind),frame,at,sc,false,Color.WHITE if known else Color(.60,.57,.7))
+  txt(key.capitalize(),x+135,y+32,22,GOLD if known else LIGHT,-1,true)
+  txt(encounter_hint(key),x+135,y+69,18,SUB,-1)
+  txt("Recorded" if known else "Unseen",x+651,y+32,17,GREEN if known else SUB,1)
+ if sight_pages()>1:
+  tree_button("Previous",575,835,255,60,["sight_page",posmod(sight_page-1,sight_pages())])
+  txt("%d / %d"%[sight_page+1,sight_pages()],800,835,21,GOLD)
+  tree_button("Next",1025,835,255,60,["sight_page",posmod(sight_page+1,sight_pages())])
+ else:txt("Previously cleared tower encounters return every 50 floors.",800,835,18,SUB)
