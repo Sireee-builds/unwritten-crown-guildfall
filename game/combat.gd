@@ -954,6 +954,7 @@ func finish(win):
   if mode==4:
    reward="Practice only  •  No gold or attempts spent"
    return
+  if mode in [1,2,3]:save_data.dungeon_mask=int(save_data.get("dungeon_mask",0))|(1<<(mode-1))
   if mode==0:save_data.quests=int(save_data.quests)|(1<<selected_q)
   if mode==5:
    if win_gold>0:save_data.paid+=1

@@ -1,4 +1,4 @@
-extends "res://guild.gd"
+extends "res://achievements.gd"
 
 const GEAR=["Weapon","Armor","Skill mastery"]
 const MODENAMES=["Practice Arena","Monster Arena","Endless Tower"]
@@ -10,7 +10,7 @@ const HELPLINES=[
  "Q E R F use skills. Shift dodges. Watch the enemy wind up, then move clear.",
  "Press I in the village to equip loot. My Home lets you deposit and retrieve items.",
  "Two daily entries per dungeon, shared by all ten levels. Entry spends an attempt.",
- "Press G for the Guild Ledger. Party has Auto Tactics and presets. Upgrade storage at My Home."]
+ "Press G for the Guild Ledger or B for Achievements. Party has Auto Tactics and presets."]
 var selected=0
 var arena_tab=0
 var nav_origin="village"
@@ -40,6 +40,13 @@ func _input(e):
   tap(e.position)
  if not e is InputEventKey or not e.pressed or e.echo:return
  var k=e.keycode
+ if screen=="honors":
+  if k in [KEY_ESCAPE,KEY_B]:honor_action(["honor_back"])
+  elif k in [KEY_LEFT,KEY_RIGHT]:honor_action(["honor_tab",posmod(honor_tab+(1 if k==KEY_RIGHT else -1),HONOR_TABS.size())])
+  return
+ if k==KEY_B and screen in ["ledger","village"] and npc_id<0:
+  honor_action(["honors"])
+  return
  if screen=="starter":
   starter_key(k)
   return
@@ -141,6 +148,7 @@ func _draw():
   "village":village()
   "guild":guild_menu()
   "ledger":ledger_screen()
+  "honors":honors_screen()
   "council":council_screen()
   "mill":mill_screen()
   "expeditions":expeditions_screen()
@@ -163,6 +171,7 @@ func _draw():
   "help":guide()
  footer()
  if npc_id>=0:npc_draw()
+ else:honor_notice()
 func tap(p):
  if npc_id>=0:
   npc_tap(p)
@@ -849,6 +858,7 @@ func spend(price,key="gold"):
  return true
 func execute(a):
  match a[0]:
+  "honors","honor_back","honor_tab","claim_honor":honor_action(a)
   "orders","rule","use_plan","save_plan":orders_action(a)
   "ledger","reserve_pick","route","dispatch","claim","recall","train","facility":ledger_action(a)
   "bread":bread_stall()

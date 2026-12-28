@@ -81,6 +81,7 @@ func settle_trip(recall):
    return
   notify(NAMES[trip.hero]+" returned early. No reward.")
  else:
+  save_data.expeditions_done=int(save_data.get("expeditions_done",0))+1
   var loot=ROUTES[trip.route]
   save_data.gold+=loot[3]
   save_data.xp[trip.hero]+=loot[4]
@@ -232,7 +233,6 @@ func ledger_screen():
   txt(entry[4],x+227,y+213,19,GREEN if i!=3 or chapters>=7 else SUB,-1)
   guild_diamond(Vector2(x+624,y+214),6,GOLD,GOLD)
   mark(r,["ledger",entry[0]])
- txt("Press G in Willowbrook to open the ledger.",800,837,20,SUB)
 
 func repair_mill():
  if screen!="mill" or save_data.mill:return
