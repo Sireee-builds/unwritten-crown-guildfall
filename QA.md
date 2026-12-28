@@ -23,6 +23,12 @@ After an update, reload with Ctrl+F5. If the link stops responding after a resta
 - **Save Game** makes a manual checkpoint for the current Journey. Press **H** in the village to save through the Field Guide, or press **Esc** in the village to save on the title screen. Saving again replaces just that Journey’s manual checkpoint.
 - In **Load Game**, select a Journey. Choose **Continue** for its latest autosave or **Restore copy** to open its checkpoint in a new Journey. Both return you to Willowbrook. Browser saves stay in the current browser profile. Clearing site data or ending a private browsing session can remove them.
 
+## Achievements
+
+Select **Achievements** in Willowbrook or the Guild Ledger. Press **B** to open and close the book. The left and right arrows change pages. Red badges count rewards waiting for collection. Open the [illustrated list](ACHIEVEMENTS.md) for all 18 goals and rewards.
+
+Each reward can be claimed once per Journey. It remains available after changing gear or putting a hero in reserve. Earlier saves receive credit for verifiable milestones. Win in each dungeon and claim an expedition reward after this update to earn those two entries.
+
 ## Guild Ledger and party orders
 
 - Select **Party → Auto Tactics** to assign Adaptive, Aggressive or Cautious behavior per recruit. Aggressive heroes press the attack. Cautious heroes leave more space and dodge earlier. You can still take direct control.
@@ -149,7 +155,7 @@ Tiers follow the existing saved ranks. Reaching a threshold changes the art and 
 | Village map | M or Map |
 | Visit a stop or talk | Click a building or resident, or press E nearby |
 | During a conversation | 1 or 2 to ask, D to dance, Esc to leave |
-| Party, quests, field guide, guild ledger | P, J, H, G in the village |
+| Party, quests, field guide, guild ledger, achievements | P, J, H, G, B in the village |
 | Backpack | I in the village, roster, armory or dungeon lobby |
 | Music and sound | Title screen or village Help menu |
 | Change leader or active fighter | 1–4 or click a party portrait |
@@ -164,12 +170,12 @@ The first click enables browser audio. The story uses written dialogue, characte
 
 ## Automated checks
 
-Use **qa/Run-bots.cmd** to repeat the 22 Godot 4.7.2 test suites with isolated test characters. Run **node build-web.cjs** to export **game** into **web**. New equipment art is in **game/art/gear**.
+Use **qa/Run-bots.cmd** to repeat the 24 Godot 4.7.2 test suites with isolated test characters. Run **node build-web.cjs** to export **game** into **web**. New equipment art is in **game/art/gear**.
 
 | Suite | Coverage | Checks |
 | --- | --- | --- |
-| Village | 8 homes, 13 residents, 26 answers, 13 dances, 5 venues, 200 equipment images and 30 purchases | 19,303 |
-| Interface | 147 screen states, hit areas, controls, equipment routing and dungeon entry | 26,292 |
+| Village | 8 homes, 13 residents, 26 answers, 13 dances, 5 venues, 200 equipment images and 30 purchases | 19,381 |
+| Interface | 147 screen states, hit areas, controls, equipment routing and dungeon entry | 26,328 |
 | Starter story | Eight perspectives, speaker portraits, cue timing, rescue and legacy saves | 788 |
 | Starter battles | Recruitment, saved leaders and 384 first quest and chapter battles | 467 |
 | Prologue | 60-second fight and hero orders | 87 |
@@ -184,15 +190,20 @@ Use **qa/Run-bots.cmd** to repeat the 22 Godot 4.7.2 test suites with isolated t
 | Story objectives | Mission conditions, Bell Keeper, guard limits, legendary choice and epilogues | 1,579 |
 | Contracts | Board and desk, both waves, previews, first-clear and replay rewards, failure and saved progress | 145 |
 | Equipment sets | Individual locks, old saves, swaps, protection and damage reduction | 544 |
-| Guild and village | Timed expeditions, day limits, mill, training, trophy and council views | 1,211 |
-| Journal | Actual encounters, counters, victories, dropped gear, page controls and persistence | 939 |
+| Guild and village | Timed expeditions, day limits, mill, training, trophy and council views | 1,219 |
+| Journal | Actual encounters, counters, victories, dropped gear, page controls and persistence | 957 |
 | Orders | Three party presets, tactics, slots, save migration and availability | 1,096 |
 | Campaign balance | All 70 four-member rosters, 507 battles, level 100 without upgrades and recommended teams | 517 |
 | High-level gear | 180 fights across the campaign, Bell Keeper, tower, daily dungeons and arena | 3,816 |
 | Stat scaling | 1,323 deployments covering every hero, gear rank, equipment comparisons, swaps, old saves and synergies | 16,206 |
+| Achievements | All 18 awards, actual battle starts, legacy saves, failed writes, duplicate claims and checkpoint copies | 616 |
+| Achievement interface | 48 views, keyboard and mouse navigation, 18 distinct icons and 18 individual payouts | 2,515 |
 
-All 22 suites passed **111,977 checks** in development. The progression test uses Auto and one fixed order per four-hero combination. At level 10 without upgrades, the 70 teams scored zero wins in each of Chapters VI, VII and VIII. At the suggested level and gear rank, Halla, Garrick, Kestrel and Liora won all 15 trials across IV–VIII. Five other teams without Liora each won all nine of their VI–VIII trials with level 45 and rank 9 gear.
+All 24 suites passed **115,248 checks** in development. The progression test uses Auto and one fixed order per four-hero combination. At level 10 without upgrades, the 70 teams scored zero wins in each of Chapters VI, VII and VIII. At the suggested level and gear rank, Halla, Garrick, Kestrel and Liora won all 15 trials across IV–VIII. Five other teams without Liora each won all nine of their VI–VIII trials with level 45 and rank 9 gear.
 
 Level 100 parties with all five equipment slots at +0 lost Chapter VIII in 70 of 70 roster trials. With four test lineups at levels 45 and 100, rank-zero parties won just 3 of 80 fights across ten challenges, including no victories in the 24 tier 10 dungeon runs. The same four teams at the recommended tier 10 levels and gear ranks won all 12 dungeon fights. All eight individual heroes at level 24 with +5 equipment had more attack and health than their own level 100 version with +0 gear.
 
 Two fresh browser Journeys in Chrome covered the ledger, expeditions, roster, tactics, smith, Guildmate Details and tier 10 dungeon warning. Halla also cleared The North Road and earned 6,400 gold, 350 XP and a gear drop on each run. Simulated battles do not measure time spent grinding or human win rates.
+
+
+In a separate Chrome Journey, Halla completed The North Road with 6,400 gold, claimed 150 from Roadwarden and remained at 6,550 after a second click. A full reload and Continue restored the claimed badge and 6,550 balance.

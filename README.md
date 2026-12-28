@@ -6,6 +6,14 @@
 
 Choose one of eight guildmates to challenge the Fallen Sovereign. Each hero has a different reason to break their oath. After the Archmage saves the guild, your hero wakes in Willowbrook and takes on contracts to fund the guild. Recruit the remaining seven with gold, build a party of four and lead them across the river to Aurelis. The campaign spans eight chapters, with daily dungeons, monster battles and the Endless Tower.
 
+## Achievements
+
+Press **B** in Willowbrook or open **Achievements** from the Guild Ledger. Follow 18 milestones across Story, Guild and Trials. A badge marks each page with unclaimed rewards. The [illustrated reward guide](ACHIEVEMENTS.md) shows all 18 original icons, goals and one-time payouts.
+
+| Story | Trials |
+| :---: | :---: |
+| ![Campaign and contract milestones with individual claim buttons](docs/screenshots/achievements-story.jpg) | ![Gear, dungeon, arena and tower milestones](docs/screenshots/achievements-trials.jpg) |
+
 ## Building a guild
 
 Open **Party → Auto Tactics** to change how each recruit fights. Save different formations for the campaign, tower and dungeons under **Party Presets**. Press **T** or click the linked portraits’ skill button when two compatible heroes are ready. All pairs share one use per wave.
@@ -72,7 +80,7 @@ Use **Save Game** on the title screen or press **H** in Willowbrook to save from
 
 | Willowbrook | Campaign route |
 | :---: | :---: |
-| ![Liora beside the fountain in Willowbrook](docs/screenshots/village.jpg) | ![Chapter markers on the road to Aurelis](docs/screenshots/campaign.jpg) |
+| ![Halla and her guildmates in Willowbrook with rewards waiting](docs/screenshots/village.jpg) | ![Chapter markers on the road to Aurelis](docs/screenshots/campaign.jpg) |
 | **Guild roster** | **Daily dungeons** |
 | ![Eight guildmates and party slots](docs/screenshots/roster.jpg) | ![Gold, XP and Monster Core dungeon selection](docs/screenshots/dungeons.jpg) |
 | **Endless Tower** | **Home storage** |
@@ -113,7 +121,7 @@ The game loads the original JPEG backgrounds directly and caches each texture on
 
 ## Development
 
-The source lives in `game/`. The `qa/` directory contains 22 automated suites. With Godot available, run `node run-tests.cjs` from the root. The runner imports assets and uses temporary fixtures for test inventory and audio settings.
+The source lives in `game/`. The `qa/` directory contains 24 automated suites. With Godot available, run `node run-tests.cjs` from the root. The runner imports assets and uses temporary fixtures for test inventory and audio settings.
 
 Development guides used for this update include [dialogue systems](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/dialogue-systems/SKILL.md), [GDScript patterns](https://github.com/alexmeckes/godot-claude-skills) and [Godot testing and exports](https://github.com/Randroids-Dojo/Godot-Claude-Skills).
 

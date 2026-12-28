@@ -1,5 +1,14 @@
 # Guildfall patch notes
 
+## Achievements
+
+- Open **Achievements** in Willowbrook or the Guild Ledger, or press **B**. The book shows progress, [18 illustrated milestones](ACHIEVEMENTS.md) and a badge for rewards waiting on each page.
+- Claim up to 9,300 gold and 15 monster cores per Journey. Each achievement pays once. Claims are saved with the new wallet balance. A failed save leaves the reward available.
+- Existing Journeys receive credit for progress visible in the save. Older versions only counted attempts and departures, so dungeon wins and expedition reward collection start counting with this update.
+- The [first North Road victory](docs/screenshots/achievement-unlock.jpg) still pays 6,400 gold and 350 XP. Claiming Roadwarden separately adds 150 gold.
+
+The full run passed all 24 suites and 115,248 checks. In Chrome, a second click and a full reload both preserved Roadwarden’s claimed status and the original 150-gold payout.
+
 ## Equipment and late-game balance
 
 - Weapon rank now controls how much of each level’s attack gain a hero can use. Health uses the combined equipped armor ranks. Common +0 supports full growth through level 5. Beyond that, extra growth is reduced to 4% until gear improves. Fully upgraded +15 gear supports level 100. Equipping better gear restores the earned stats immediately.
