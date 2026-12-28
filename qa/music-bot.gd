@@ -54,7 +54,7 @@ func refresh():
  views+=1
  var controls=scene.buttons
  check(not controls.is_empty(),scene.screen+" empty menu")
- if scene.screen=="music":check(controls.size()==17,"4 tracks, 11 levels, back and mute")
+ if scene.screen=="music":check(controls.size()==18,"4 tracks, village, 11 levels, back and mute")
  for j in controls.size():
   var item=controls[j]
   var r=item[0]

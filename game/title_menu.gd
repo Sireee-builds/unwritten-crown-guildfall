@@ -49,9 +49,61 @@ func music_key(k):
 const OATH_LINE="The crown betrayed us. Our oath is to each other."
 var exit_choice=0
 
+# Keep the visual rotation separate from audio preferences and Journey saves.
+# -1 is the layered village. The other indices match the four track covers.
+var backdrop: int = -1
+
 func _ready() -> void:
  super._ready()
  title_index=1 if save_data.begun else 0
+ if developer_tools:return
+ var visits:=ConfigFile.new()
+ if visits.load(audio_path()+".scene")==OK:
+  backdrop=wrapi(int(visits.get_value("title","last",-2))+1,-1,MUSIC_FILES.size())
+ remember_scene()
+
+func remember_scene() -> void:
+ if developer_tools or qa:return
+ var visits:=ConfigFile.new()
+ visits.set_value("title","last",backdrop)
+ if visits.save(audio_path()+".scene")!=OK:notify("This browser could not remember the title scene.")
+
+func choose_music(i):
+ if i<0 or i>=MUSIC_FILES.size():return
+ super.choose_music(i)
+ backdrop=i
+ remember_scene()
+
+func music_landscape() -> void:
+ # Give each illustration its own moving foreground while keeping the
+ # characters in the painting clear of the menu and bright effects.
+ var shift:Vector2=breeze*Vector2(-11,-6)
+ draw_texture_rect(scene_texture(backdrop),Rect2(Vector2(-16,-9)+shift,Vector2(1632,918)),false)
+ match backdrop:
+  0:
+   var birds=Vector2(fposmod(age*52+124,2050)-108,101+52*sin(age*.3))+shift
+   draw_texture_rect_region(tex("codex/menu_anim/birds"),Rect2(birds,Vector2(95,95)),Rect2(int(age*5)%4*128,0,128,128),Color(.53,.4,.4,.88))
+   image_at("codex/menu_anim/cloud_0",175+137*sin(age*.066),175,475,153,Color(1,.92,.86,.43))
+  1:
+   village_light(Vector2(1272,704)+shift,180,.54+.09*sin(age*3.1))
+   for i in 29:
+    var shine=Vector2(255+fposmod(i*83.3,560),488+fposmod(i*42.32,145))+shift
+    shine.x+=sin(age*.72+i)*9
+    draw_line(shine,shine+Vector2(4+i%11,0),Color(.77,.93,1,.28+.26*sin(age*2.3+i)),2)
+  2:
+   lantern_sky(shift)
+  3:
+   for i in 28:
+    var p=Vector2(fposmod(99*i+age*(11+i%6)+18*sin(age*1.1+i),1690)-42,fposmod(i*141+age*(19+i%7*3),992)-45)+shift*1.8
+    draw_circle(p,2+i%3,Color("ffe8f5e8"))
+    draw_circle(p+Vector2(3,-2),2,Color("ffaad3dd"))
+ for i in 28:
+  var p=Vector2(fposmod(831+i*219+8*sin(age*.7+i),1600),495+fposmod(i*117-age*(4+i%4),376))+shift*2
+  var alpha=.43+.37*sin(age*1.65+i)
+  aura(p,13,13,Color(1,.65,.13,.53*alpha))
+  draw_circle(p,1+i%2,Color(1,.97,.65,alpha))
+ aura(Vector2(800,423),653,785,Color(.045,.016,.086,.91))
+ fade_rect(Rect2(0,757,1600,143),"0d061100","080611df")
 
 func title_actions():
  return [
@@ -89,7 +141,9 @@ func scene_texture(i):
  return getres("art/themes/"+MUSIC_FILES[i]+".jpg")
 
 func title_landscape():
- if screen in ["title","credits","exit_prompt"]:willowbrook()
+ if screen in ["title","credits","exit_prompt","starter"]:
+  if backdrop==-1:willowbrook()
+  else:music_landscape()
  else:draw_texture_rect(scene_texture(music_choice),Rect2(0,0,1600,900),false)
 
 # Preserve the two gold tree emblems at native aspect on either button width.
@@ -119,6 +173,7 @@ func title_screen():
  title_landscape()
  var drop=13*pow(1.0-minf(1,at_title/.84),2)
  image_at("brand/logo",800,176+drop+1.6*sin(age*1.38),496,331)
+ if backdrop>=0:aura(Vector2(800,355),436,65,Color(.05,.02,.08,.8))
  txt(OATH_LINE,800,355,22,LIGHT)
  var opts=title_actions()
  for j in 7:
@@ -129,8 +184,8 @@ func title_screen():
   outlined("Journey %d   •   %s   Lv. %d"%[journey,NAMES[id],level(id)],800,750,19)
  var color=GOLD if title_index==7 else LIGHT
  melody_bars(38,855)
- txt(SCENES[music_choice]+("  •  Muted" if muted or music_volume==0 else ""),100,854,19,color,-1)
- mark(Rect2(22,825,392,60),["music_menu"])
+ txt("Music   •   "+SCENES[music_choice]+("   (muted)" if muted or music_volume==0 else ""),100,854,18,color,-1)
+ mark(Rect2(22,825,435,60),["music_menu"])
  if developer_tools:btn("QA save",1453,837,215,["launch",true],false,50,19)
  else:txt("Arrow keys to choose   •   Enter to confirm",1560,855,17,SUB,1)
  if at_title<.5:shade(.7*(1-at_title*2.0))
@@ -180,7 +235,8 @@ func volume_row(name,action,value,x,y,step):
  txt(str(value*10)+"%",x+10*step+117,y,22,GOLD,1)
 
 func music_screen():
- menu_header("Music Themes","Choose a soundtrack and see Willowbrook in a different light.",["music_back"])
+ menu_header("Music Themes","Choose a track to use its illustration. The title scene changes on each visit.",["music_back"])
+ tree_button("Village scene",1396,61,286,60,["village_scene"],backdrop==-1)
  for i in 4:
   var y=217+127*i
   var area=Rect2(94,y-56,642,112)

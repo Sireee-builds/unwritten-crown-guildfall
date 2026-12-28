@@ -100,6 +100,19 @@ func require_title(active):
   check(has(action),"title needs "+str(action))
  if active:check(has(["launch",false]),"active journey needs Continue")
 
+func visits():
+ check(a.backdrop==-1,"first visit uses layered village")
+ for expected in [0,1,2,3,-1]:
+  await boot()
+  check(a.backdrop==expected,"rotate title scene once per visit")
+  check(a.music_choice==0,"changing artwork does not change soundtrack preference")
+ if not await click(["music_menu"],"music"):return
+ for i in 4:
+  if not await click(["choose_music",i],"music"):return
+  check(a.backdrop==i and a.music_choice==i,"select cover for soundtrack "+str(i))
+ if not await click(["village_scene"],"title"):return
+ check(a.backdrop==-1 and a.music_choice==3,"village scene keeps music preference")
+
 func first_open():
  require_title(false)
  check(not a.save_data.begun,"fresh title has no active journey")
@@ -283,6 +296,7 @@ func run():
   return
  initial_mute=AudioServer.is_bus_mute(0)
  await boot()
+ await visits()
  await first_open()
  if a.screen=="title":await campaigns()
  if is_instance_valid(a):a.queue_free()

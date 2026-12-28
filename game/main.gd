@@ -835,6 +835,10 @@ func execute(a):
     return
    enter("village")
    notify("QA save loaded" if qa else "Journey loaded")
+  "village_scene":
+   backdrop=-1
+   remember_scene()
+   enter(music_origin)
   "music_menu":
    music_origin=screen
    enter("music")
