@@ -1,6 +1,6 @@
 # Guildfall
 
-[Patch notes](PATCH_NOTES.md) · [Play guide](QA.md) · [Godot project](game/project.godot)
+[Patch notes](PATCH_NOTES.md) · [Play guide](QA.md) · [Feature recommendations](RECOMMENDATIONS.md) · [Godot project](game/project.godot)
 
 ![Guildfall title screen at dusk, with an autumn canopy framing the village of Willowbrook](docs/screenshots/title.jpg)
 
