@@ -46,7 +46,6 @@ func tower_loot(rank):
 var team=[]
 var foes=[]
 var sparks=[]
-var numbers=[]
 var active=0
 var mode=0
 var tier=1
@@ -83,8 +82,6 @@ var win_cores=0
 var enemy_count=0
 var god_time=0.0
 var down=0
-var chain=0
-var streak=0.0
 
 func init_unit(id,kind,p,life,power,attack_range):
  return {"id":id,"kind":kind,"p":p,"hp":float(life),"maxhp":float(life),"power":float(power),"reach":attack_range,"dir":Vector2.RIGHT,"act":"stand","anim":0.0,"dur":.55,"cool":0.0,"skills":[0.0,0.0,0.0,0.0],"flash":0.0,"guard":0.0,"freeze":0.0,"dot":0.0,"tick":0.0,"inv":0.0,"cast":0.0,"aim":Vector2.ZERO,"rad":110,"boss":false,"speed":220.0,"taunt":0.0,"walk":false,"boost":0.0,"mind":1.5,"index":0}
@@ -181,14 +178,12 @@ func combat(m,rank=1):
  reward=""
  playtime=0
  enemy_count=0
- chain=0
  next_wave=0
  auto_hold=0.0
  shake=0
  dodge_cd=0
  goal=Vector2.ZERO
  team.clear()
- numbers.clear()
  sparks.clear()
  var lineup=save_data.party if mode!=4 or practice_party else [test_hero]
  practice_roster=lineup.duplicate()
@@ -282,28 +277,21 @@ func animate(a,act,dur):
  a.act=act
 func fx(k,point,w,life=.5,origin=null):
  sparks.append([k,point,w,life,life,origin])
-func float_text(p,s,color=LIGHT):
- numbers.append([p,s,color,.87])
-func hurt(a,amount,crit=false):
+func hurt(a,amount):
  if a.hp<=0 or a.inv>0:return
  var damage=maxi(1,int(round(amount*(.36 if a.guard>0 else 1.0))))
  a.hp=max(0.0,a.hp-damage)
  a.flash=.12
  var victim=a.id>=0 and a in team
- var color=RED if victim else (GOLD if crit else LIGHT)
- float_text(a.p+Vector2(randf_range(-32,32),-132),("-" if victim else "")+str(damage),color)
  if victim:
   shake=.105
   if a.index==active:
    snd("player_hurt",-16)
    if randf()<.34:say(a.id,"ouch")
- else:
-  chain+=1
-  streak=1.75
-  if a.hp<=0:
-   enemy_count+=1
-   snd("hit",-13)
-   fx("cold_star_hit",a.p-Vector2(0,50),128)
+ elif a.hp<=0:
+  enemy_count+=1
+  snd("hit",-13)
+  fx("cold_star_hit",a.p-Vector2(0,50),128)
  if a.hp<=0:
   a.cast=0
   if victim:say(a.id,"kneel")
@@ -312,7 +300,6 @@ func heal(a,ratio):
  var bonus=minf(a.maxhp-a.hp,a.maxhp*ratio)
  a.hp+=bonus
  fx("mend",a.p-Vector2(0,57),82,.75)
- float_text(a.p-Vector2(0,119),"+"+str(int(bonus)),GREEN)
 func floor_limit():return 355 if mode==6 else 290
 func move_unit(a,d,dt,speed):
  if d.length()<.02:return
@@ -333,7 +320,7 @@ func basic(a,b,hostile=false):
   snd("swing_1",-17)
   fx("shield_bash",b.p-Vector2(0,56),72,.24)
  var crit=randf()<(.23 if not hostile and 6 in practice_roster and 2 in practice_roster else .08)
- hurt(b,a.power*(1.5 if crit else 1.0)*(1.32 if a.boost>0 else 1.0),crit)
+ hurt(b,a.power*(1.5 if crit else 1.0)*(1.32 if a.boost>0 else 1.0))
 func skill(a,j,hostile=false):
  if paused or result!="" or a.hp<=0 or a.freeze>0 or a.skills[j]>0 or a.anim>.25:return
  var friends=foes if hostile else team
@@ -410,7 +397,7 @@ func skill(a,j,hostile=false):
    other.dot=3.6
    other.tick=power*.49
   if not hostile and code=="flurry" and 1 in practice_roster and other.freeze>0:mult+=.5
-  hurt(other,power*mult,true)
+  hurt(other,power*mult)
  var effect={"chain_spark":"spark_node","the_big_one":"the_big_one","poisoned_blades":"poisoned_blades"}.get(code,code)
  fx(effect,center-Vector2(0,103 if j==3 else 57),352 if j==3 else 210,.93 if j==3 else .6)
  if a.reach>300:fx({2:"magic_arrow",3:"flask",5:"spark_bolt",7:"cold_star"}[a.id],at-Vector2(0,65),157,.33,a.p-Vector2(0,86))
@@ -551,8 +538,7 @@ func think(a,hostile):
    a.dir=a.p.direction_to(target.p)
    basic(a,target,hostile)
 var dt_now=0.0
-# Every third attack opens with a fixed warning. A dash strikes one spot,
-# while an eruption marks every living ally and can only hit each ally once.
+# Lock impact positions at cast time so moving or dodging can avoid the hit.
 func spire_windup(a,target):
  a.spire_special=true
  a.spire_turn+=1
@@ -562,7 +548,6 @@ func spire_windup(a,target):
   for member in team:
    if member.hp>0 and member!=target:a.spire_marks.append(member.p)
  a.cast=1.2 if a.spire_grade==2 else .94
- a.spire_duration=a.cast
  a.rad=117 if a.spire_grade==2 else 137
  snd("cast",-17)
 
@@ -698,7 +683,7 @@ func finish(win):
   if gained.size()>0:reward+="\n"+", ".join(gained)
   persist()
  else:
-  reward="Try dodging outside the red circles before the strike."
+  reward="Use Shift to dodge or switch to another guildmate."
   snd("player_hurt")
 func update_combat(d):
  if paused or result!="":return
@@ -712,12 +697,6 @@ func update_combat(d):
  show_intro-=d
  dodge_cd-=d
  shake-=d
- streak-=d
- if streak<=0:chain=0
- for n in numbers:
-  n[3]-=d
-  n[0].y-=62*d
- numbers=numbers.filter(func(x):return x[3]>0)
  for e in sparks:e[3]-=d
  sparks=sparks.filter(func(x):return x[3]>0)
  if not team.any(func(f):return f.hp>0):
@@ -787,7 +766,6 @@ func draw_fighter(a):
   return
  oval(p,61*s,15*s,Color("0905148f"))
  if current:ring(p,76,GOLD)
- if a==focus:ring(p,69,RED)
  if a.guard>0 or a.inv>0:ring(p,65,Color("66e9ff"))
  if is_hero:hero(a.id,p,a.dir,anim,t,s,tint)
  else:
@@ -810,20 +788,6 @@ func battlefield():
  if mode in [1,2,3]:dress_floor(mode+4,tier)
  if mode in [4,5]:draw_rect(Rect2(0,0,1600,900),Color("180c1721"))
  if shake>0:draw_set_transform(Vector2(randf_range(-3,3),randf_range(-2,2)))
- for b in foes:
-  if b.cast>0 and b.hp>0:
-   if mode==6 and b.spire_special:
-    var tone=Color("ff963d") if b.spire_grade==1 else Color("ff537c")
-    for point in b.spire_marks:
-     draw_circle(point,b.rad,Color(tone,.20))
-     draw_arc(point,b.rad,0,TAU,60,tone,4,true)
-     draw_arc(point,b.rad*(1.0-b.cast/b.spire_duration),0,TAU,60,Color("ffe69a"),3,true)
-    if b.spire_grade==1:draw_line(b.p,b.aim,tone,4,true)
-    continue
-   draw_circle(b.aim,b.rad,Color(1,.04,.02,.18))
-   draw_arc(b.aim,b.rad,0,TAU,64,Color("ff6246"),3,true)
-   draw_arc(b.aim,b.rad*(1-b.cast/.85),0,TAU,50,Color("fcc578"),3,true)
- if goal!=Vector2.ZERO:ring(goal,25,GOLD)
  var units=team+foes
  units.sort_custom(func(l,r):return l.p.y<r.p.y)
  for a in units:draw_fighter(a)
@@ -840,7 +804,6 @@ func battlefield():
   draw_set_transform(dest,rot)
   draw_texture_rect_region(tex("guild/fx/"+e[0]),Rect2(-w/2,-h/2,w,h),Rect2(fr[0],fr[1],fr[2],fr[3]))
   draw_set_transform(Vector2.ZERO)
- for n in numbers:ink(n[1],n[0],30,n[2],false,5)
  panel(Rect2(20,18,443,91))
  txt(mission_title,43,48,25,LIGHT,-1,true)
  var extra="Wave %d / %d" % [wave,waves]
@@ -852,9 +815,6 @@ func battlefield():
  txt(extra,45,82,18,GOLD,-1)
  if mode in [6,7] and foes.size()>0:
   encounter_meter()
- elif chain>2:
-  image_at("codex/ui/name_plate",800,57,213,52)
-  txt(str(chain)+" hits",800,57,25,GOLD,0,true)
  crest_button("pause","Pause",1476,57,205,62,["pause"])
  crest_button("auto","Auto "+("On" if auto_attack else "Off"),1230,57,221,65,["auto"],auto_attack)
  if show_intro>0 and age>=until and mode not in [6,7]:
@@ -1033,9 +993,4 @@ func encounter_meter():
   jewel(at,73,13,Color("241424"),GOLD,1.8)
   jewel(at,73,7,RED,GOLD,1)
  var stat=str(ceili(ratio*100))+"%"
- if chain>2:stat+="    •    %d hits"%chain
- if mode==6 and not foes.is_empty():
-  var leader=foes.back()
-  if leader.hp>0 and leader.cast>0 and leader.spire_special:
-   stat+="    •    "+("Crushing dash" if leader.spire_grade==1 else "Eruption")+"    •    Dodge!"
  ink(stat,Vector2(792,106),17,LIGHT,false,4)

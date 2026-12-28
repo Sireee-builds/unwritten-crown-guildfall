@@ -19,7 +19,6 @@ var cast_time=0.0
 var cast_slot=0
 var cast_hit=false
 var rally=0
-var duel_floats=[]
 var hit_stop=0.0
 var allies_cast=0
 var crown_cast=0
@@ -37,7 +36,6 @@ func setup_oath():
  crown_cast=0
  strike_counts=0
  oath_party=[]
- duel_floats=[]
  for j in 4:
   var a=init_unit(ORDER[j],"",STATIONS[j],OPENING_HP[j],0,0)
   a.phase=0.0
@@ -45,8 +43,6 @@ func setup_oath():
   a.charge=[.42,.76,.18,.92][j]
   a.hit=false
   oath_party.append(a)
-func duel_text(p,s,col,fs=30):
- duel_floats.append([p,s,col,fs,1.12])
 func issue_order(slot):
  if slot<0 or slot>3 or duel_freeze:return
  rally=slot
@@ -83,16 +79,13 @@ func oath_hit(j):
    if code=="mend" and b!=low:continue
    var restored=minf(b.maxhp-b.hp,348 if code!="dawnlight" else 471)
    b.hp+=restored
-   if restored>0 and (b==low or b==a):duel_text(b.p-Vector2(0,196),"+"+as_number(restored),GREEN,27)
   return
  var dmg={"chain_spark":642,"thousand_cuts":1284,"shield_bash":391,"gust":428,"eye_of_the_storm":1076,"storm_cloud":665,"shadow_step":550,"poisoned_blades":458}.get(code,288)
  if j==rally and code=="attack":dmg+=84
  crown_hp=maxf(1,crown_hp-dmg)
  crown_flash=.16
  strike_counts+=1
- var crit=dmg>860
- duel_text(Vector2([732,953,691,909][j],230+(strike_counts%3)*15),as_number(dmg),GOLD if crit else (Color("aceeff") if j==2 else LIGHT),42 if crit else 30)
- if crit:snd("shockwave",-14)
+ if dmg>860:snd("shockwave",-14)
 func crown_spell(code,slot):
  casting=code
  cast_time=0.0
@@ -111,17 +104,13 @@ func crown_impact():
   a.hp-=loss
   if loss>0:
    a.flash=.23
-   duel_text(a.p-Vector2(0,169),"-"+str(loss),RED,24)
  if casting=="channel":
   var stolen=minf(MAX_CROWN-crown_hp,416.0)
   crown_hp+=stolen
-  duel_text(Vector2(800,230),"+"+str(roundi(stolen)),GREEN)
  snd("player_hurt",-15)
 func oath_step(delta):
  var old=duel_t
  duel_t+=delta
- for n in duel_floats:n[4]-=delta
- duel_floats=duel_floats.filter(func(n):return n[4]>0)
  for cycle in 5:
   var t=cycle*12.0
   if old>=t+12 or duel_t<t:continue
@@ -198,17 +187,6 @@ func oath_guildmate(id,p,dir,action,progress,scale_factor,tint=Color.WHITE):
  var correction=(frame[3]+frame[5]-1)*scale_factor
  sprite(tex("guild/"+rules.heroes[id]),frame,p-Vector2(0,correction),scale_factor,dir.x<0,tint)
 
-func crown_floor():
- var p=CROWN_AT
- aura(p,314,125,Color("e9146570"))
- var img=tex("fx/soul_circle")
- draw_texture_rect_region(img,Rect2(612,379,376,162),Rect2((int(duel_t*8)%22)*180,0,180,116),Color(1,1,1,.84))
- draw_set_transform(p,0,Vector2(1,.34))
- for r in [185,193,224]:draw_arc(Vector2.ZERO,r,0,TAU,78,Color("ff60b5ce"),2.4,true)
- draw_set_transform(Vector2.ZERO)
- for i in 32:
-  var a=duel_t*.5+i*PI/16
-  jewel(p.x+208*cos(a),p.y+70*sin(a),5.4 if i%4==0 else 2.3,Color("ff9cbb"))
 func draw_cast():
  if casting=="":return
  var t=cast_time
@@ -219,7 +197,6 @@ func draw_cast():
   var toward=CROWN_AT.direction_to(p)
   var to=p-Vector2(0,81)-toward*65.0
   if t<1.42:
-   if casting in ["raise","ultimate"]:ring(p,102-32*t,Color("ff4c7580"))
    var f=clampf((t-.62)/.8,0,1)
    if f<=0:continue
    var loc=main.lerp(to,f)-Vector2(0,95*sin(f*PI))
@@ -286,7 +263,7 @@ func draw_oath_ally(j):
   oath_sprite_fx(act,spot,364 if pose=="ultimate" else 211,fxphase)
 func oath_battle_draw():
  bg("throne")
- crown_floor()
+ aura(CROWN_AT,314,125,Color("e9146570"))
  # Curses strike the edge of the formation behind the silhouettes.
  draw_cast()
  draw_oath_ally(2)
@@ -295,8 +272,6 @@ func oath_battle_draw():
  if pose=="ultimate" and t>.27 and t<.7:t=.56
  royal_actor(false,CROWN_AT,1.25,0,pose,t,Color(1.45,.75,.76) if crown_flash>0 else Color.WHITE,duel_t)
  for j in [0,1,3]:draw_oath_ally(j)
- for n in duel_floats:
-  ink(n[1],n[0]-Vector2(0,49*(1.12-n[4])),n[3],n[2],n[3]>40,5)
  fade_rect(Rect2(0,659,1600,241),"08031300","050412fd")
  crown_meter(crown_hp/MAX_CROWN,trailing/MAX_CROWN)
  for j in 4:

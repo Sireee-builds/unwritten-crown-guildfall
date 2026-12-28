@@ -8,7 +8,7 @@ const HELPLINES=[
  "Quest Board pays 6,400 gold on your first North Road win. Repeat quests for more gold.",
  "Hire heroes in Party. Buy slots separately. Select an owned hero, then choose Lead.",
  "Use 1–4 to switch. Click a foe or hold Space to approach. Auto attacks work in reach.",
- "Q E R F use skills. Shift dodges. Leave red circles before the enemy lands a hit.",
+ "Q E R F use skills. Shift dodges. Watch the enemy wind up, then move clear.",
  "Press I in the village to equip loot. My Home lets you deposit and retrieve items.",
  "Two daily entries per dungeon, shared by all ten levels. Entry spends an attempt.",
  "My Home stores loot. Upgrade the house for bag space and the chest for more storage."]
@@ -1409,7 +1409,7 @@ const VILLAGERS=[
   "Did my friends stay?","A swordsman and an archer. They argued over the last apple, then split it four ways for the children."],
  ["Mara","Market vendor","Fresh bread! Rolls, still warm. For someone who’s been through what you have, just a smile.",
   "How did you know?","The whole market saw that blue flash by the river. We sent blankets up to the elder’s house.",
-  "Where’s the gold?","Try the Forgotten Vault in the Gold Dungeon. Its guardian has a heavy swing. Move as soon as you see the red circle."],
+  "Where’s the gold?","Try the Forgotten Vault in the Gold Dungeon. Its guardian has a heavy swing. Dodge when it draws its weapon back."],
  ["Fen","Caravan trader","Hello there. Quiet day, so far. My horses won’t take the north road to Aurelis.",
   "What spooked them?","A pack of hounds with silver collars. Someone trained them to run straight for the driver.",
   "Any advice?","Keep a sturdy fighter up front and let your archer work from behind. You can change leaders even in the middle of a fight."],
