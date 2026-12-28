@@ -1,4 +1,4 @@
-extends "res://starter.gd"
+extends "res://orders.gd"
 
 const QUEST_COPY=["Clear the road to Willowbrook.","Break the raiders’ blockade.","Hunt the champion in the ruins."]
 const GEAR=["Weapon","Armor","Skill mastery"]
@@ -80,6 +80,9 @@ func _input(e):
    execute(["exit_game"] if screen=="exit_prompt" and exit_choice==1 else ["title"])
   return
  if k==KEY_ESCAPE:
+  if screen=="orders":
+   enter("roster")
+   return
   if screen=="floor_tour":
    enter("arena")
    return
@@ -100,6 +103,7 @@ func _input(e):
   if paused or result!="":return
   if k>=KEY_1 and k<=KEY_4:switch_to(k-KEY_1)
   if k==KEY_SHIFT:dodge()
+  if k==KEY_T:paired_skill()
   var j=[KEY_Q,KEY_E,KEY_R,KEY_F].find(k)
   if j>=0:skill(team[active],j)
  elif screen=="village":
@@ -121,6 +125,7 @@ func _draw():
   "intro":intro_draw()
   "village":village()
   "guild":guild_menu()
+  "orders":orders_screen()
   "campaign":campaign_menu()
   "estate":estate_draw()
   "pack":pack_draw()
@@ -219,7 +224,9 @@ func synergy():
  return " + ".join(all) if all.size()>0 else "None active"
 func roster_menu():
  head("Guild Roster")
- txt("Recruit a guildmate or choose who leads the party.",62,171,21,SUB,-1)
+ txt("Choose your guildmates.",62,165,20,SUB,-1)
+ tree_button("Auto Tactics",492,165,253,57,["orders","tactics"])
+ tree_button("Party Presets",785,165,264,57,["orders","presets"])
  for i in 8:
   var x=58+(i%4)*222
   var y=213+int(i/4.0)*302
@@ -804,6 +811,8 @@ func spend(price,key="gold"):
  return true
 func execute(a):
  match a[0]:
+  "orders","rule","use_plan","save_plan":orders_action(a)
+  "pair":paired_skill()
   "estate":estate_action(a)
   "open_bag":open_pack(screen=="fight")
   "walk_to":
@@ -903,6 +912,9 @@ func execute(a):
    save_data.party.erase(selected)
    persist()
   "deploy","swap":
+   if is_away(selected):
+    notify(NAMES[selected]+" is on an expedition.")
+    return
    if selected not in save_data.owned or selected in save_data.party:return
    if save_data.party.size()<save_data.slots:save_data.party.append(selected)
    elif a[0]=="swap":save_data.party[0]=selected

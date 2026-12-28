@@ -8,6 +8,15 @@ const HP=[780,970,680,720,1240,653,740,675]
 const POWER=[86,99,79,77,70,107,115,58]
 const REACH=[173,142,510,428,148,452,134,434]
 const CD=[4.0,7.5,10.0,24.0]
+const PAIRS=[[0,3,"Sunburst"],[1,4,"Ironclad"],[2,6,"Nightfall"],[5,7,"Stormlight"],[0,1,"Shatter"]]
+var pair_used=false
+var last_lead=-1
+var wave_started=0.0
+var inbound=[]
+
+func tactic_for(id):
+ var prefs=save_data.get("tactics",[])
+ return clampi(int(prefs[id]),0,2) if id>=0 and id<prefs.size() else 0
 const QUESTS=["The North Road","A Stolen Banner","Shadow at the Ruins"]
 const DROPS=[6400,2800,4100]
 const THEME=["Whispering Forest","The Forgotten Vault","Archive of Echoes","The Hollow Depths","Practice Arena","Monster Arena","Endless Tower"]
@@ -16,12 +25,12 @@ var campaign_index=0
 const CHAPTERS=[
  {"name":"A Bell at Dawn","zone":"Willowbrook","map":"forest","level":1,"power":.9,"gold":6400,"xp":720,"cores":1,"story":"Nell heard boots beyond the mill. Drive off the pack before the grain carts arrive.","waves":[["field_hound","field_hound"],["mountain_wolf"]]},
  {"name":"The Lost Scout","zone":"Pine Hollow","map":"forest","level":3,"power":1.65,"gold":3900,"xp":910,"cores":2,"story":"Kestrel’s scout vanished under the pines. Follow the broken arrows to the raiders’ camp.","waves":[["mountain_wolf","field_hound"],["orc_fighter","orc_shaman"]]},
- {"name":"Iron for the Gate","zone":"The Old Mine","map":"gold","level":5,"power":2.65,"gold":4800,"xp":1190,"cores":3,"story":"The smith needs iron to mend the gate. Clear the mine and wake its stone guardian.","waves":[["rock_beetle","rock_beetle"],["skeleton_warrior","ancient_guardian"]]},
- {"name":"The Empty Wagon","zone":"Ashen Road","map":"forest","level":7,"power":3.85,"gold":5900,"xp":1410,"cores":4,"story":"The missing caravan left a trail of ash. Break the ambush and bring the families home.","waves":[["orc_fighter","orc_shaman"],["orc_fighter","shadow_assassin"],["troll_chief"]]},
- {"name":"A Bitter Spring","zone":"Moonwell","map":"core","level":9,"power":5.3,"gold":7200,"xp":1700,"cores":5,"story":"A black core poisons the village well. Descend with Liora’s lantern and shatter it.","waves":[["rock_beetle","skeleton_warrior"],["shadow_assassin","orc_shaman"],["abyssal_beast"]]},
- {"name":"The Signal Fire","zone":"Northwatch","map":"xp","level":12,"power":7.1,"gold":8600,"xp":1980,"cores":6,"story":"The watch has fallen silent. Retake the post and signal the refugees to leave Willowbrook.","waves":[["skeleton_warrior","orc_shaman"],["shadow_assassin","skeleton_warrior","shadow_assassin"],["fallen_champion"]]},
- {"name":"Beyond the River","zone":"Last Crossing","map":"forest","level":15,"power":9.25,"gold":10800,"xp":2250,"cores":7,"story":"Escort the last wagon across the river. Aurelis has opened its gates to the guild.","waves":[["mountain_wolf","orc_fighter","orc_shaman"],["skeleton_warrior","shadow_assassin"],["orc_shaman","troll_chief"]]},
- {"name":"Home Is Here","zone":"Aurelis","map":"throne","level":19,"power":13.0,"gold":15000,"xp":3000,"cores":10,"story":"The Crown’s dead have reached the keep. Defend the people who gave your guild a home.","waves":[["skeleton_warrior","shadow_assassin","skeleton_warrior"],["orc_shaman","fallen_champion"],["shadow_assassin","forgotten_king"]]}]
+ {"name":"Iron for the Gate","zone":"The Old Mine","map":"gold","level":5,"power":4.5,"gold":4800,"xp":1190,"cores":3,"story":"The smith needs iron to mend the gate. Clear the mine and wake its stone guardian.","waves":[["rock_beetle","rock_beetle"],["skeleton_warrior","ancient_guardian"]]},
+ {"name":"The Empty Wagon","zone":"Ashen Road","map":"forest","level":9,"power":9.5,"gold":5900,"xp":1410,"cores":4,"story":"The missing caravan left a trail of ash. Break the ambush and bring the families home.","waves":[["orc_fighter","orc_shaman"],["orc_fighter","shadow_assassin"],["troll_chief"]]},
+ {"name":"A Bitter Spring","zone":"Moonwell","map":"core","level":15,"power":19,"gold":7200,"xp":1700,"cores":5,"story":"A black core poisons the village well. Descend with Liora’s lantern and shatter it.","waves":[["rock_beetle","skeleton_warrior"],["shadow_assassin","orc_shaman"],["abyssal_beast"]]},
+ {"name":"The Signal Fire","zone":"Northwatch","map":"xp","level":24,"power":34,"gold":8600,"xp":1980,"cores":6,"story":"The watch has fallen silent. Retake the post and signal the refugees to leave Willowbrook.","waves":[["skeleton_warrior","orc_shaman"],["shadow_assassin","skeleton_warrior","shadow_assassin"],["fallen_champion"]]},
+ {"name":"Beyond the River","zone":"Last Crossing","map":"forest","level":34,"power":64,"gold":10800,"xp":2250,"cores":7,"story":"Escort the last wagon across the river. Aurelis has opened its gates to the guild.","waves":[["mountain_wolf","orc_fighter","orc_shaman"],["skeleton_warrior","shadow_assassin"],["orc_shaman","troll_chief"]]},
+ {"name":"Home Is Here","zone":"Aurelis","map":"throne","level":45,"power":110,"gold":15000,"xp":3000,"cores":10,"story":"The Crown’s dead have reached the keep. Defend the people who gave your guild a home.","waves":[["skeleton_warrior","shadow_assassin","skeleton_warrior"],["orc_shaman","fallen_champion"],["shadow_assassin","forgotten_king"]]}]
 
 func campaign_loot(index):
  var ch=CHAPTERS[index]
@@ -84,7 +93,8 @@ var god_time=0.0
 var down=0
 
 func init_unit(id,kind,p,life,power,attack_range):
- return {"id":id,"kind":kind,"p":p,"hp":float(life),"maxhp":float(life),"power":float(power),"reach":attack_range,"dir":Vector2.RIGHT,"act":"stand","anim":0.0,"dur":.55,"cool":0.0,"skills":[0.0,0.0,0.0,0.0],"flash":0.0,"guard":0.0,"freeze":0.0,"dot":0.0,"tick":0.0,"inv":0.0,"cast":0.0,"aim":Vector2.ZERO,"rad":110,"boss":false,"speed":220.0,"taunt":0.0,"walk":false,"boost":0.0,"mind":1.5,"index":0}
+ return {"id":id,"kind":kind,"p":p,"hp":float(life),"maxhp":float(life),"power":float(power),"reach":attack_range,"dir":Vector2.RIGHT,"act":"stand","anim":0.0,"dur":.55,"cool":0.0,"skills":[0.0,0.0,0.0,0.0],"flash":0.0,"guard":0.0,"freeze":0.0,"dot":0.0,"tick":0.0,"inv":0.0,"cast":0.0,"aim":Vector2.ZERO,"rad":110,"boss":false,"speed":220.0,"taunt":0.0,"walk":false,"boost":0.0,"mind":1.5,"index":0,
+  "stance":tactic_for(id),"evade_cd":0.0,"evade_t":0.0,"evade_dir":Vector2.ZERO,"dodges":0}
 func mate(id,p,hostile=false):
  var lev=level(id)
  var life=HP[id]*(1+.066*(lev-1))*(1+.04*armor_sum(id))
@@ -173,6 +183,7 @@ func combat(m,rank=1):
    win_xp=loot[1]
    win_cores=loot[2]
  active=0
+ last_lead=-1
  paused=false
  result=""
  reward=""
@@ -199,6 +210,9 @@ func combat(m,rank=1):
  say(team[0].id,"start_1",true)
 
 func spawn_wave():
+ pair_used=false
+ wave_started=playtime
+ inbound.clear()
  focus=null
  auto_hold=0.0
  team[active].mind=0.0
@@ -211,6 +225,7 @@ func spawn_wave():
   b.maxhp=b.hp
   b.speed=193
   b.mind=1.75
+  b.evade_cd=.72
   foes.append(b)
   return
  var pack=[]
@@ -246,6 +261,9 @@ func spawn_wave():
   var f=init_unit(-1,k,p,life,damage,355 if k in ["orc_shaman","tempest_lich"] else (165 if boss else 117))
   f.dir=Vector2.LEFT
   f.boss=boss
+  f.stance=2 if f.reach>300 else (1 if k in ["shadow_assassin","mountain_wolf","moonfang_wolf"] else 0)
+  # Players get an opening before enemies start anticipating projectiles.
+  f.evade_cd=1.1+i*.35
   if mode==6:
    f.spire_grade=grade
    f.spire_turn=0
@@ -269,8 +287,141 @@ func nearest(a,arr):
  return best
 func hero_target(a):
  if focus!=null and focus.hp<=0:focus=null
- if a.index==active and focus!=null:return focus
- return nearest(a,foes)
+ if a.index==active:
+  if focus!=null:return focus
+  if not auto_attack:return nearest(a,foes)
+ return tactical_target(a,foes)
+
+# Distance remains important. A nearby kill, healer or active cast can draw
+# an attacker off the front line. Explicit orders above take precedence.
+func tactical_target(a,group):
+ var pick=null
+ var best=INF
+ for b in group:
+  if b.hp<=0:continue
+  var dist=a.p.distance_to(b.p)
+  var wounded=1.0-clampf(b.hp/b.maxhp,0,1)
+  var score=dist
+  if a.stance==1 or a.id==6:
+   score-=315*wounded
+   if b.id==7 or b.kind in ["orc_shaman","tempest_lich"]:score-=108
+  elif a.stance==2:
+   if b.cast>0:score-=132
+   if dist<b.reach+65:score-=85
+  else:
+   score-=157*wounded
+   if b.cast>0 and a.id in [1,2,3,4,5]:score-=74
+  if b.hp<=a.power and dist<=a.reach+80:score-=175
+  if b.inv>.15:score+=460
+  if b.guard>.2:score+=98
+  if b.taunt>0:score-=3000
+  if score<best:
+   best=score
+   pick=b
+ return pick
+
+func pair_member(id):
+ for ally in team:
+  if ally.id==id and ally.hp>0 and ally.freeze<=0:return ally
+ return null
+
+func pair_choice():
+ if pair_used or team.size()<2 or active>=team.size() or next_wave>0:return -1
+ var first=-1
+ var lead_pair=-1
+ for i in PAIRS.size():
+  var pair=PAIRS[i]
+  if pair_member(pair[0])==null or pair_member(pair[1])==null:continue
+  if team[active].id==pair[0] or team[active].id==pair[1]:
+   if last_lead==pair[0] or last_lead==pair[1]:return i
+   if lead_pair<0:lead_pair=i
+  if first<0:first=i
+ return lead_pair if lead_pair>=0 else first
+
+# A shared charge per wave. Switching the lead picks which pair spends it.
+func paired_skill(automatic=false):
+ if screen!="fight" or paused or result!="" or pair_used:return false
+ var chosen=pair_choice()
+ if chosen<0:return false
+ var pair=PAIRS[chosen]
+ var a=pair_member(pair[0])
+ var b=pair_member(pair[1])
+ var target=hero_target(team[active])
+ if target==null or target.inv>0:return false
+ if automatic:
+  if not auto_attack or auto_hold>0 or goal!=Vector2.ZERO or playtime-wave_started<1.05:return false
+  if minf(a.p.distance_to(target.p),b.p.distance_to(target.p))>455:return false
+  # Save the healing combo until somebody needs it or the fight drags on.
+  if chosen==3 and playtime-wave_started<4.5 and not team.any(func(f):return f.hp>0 and (f.dot>0 or f.hp<.82*f.maxhp)):return false
+ pair_used=true
+ var force=(a.power+b.power)*(1+.035*(save_data.talent[a.id]+save_data.talent[b.id]))
+ var spot=target.p-Vector2(0,70)
+ for member in [a,b]:
+  member.dir=member.p.direction_to(target.p)
+  animate(member,"ultimate",.74)
+  member.cool=maxf(member.cool,.64)
+  member.mind=maxf(member.mind,.68)
+ say(a.id,"shout",true)
+ match chosen:
+  0:
+   fx("sun_spear",spot,306,.66)
+   fx("fire_bottle",spot,257,.82)
+   snd("fire",-12)
+   for f in foes:
+    if f.hp<=0 or f.inv>0 or f.p.distance_to(target.p)>305:continue
+    f.dot=maxf(f.dot,3.25)
+    f.tick=maxf(f.tick,force*.34)
+    hurt(f,force*1.72)
+  1:
+   snd("slam",-11)
+   fx("ground_breaker",spot,365,.78)
+   for friend in team:
+    if friend.hp<=0:continue
+    friend.guard=maxf(friend.guard,3.8)
+    fx("shield_wall",friend.p-Vector2(0,76),146,.76)
+   for f in foes:
+    if f.hp<=0 or f.inv>0 or f.p.distance_to(target.p)>320:continue
+    f.cast=0
+    f.freeze=maxf(f.freeze,.85 if f.boss else 1.7)
+    hurt(f,force*1.38)
+  2:
+   snd("swing_3",-11)
+   fx("magic_arrow",spot,166,.24,a.p-Vector2(0,80))
+   fx("thousand_cuts",spot,272,.72)
+   hurt(target,force*(3.6 if target.hp<.42*target.maxhp else 2.55))
+  3:
+   snd("heal",-12)
+   for friend in team:
+    if friend.hp<=0:continue
+    friend.dot=0
+    friend.freeze=0
+    heal(friend,.28)
+   for f in foes:
+    if f.hp<=0:continue
+    fx("spark_node",f.p-Vector2(0,68),153,.58)
+    hurt(f,force*1.24)
+  4:
+   snd("slam",-12)
+   fx("sun_spear",spot,255,.64)
+   fx("ground_breaker",spot,361,.83)
+   var origin=target.p
+   for f in foes:
+    if f.hp<=0 or f.inv>0 or f.p.distance_to(origin)>238:continue
+    f.cast=0
+    f.freeze=maxf(f.freeze,.66 if f.boss else 1.5)
+    f.p=(f.p+a.p.direction_to(f.p)*(36 if f.boss else 116)).clamp(Vector2(134,floor_limit()),Vector2(1360,682))
+    hurt(f,force*1.83)
+ return true
+
+func pair_button():
+ var chosen=pair_choice()
+ if chosen<0 or not foes.any(func(f):return f.hp>0):return
+ var pair=PAIRS[chosen]
+ framed_face(pair[0],49,151,52,true)
+ framed_face(pair[1],108,151,52,true)
+ crest_button("party",pair[2],275,151,262,62,["pair"],true,22)
+ key_badge(435,151,"T")
+
 func animate(a,act,dur):
  a.anim=dur
  a.dur=dur
@@ -326,7 +477,7 @@ func skill(a,j,hostile=false):
  if paused or result!="" or a.hp<=0 or a.freeze>0 or a.skills[j]>0 or a.anim>.25:return
  var friends=foes if hostile else team
  var targets=team if hostile else foes
- var b=nearest(a,targets) if hostile else hero_target(a)
+ var b=tactical_target(a,targets) if hostile else hero_target(a)
  if b==null:return
  var code=KIT[a.id][j]
  var at=b.p
@@ -389,20 +540,35 @@ func skill(a,j,hostile=false):
  var center=a.p if code=="whirl" else at
  if code=="whirl":rad=360
  if code in ["flurry","shield_bash","pinning_shot","shadow_step"]:mult+=.56
+ # Ranged impact follows the visible projectile. A committed swing lands
+ # at its original location, allowing a real sidestep without a targeting HUD.
+ var delay=.42 if j==3 and code!="thousand_cuts" else (.32 if a.reach>300 and dist>185 else 0.0)
+ if a.reach>300:
+  fx({2:"magic_arrow",3:"flask",5:"spark_bolt",7:"cold_star"}[a.id],at-Vector2(0,65),157,maxf(.18,delay),a.p-Vector2(0,86))
+ var hit={"time":delay,"code":code,"center":center,"rad":maxf(120,rad) if delay>0 else rad,"hostile":hostile,"power":power,"mult":mult,"ultimate":j==3}
+ if delay>0:inbound.append(hit)
+ else:land_skill(hit)
+ snd("slam" if j==3 else ("fire" if a.id==3 else "shockwave"),-17)
+
+func land_skill(hit):
+ var targets=team if hit.hostile else foes
+ var hostile=hit.hostile
+ var code=hit.code
+ var power=hit.power
+ var mult=hit.mult
+ var effect="spark_node" if code=="chain_spark" else code
+ fx(effect,hit.center-Vector2(0,103 if hit.ultimate else 57),352 if hit.ultimate else 210,.93 if hit.ultimate else .6)
  for other in targets:
-  if other.hp<=0 or other.p.distance_to(center)>rad:continue
+  if other.hp<=0 or other.inv>0 or other.p.distance_to(hit.center)>hit.rad:continue
   if code in ["shield_bash","pinning_shot","ground_breaker","frost_bottle","gust"]:
    other.cast=0
    other.freeze=1 if other.boss else 2
   if code in ["poisoned_blades","fire_bottle","storm_cloud"]:
    other.dot=3.6
    other.tick=power*.49
-  if not hostile and code=="flurry" and 1 in practice_roster and other.freeze>0:mult+=.5
-  hurt(other,power*mult)
- var effect={"chain_spark":"spark_node","the_big_one":"the_big_one","poisoned_blades":"poisoned_blades"}.get(code,code)
- fx(effect,center-Vector2(0,103 if j==3 else 57),352 if j==3 else 210,.93 if j==3 else .6)
- if a.reach>300:fx({2:"magic_arrow",3:"flask",5:"spark_bolt",7:"cold_star"}[a.id],at-Vector2(0,65),157,.33,a.p-Vector2(0,86))
- snd("slam" if j==3 else ("fire" if a.id==3 else "shockwave"),-17)
+  var scale=mult
+  if not hostile and code=="flurry" and 1 in practice_roster and other.freeze>0:scale+=.5
+  hurt(other,power*scale)
 
 
 
@@ -418,8 +584,11 @@ func toggle_auto():
 
 func switch_to(j):
  if j>=team.size() or team[j].hp<=0:return
- if active!=j:dodge_cd=minf(dodge_cd,2.12)
+ if active!=j:
+  last_lead=team[active].id
+  dodge_cd=minf(dodge_cd,2.12)
  active=j
+ team[j].evade_t=0.0
  team[j].mind=0.0
  auto_hold=0.0
  goal=Vector2.ZERO
@@ -456,39 +625,123 @@ func healing_order(friends):
  if low<.55 and 3 not in order:order.append(3)
  return order
 
-func auto_skill(a,b):
+func auto_skill(a,b,hostile=false):
  if a.anim>0 or a.mind>0 or b==null:return
+ var friends=foes if hostile else team
+ var enemies=team if hostile else foes
  var gap=a.p.distance_to(b.p)
  var order=[]
+ var bold=a.stance==1
+ var careful=a.stance==2
  if a.id==7:
-  order=healing_order(team)
+  order=healing_order(friends)
+  if careful and order.is_empty() and friends.any(func(f):return f.hp>0 and f.hp<.89*f.maxhp):order.append(0)
  elif gap<=a.reach+82:
   var crowd=0
-  for f in foes:
-   if f.hp>0 and f.p.distance_to(b.p)<440:crowd+=1
-  var major=b.boss or crowd>1 or b.hp>a.power*3
+  var under_attack=false
+  for f in enemies:
+   if f.hp<=0:continue
+   if f.p.distance_to(b.p)<440:crowd+=1
+   if f.cast>0:under_attack=true
+  var major=b.boss or crowd>1 or b.hp>a.power*(1.7 if bold else 3.0)
+  var exposed=a.inv<=0 and a.guard<=0
+  # Interrupt casts before spending a long ultimate, especially on guard.
+  if not bold and b.cast>0 and b.freeze<=0:
+   if a.id in [1,2,3,5]:order.append(1)
+   if a.id==4:order.append(0)
   if a.id==4:
-   # Guard against an incoming hit or a dangerous group before committing.
-   if a.inv<=0 and (major or a.hp<a.maxhp*.5):order.append(3)
-   if a.inv<=0 and a.guard<=0:order.append(2)
+   if exposed and (under_attack or a.hp<a.maxhp*.55 or careful):order.append(1)
+   if exposed and (major or a.hp<a.maxhp*.5):order.append(3)
+   if exposed:order.append(2)
    order.append(0)
-   if a.inv<=0 and a.guard<=0:order.append(1)
-  else:
-   if major:order.append(3)
-   if a.id in [1,3] and a.boost<=0 and team.size()>1:order.append(2)
-   if a.id==6 and a.guard<=0 and a.hp<a.maxhp*.6:order.append(2)
+   if exposed:order.append(1)
+  elif b.inv<=0:
+   if a.id==6 and exposed and a.hp<a.maxhp*(.78 if careful else .47):order.append(2)
+   if major and (not careful or b.boss or crowd>1):order.append(3)
+   if a.id in [1,3] and a.boost<=0 and (friends.size()>1 or careful):order.append(2)
    if a.id in [0,2,5] and crowd>1:order.append(2)
+   if a.id==6 and gap<a.reach:order.append(1)
    order.append_array([0,1])
    if a.id in [0,2,5]:order.append(2)
- elif a.id in [0,6] and gap<550:
+ elif a.id in [0,6] and gap<(645 if bold else (405 if careful else 549)):
   order=[1 if a.id==0 else 0]
  for j in order:
   if a.skills[j]>0:continue
-  skill(a,j)
+  skill(a,j,hostile)
   if a.skills[j]>0:
-   a.mind=.94
+   a.mind=(.83 if bold else (1.28 if careful else 1.03)) + (.17 if hostile else 0.0)
    return
- a.mind=.12
+ a.mind=.14
+
+func incoming_point(a,hostile,window):
+ for hit in inbound:
+  if hit.hostile==hostile or hit.time>window:continue
+  if a.p.distance_to(hit.center)<hit.rad:return hit.center
+ if not hostile:
+  for e in foes:
+   if e.hp<=0 or e.cast<=0 or e.cast>window or e.freeze>0:continue
+   if e.get("spire_special",false):
+    for point in e.spire_marks:
+     if a.p.distance_to(point)<e.rad:return point
+   elif a.p.distance_to(e.aim)<e.rad:return e.aim
+ return Vector2.ZERO
+
+# Compare actual reachable endpoints so nobody rolls into a wall.
+func escape_heading(a,point,enemy):
+ var away=point.direction_to(a.p)
+ if away.is_zero_approx():away=enemy.p.direction_to(a.p)
+ if away.is_zero_approx():away=Vector2.RIGHT
+ var best=Vector2.ZERO
+ var score=-INF
+ for dir in [away,away.orthogonal(),-away.orthogonal(),-away]:
+  var dest=(a.p+dir*142).clamp(Vector2(134,floor_limit()),Vector2(1360,682))
+  var value=dest.distance_to(point)
+  if a.reach>300 or a.stance==2:value+=dest.distance_to(enemy.p)*.36
+  else:value-=absf(dest.distance_to(enemy.p)-a.reach*.8)*.32
+  if value>score:
+   best=dir
+   score=value
+ return best
+
+func evade_threat(a,enemy,hostile,d,controlled=false):
+ if a.evade_t<=0:
+  if a.evade_cd>0 or a.inv>0 or a.anim>.15 or a.cast>0:return false
+  if controlled and dodge_cd>0:return false
+  if a.guard>0 and a.hp>.45*a.maxhp:return false
+  var point=incoming_point(a,hostile,[.19,.135,.24][a.stance])
+  if point==Vector2.ZERO:return false
+  a.evade_dir=escape_heading(a,point,enemy)
+  a.evade_t=.18
+  a.evade_cd=[3.9,5.1,3.15][a.stance]+(1.6 if hostile else 0.0)
+  a.inv=.31
+  a.dodges+=1
+  if controlled:
+   dodge_cd=2.3
+   dodge_dir=a.evade_dir
+   snd("dodge",-16)
+  # Committed enemies do not roll during a swing or a cast. After an
+  # evasion, hold their next attack briefly so players can punish it.
+  a.cool=maxf(a.cool,.43)
+  a.mind=maxf(a.mind,.43)
+ var step=minf(d,a.evade_t)
+ move_unit(a,a.evade_dir,step,790)
+ # The controlled hero finishes the dash through the existing Dodge input path.
+ a.evade_t=0.0 if controlled else a.evade_t-step
+ return true
+
+func reposition(a,b,d,speed):
+ var distance=a.p.distance_to(b.p)
+ var range_factor=[.91,.78,.97][a.stance] if a.reach>300 else .9
+ if distance>a.reach*range_factor:
+  move_unit(a,b.p-a.p,d,speed)
+  return
+ if a.cool<=.08 or b.freeze>0:return
+ var retreat=a.reach*[.56,.32,.75][a.stance] if a.reach>300 else 0.0
+ if a.stance==2 and a.hp<a.maxhp*.46:retreat=maxf(retreat,145)
+ if distance<retreat:
+  var direction=escape_heading(a,b.p,b)
+  move_unit(a,direction,d,speed*.72)
+  a.dir=a.p.direction_to(b.p)
 
 func controlled_step(a,d):
  var dir=keys_dir()
@@ -516,28 +769,25 @@ func controlled_step(a,d):
  if b==null:return
  var autonomous=auto_attack and auto_hold<=0 and not held
  if not autonomous and not held and focus==null:return
+ if autonomous and evade_threat(a,b,false,d,true):return
+ if autonomous and team.size()>1 and not pair_used and paired_skill(true):return
  if autonomous:auto_skill(a,b)
  if a.anim>0 or b.hp<=0:return
- if a.p.distance_to(b.p)>a.reach*.92:
+ if autonomous:
+  reposition(a,b,d,325)
+ elif a.p.distance_to(b.p)>a.reach*.92:
   move_unit(a,b.p-a.p,d,325)
  basic(a,b)
 
 func think(a,hostile):
- var target=nearest(a,team if hostile else foes)
+ var target=tactical_target(a,team if hostile else foes)
  if target==null:return
- if a.mind<=0:
-  a.mind=randf_range(1.5,2.45)
-  var order=[0,1,2,3]
-  if a.id==7 and not hostile:order=healing_order(team)
-  for j in order:
-   if a.skills[j]<=0:
-    skill(a,j,hostile)
-    if a.skills[j]>0:break
+ if evade_threat(a,target,hostile,dt_now):return
+ auto_skill(a,target,hostile)
  if a.anim<=0:
-  if a.p.distance_to(target.p)>a.reach*.89:move_unit(a,target.p-a.p,dt_now,240)
-  else:
-   a.dir=a.p.direction_to(target.p)
-   basic(a,target,hostile)
+  reposition(a,target,dt_now,240)
+  a.dir=a.p.direction_to(target.p)
+  basic(a,target,hostile)
 var dt_now=0.0
 # Lock impact positions at cast time so moving or dodging can avoid the hit.
 func spire_windup(a,target):
@@ -571,8 +821,9 @@ func spire_impact(a):
  a.cool=1.15
 
 func monster_step(a,d):
- var target=nearest(a,team)
+ var target=tactical_target(a,team)
  if target==null:return
+ if evade_threat(a,target,true,d):return
  if a.cast>0:
   a.cast-=d
   if a.cast<=0:
@@ -593,6 +844,7 @@ func monster_step(a,d):
    spire_windup(a,target)
    return
  if a.p.distance_to(target.p)>a.reach:move_unit(a,a.dir,d,a.speed)
+ elif a.cool>0 and a.reach>300:reposition(a,target,d,a.speed)
  elif a.cool<=0:
   if mode==6 and a.spire_grade>0:
    a.spire_turn+=1
@@ -700,6 +952,12 @@ func update_combat(d):
  shake-=d
  for e in sparks:e[3]-=d
  sparks=sparks.filter(func(x):return x[3]>0)
+ for i in range(inbound.size()-1,-1,-1):
+  var hit=inbound[i]
+  hit.time-=d
+  if hit.time<=0:
+   inbound.remove_at(i)
+   land_skill(hit)
  if not team.any(func(f):return f.hp>0):
   finish(false)
   return
@@ -723,7 +981,7 @@ func update_combat(d):
  for a in team+foes:
   if a.hp<=0:continue
   a.walk=false
-  for k in ["freeze","flash","inv","guard","taunt","boost","cool","mind","anim"]:a[k]=maxf(0,a[k]-d)
+  for k in ["freeze","flash","inv","guard","taunt","boost","cool","mind","anim","evade_cd"]:a[k]=maxf(0,a[k]-d)
   for j in 4:a.skills[j]=maxf(0.0,a.skills[j]-d)
   if a.dot>0:
    var old=ceili(a.dot)
@@ -761,6 +1019,16 @@ func draw_fighter(a):
  if mode==6 and a.boss:s=1.25 if a.spire_grade==1 else 1.4
  var anim=a.act if a.anim>0 else ("walk" if a.walk else "stand")
  var t=1.0-a.anim/a.dur if a.anim>0 else -1
+ # Let a monster wind up through its own attack frames. There is no
+ # targeting overlay, and a player can still move or interrupt the swing.
+ if not is_hero:
+  if a.cast>0:
+   var special=a.get("spire_special",false)
+   anim="attack2" if special else "attack1"
+   var duration=(1.2 if a.get("spire_grade",0)==2 else .94) if special else (.77 if a.boss else .62)
+   t=.36*clampf(1-a.cast/duration,0,1)
+  elif a.anim>0 and anim in ["attack1","attack2"]:
+   t=.36+.64*t
  var tint=Color(1.7,.58,.52) if a.flash>0 else (Color(.54,.83,1.4) if a.freeze>0 else Color.WHITE)
  if a.hp<=0:
   if ally:hero(a.id,p,Vector2.DOWN,"kneel",.98,s,Color(.65,.57,.64))
@@ -814,6 +1082,7 @@ func battlefield():
  if mode==7:extra="Chapter %d    •    "%tier+extra
  if mode==4:extra="No rewards   •   %d seconds left" % ceili(maxf(0,90-playtime))
  txt(extra,45,82,18,GOLD,-1)
+ pair_button()
  if mode in [6,7] and foes.size()>0:
   encounter_meter()
  crest_button("pause","Pause",1476,57,205,62,["pause"])
