@@ -1,4 +1,4 @@
-extends "res://prologue.gd"
+extends "res://willowbrook.gd"
 
 const SCENES=["Road to Aurelis","Moonlit Crossing","Lantern Reel","River Fair"]
 var slot_view=1
@@ -46,31 +46,108 @@ func music_key(k):
  elif k==KEY_M:execute(["mute"])
 
 
+const OATH_LINE="The crown betrayed us. Our oath is to each other."
+var exit_choice=0
+
+func _ready() -> void:
+ super._ready()
+ title_index=1 if save_data.begun else 0
+
 func title_actions():
- var opts=[]
- if save_data.begun:opts.append(["Continue",["launch",false],"journey",360,414])
- opts.append(["New Game",["new_game"],"start_game",360,508])
- opts.append(["Load Game",["saves"],"load_game",360,602])
- opts.append(["Save Game",["save_game"],"save_game",360,696])
- opts.append(["Music",["music_menu"],"kit_music",123,818])
- opts.append(["Settings",["settings"],"settings",361,818])
- opts.append(["Credits",["credits"],"credits",599,818])
- return opts
+ return [
+  ["New Game",["new_game"],800,425],
+  ["Continue",["launch",false] if save_data.begun else ["no_journey"],800,509],
+  ["Load Game",["saves"],800,593],
+  ["Settings",["settings"],500,678],
+  ["Credits",["credits"],700,678],
+  ["Save Game",["save_game"],900,678],
+  ["Exit",["exit_prompt"],1100,678],
+  ["Music",["music_menu"],158,855]
+ ]
+
+func title_key(k):
+ var opts=title_actions()
+ if k in [KEY_UP,KEY_LEFT,KEY_DOWN,KEY_RIGHT]:
+  var step=-1 if k in [KEY_UP,KEY_LEFT] else 1
+  title_index=posmod(title_index+step,opts.size())
+  if title_index==1 and not save_data.begun:title_index+=step
+ elif k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:execute(opts[title_index][1])
+ elif k==KEY_ESCAPE:execute(["exit_prompt"])
+
+func menu_pointer(p):
+ for item in buttons:
+  if not item[0].has_point(p):continue
+  var act=item[1]
+  if screen=="title":
+   var options=title_actions()
+   for i in options.size():
+    if options[i][1]==act and act[0]!="no_journey":title_index=i
+  elif screen=="exit_prompt":exit_choice=int(act[0]=="exit_game")
+  return
 
 func scene_texture(i):
  return getres("art/themes/"+MUSIC_FILES[i]+".jpg")
 
 func title_landscape():
- draw_texture_rect(scene_texture(music_choice),Rect2(0,0,1600,900),false)
- if screen!="title":return
- var points=PackedVector2Array([Vector2.ZERO,Vector2(875,0),Vector2(875,900),Vector2(0,900)])
- draw_polygon(points,PackedColorArray([Color("060417cd"),Color("07041600"),Color("07041600"),Color("080512df")]))
- fade_rect(Rect2(0,634,1600,266),"07041000","070410ea")
- for j in 42:
-  var p=Vector2(fposmod(j*311+age*(6+j%7)+18*sin(age+j),1670)-35,fposmod(j*137-age*(10+j%8),970)-35)
-  var light=.34+.3*sin(j+age*1.8)
-  aura(p,11,11,Color(1,.56,.18,.24*light))
-  draw_circle(p,1+j%3*.55,Color(1,.91,.61,light))
+ if screen in ["title","credits","exit_prompt"]:willowbrook()
+ else:draw_texture_rect(scene_texture(music_choice),Rect2(0,0,1600,900),false)
+
+# Preserve the two gold tree emblems at native aspect on either button width.
+func tree_button(label,x,y,w,h,action,chosen=false,enabled=true):
+ var r=Rect2(x-w*.5,y-h*.5,w,h)
+ var texture=tex("ui/kit/button_tree_main" if chosen and label!="Back" else "ui/kit/button_tree")
+ var tint=Color(1.24,1.19,1.09) if chosen else Color(1.09,1.06,1.05)
+ if not enabled:tint=Color(.63,.6,.65)
+ if chosen:
+  var alpha=.4+.09*sin(age*3.7)
+  aura(Vector2(x,y),w*.74,h*1.06,Color(1,.6,.14,alpha))
+  for side in [-1,1]:aura(Vector2(x+side*(w-h)*.5,y),h*.94,h*.94,Color(1,.61,.13,alpha))
+ var tw=texture.get_width()
+ var th=texture.get_height()
+ var edge=round(h*1.04)
+ var cuts=[0,137,tw-137,tw]
+ var spans=[0,edge,w-edge,w]
+ for j in 3:
+  var dst=Rect2(r.position.x+spans[j],r.position.y,spans[j+1]-spans[j],h)
+  draw_texture_rect_region(texture,dst,Rect2(cuts[j],0,cuts[j+1]-cuts[j],th),tint)
+ var fs=29 if w>=350 else 20
+ while fs>14 and serif.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x>w-h*1.56:fs-=1
+ outlined(label,x,y-1,fs,Color("fff4d7") if enabled else Color("b6aeb0"))
+ mark(r,action)
+
+func title_screen():
+ title_landscape()
+ var drop=13*pow(1.0-minf(1,at_title/.84),2)
+ image_at("brand/logo",800,176+drop+1.6*sin(age*1.38),496,331)
+ txt(OATH_LINE,800,355,22,LIGHT)
+ var opts=title_actions()
+ for j in 7:
+  var item=opts[j]
+  tree_button(item[0],item[2],item[3],440 if j<3 else 188,76 if j<3 else 53,item[1],j==title_index,item[1][0]!="no_journey")
+ if save_data.begun and age>=until:
+  var id=save_data.party[0]
+  outlined("Journey %d   •   %s   Lv. %d"%[journey,NAMES[id],level(id)],800,750,19)
+ var color=GOLD if title_index==7 else LIGHT
+ melody_bars(38,855)
+ txt(SCENES[music_choice]+("  •  Muted" if muted or music_volume==0 else ""),100,854,19,color,-1)
+ mark(Rect2(22,825,392,60),["music_menu"])
+ if developer_tools:btn("QA save",1453,837,215,["launch",true],false,50,19)
+ else:txt("Arrow keys to choose   •   Enter to confirm",1560,855,17,SUB,1)
+ if at_title<.5:shade(.7*(1-at_title*2.0))
+
+func exit_screen():
+ if screen=="rest":
+  draw_rect(Rect2(0,0,1600,900),Color("18191e"))
+  image_at("brand/logo",800,309,488,325)
+  txt("Guildfall has stopped. You can close this tab.",800,511,22,SUB)
+  tree_button("Reopen Guildfall",800,610,438,72,["title"],true)
+  return
+ title_landscape()
+ shade(.75)
+ outlined("Exit Guildfall?",800,362,48,GOLD)
+ txt("Your Journeys will stay on this device.",800,433,22)
+ tree_button("Cancel",670,535,236,60,["title"],exit_choice==0)
+ tree_button("Exit",930,535,236,60,["exit_game"],exit_choice==1)
 
 func melody_bars(x,y):
  for j in 7:
@@ -78,33 +155,6 @@ func melody_bars(x,y):
   if music_unlocked and not muted and music_volume>0:
    amp+=absf(sin(age*4.0+j*.68))*18+absf(cos(age*2.7+j*2.0))*6
   draw_rect(Rect2(x+j*7,y-amp*.5,4,amp),GOLD)
-
-func title_screen():
- title_landscape()
- var drop=12*pow(1.0-minf(1,at_title/1.2),2)
- var width=482 if save_data.begun else 562
- var y=167 if save_data.begun else 208
- image_at("brand/logo",360,y+drop+sin(age*1.25)*1.8,width,width*2.0/3.0)
- if save_data.begun:
-  var id=save_data.party[0]
-  outlined("Journey %d   •   %s   Lv. %d"%[journey,NAMES[id],level(id)],360,343,20)
- else:
-  for side in [-1,1]:gilded_line(360+side*103,427,side,95)
-  outlined("Unwritten Crown",360,427,18,GOLD)
- var opts=title_actions()
- for j in opts.size():
-  var row=opts[j]
-  var small=row[4]==818
-  crest_button(row[2],row[0],row[3],row[4],222 if small else 399,63 if small else 81,row[1],j==title_index,21 if small else 28)
- if developer_tools:btn("QA save",1453,837,215,["launch",true],false,50,19)
- else:
-  var state="Muted" if muted or music_volume==0 else MUSIC_NAMES[music_choice]
-  txt(state,1546,793,18,GOLD,1)
-  var scene_title=SCENES[music_choice]
-  var width_px=serif.get_string_size(scene_title,HORIZONTAL_ALIGNMENT_LEFT,-1,29).x
-  melody_bars(1481-width_px,834)
-  txt(scene_title,1548,834,29,LIGHT,1,true)
- if at_title<.5:shade(.7*(1-at_title*2.0))
 
 func menu_header(label,subtitle,back_action=["title"]):
  title_landscape()
@@ -130,7 +180,7 @@ func volume_row(name,action,value,x,y,step):
  txt(str(value*10)+"%",x+10*step+117,y,22,GOLD,1)
 
 func music_screen():
- menu_header("Music Themes","Choose the music for your journey and the artwork on the title screen.",["music_back"])
+ menu_header("Music Themes","Choose a soundtrack and see Willowbrook in a different light.",["music_back"])
  for i in 4:
   var y=217+127*i
   var area=Rect2(94,y-56,642,112)
@@ -168,18 +218,40 @@ func settings_screen():
  crest_button("kit_music","Music Themes",1080,698,366,74,["music_menu"])
  txt("All sound is muted." if muted else "Changes are saved automatically.",800,807,21,GOLD if muted else SUB)
 
-func credits_screen():
- menu_header("Credits","Unwritten Crown  •  Guildfall")
- guild_box(Rect2(308,174,984,634))
- image_at("brand/icon",800,274,136)
- for i in 4:
-  var topic=["Game design and direction","Characters, environments and audio","Development and additional illustrations","Engine and typefaces"][i]
-  var credit=["Sireee-builds","Unwritten Crown asset library","OpenAI Codex and image generation","Godot 4.7.2   •   Cinzel   •   Inter"][i]
-  txt(topic,800,379+108*i,18,SUB)
-  txt(credit,800,419+108*i,27,GOLD,0,true)
-  if i<3:
-   for side in [-1,1]:gilded_line(800+side*11,453+108*i,side,152)
+const ROLL=[
+ ["Game design","Sireee-builds"],
+ ["Programming","Sireee-builds","with OpenAI Codex"],
+ ["World, interface and portraits","Unwritten Crown art library","OpenAI Codex and image generation"],
+ ["Heroes and monsters","Original sprites and animation","PixelLab"],
+ ["Music and voices","Unwritten Crown soundtrack and cast","VARCO Sound, NC AI"],
+ ["Sound effects","VARCO Sound","and original game effects"],
+ ["Engine","Godot Engine 4.7.2","MIT License   •   godotengine.org"],
+ ["Lettering","Cinzel by Natanael Gama","Inter by Rasmus Andersson","SIL Open Font License 1.1"],
+ ["Development guides","awesome-gamedev-agent-skills","Godot skills by alexmeckes","and Randroids-Dojo"]
+]
 
+func credit_rule(y):
+ for side in [-1,1]:
+  var inside=800+side*13
+  var outside=800+side*721
+  var points=PackedVector2Array([Vector2(inside,y-1),Vector2(inside,y+1),Vector2(outside,y+.5),Vector2(outside,y-.5)])
+  draw_polygon(points,PackedColorArray([Color("dab778da"),Color("dab778da"),Color("dab77819"),Color("dab77819")]))
+ jewel(800,y,6,Color("e6c17e"))
+
+func credits_screen():
+ title_landscape()
+ shade(.72)
+ outlined("Guildfall",800,144,57,GOLD)
+ txt(OATH_LINE,800,209,20,SUB)
+ credit_rule(243)
+ for i in ROLL.size():
+  var x=800+(i%3-1)*477
+  var y=280+int(i/3)*134
+  txt(ROLL[i][0],x,y,23,Color("edca88"),0,true)
+  for j in range(1,ROLL[i].size()):txt(ROLL[i][j],x,y+32+(j-1)*27,20,LIGHT)
+ credit_rule(666)
+ txt("Thank you for playing.",800,705,27,SUB,0,true)
+ tree_button("Back",800,762,231,57,["title"],true)
 
 # Only read profiles when selecting a row. Browsing never switches the live party.
 func read_journey(path):

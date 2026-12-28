@@ -17,6 +17,8 @@ var arena_tab=0
 var nav_origin="village"
 
 func _process(dt):
+ if screen=="rest":return
+ if screen in ["title","credits","exit_prompt"]:animate_view(dt)
  var d=minf(dt,.07)
  age+=d
  music_update(d)
@@ -31,6 +33,7 @@ func _process(dt):
  if screen=="home":home_update(d)
  queue_redraw()
 func _input(e):
+ if e is InputEventMouseMotion and screen in ["title","exit_prompt"]:menu_pointer(e.position)
  if ((e is InputEventMouseButton or e is InputEventKey) and e.pressed) or (e is InputEventScreenTouch and e.pressed):music_unlock()
  if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and e.pressed:
   tap(e.position)
@@ -65,9 +68,13 @@ func _input(e):
   if k==KEY_ESCAPE:end_intro()
   return
  if screen=="title":
-  var opts=title_actions()
-  if k in [KEY_UP,KEY_DOWN]:title_index=posmod(title_index+(-1 if k==KEY_UP else 1),opts.size())
-  if k==KEY_ENTER:execute(opts[title_index][1])
+  title_key(k)
+  return
+ if screen in ["rest","exit_prompt","credits"]:
+  if screen=="exit_prompt" and k in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:exit_choice=1-exit_choice
+  elif k==KEY_ESCAPE:open_title()
+  elif k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
+   execute(["exit_game"] if screen=="exit_prompt" and exit_choice==1 else ["title"])
   return
  if k==KEY_ESCAPE:
   if screen=="floor_tour":
@@ -76,7 +83,7 @@ func _input(e):
   if screen=="shop" and forge_page!=0:
    forge_page=0
    return
-  if screen in ["saves","credits","settings"]:
+  if screen in ["saves","settings"]:
    open_title()
    return
   if screen=="village":
@@ -105,6 +112,7 @@ func _draw():
   "music":music_screen()
   "saves":save_list()
   "credits":credits_screen()
+  "exit_prompt","rest":exit_screen()
   "settings":settings_screen()
   "intro":intro_draw()
   "village":village()
@@ -775,6 +783,18 @@ func execute(a):
   "forge":forge_action(a)
   "rally":issue_order(a[1])
   "title":open_title()
+  "no_journey":notify("Start a new game to unlock Continue.")
+  "exit_prompt":
+   exit_choice=0
+   enter("exit_prompt")
+  "exit_game":
+   if OS.has_feature("web") or DisplayServer.get_name()=="headless":
+    for i in music_players.size():
+     music_players[i].stop()
+     music_envelope[i]=0.0
+    enter("rest")
+    queue_redraw()
+   else:get_tree().quit()
   "new_game":
    if qa:profile(false)
    if save_data.begun:choose_journey(journey_count+1)
@@ -899,8 +919,8 @@ func open_title():
  voice_bus.stop()
  if qa:profile(false)
  elif screen in ["village","help"] and save_data.begun:persist()
- title_index=0
- at_title=0
+ title_index=1 if save_data.begun else 0
+ at_title=.6 if screen in ["credits","settings","saves","exit_prompt"] else 0
  enter("title")
 func end_intro():
  if screen!="intro":return

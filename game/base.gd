@@ -426,8 +426,8 @@ func footer():
  if age<until:
   var w=sans.get_string_size(toast,HORIZONTAL_ALIGNMENT_LEFT,-1,21).x+62
   var y=734 if screen=="village" else (151 if screen=="fight" else 116)
-  var x=1130 if screen=="title" else 800
-  if screen=="title":y=683
+  var x=800
+  if screen=="title":y=756
   panel(Rect2(x-w/2,y-25,w,50),true)
   txt(toast,x,y,21,LIGHT)
 
