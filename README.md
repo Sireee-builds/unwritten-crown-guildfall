@@ -1,8 +1,24 @@
 # Guildfall
 
-A party RPG built with Godot 4.7.2. Recruit eight guildmates, build a team of four and lead them from Willowbrook to the capital of Aurelis. The campaign spans eight chapters, with daily dungeons, a practice arena, monster battles and the Endless Tower.
+[Patch notes](PATCH_NOTES.md) · [Play guide](QA.md) · [Godot project](game/project.godot)
 
-![Campaign, player home, dialogue and tower rewards](Updates/Overview.jpg)
+![Guildfall title screen showing the fractured crown above Willowbrook at sunset](docs/screenshots/title.jpg)
+
+After the Fallen Sovereign betrays the guild, Halla awakens in Willowbrook. Recruit eight guildmates, choose a party of four and lead them across the river to Aurelis. The campaign spans eight chapters, with daily dungeons, monster battles and the Endless Tower.
+
+## Screenshots
+
+| Willowbrook | Campaign route |
+| :---: | :---: |
+| ![Halla beside the fountain in Willowbrook](docs/screenshots/village.jpg) | ![Chapter markers on the road to Aurelis](docs/screenshots/campaign.jpg) |
+| **Guild roster** | **Daily dungeons** |
+| ![Eight guildmates and party slots](docs/screenshots/roster.jpg) | ![Gold, XP and Monster Core dungeon selection](docs/screenshots/dungeons.jpg) |
+| **Endless Tower** | **Home storage** |
+| ![Four guildmates facing the Astral Colossus on floor ten](docs/screenshots/tower.jpg) | ![Backpack, chest and equipment at home](docs/screenshots/storage.jpg) |
+| **Equipment swaps** | **Music themes** |
+| ![Comparing a drop with the item a hero wears](docs/screenshots/equipment.jpg) | ![Four selectable tracks and music volume](docs/screenshots/music.jpg) |
+
+Select a screenshot for a larger view. The later tower floors and inventory examples use an in-game test party.
 
 ## Play in Godot
 

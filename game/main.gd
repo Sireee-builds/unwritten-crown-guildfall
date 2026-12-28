@@ -978,12 +978,9 @@ func title_landscape():
 func title_screen():
  title_landscape()
  var y=12*pow(1.0-minf(1,at_title/1.2),2)
- image_at("codex/kit/ui/death_emblem",800,153+y+sin(age*1.5)*3,200)
- outlined("Guildfall",800,311+y,117,Color("ffdfa1"))
- for s in [-1,1]:
-  draw_line(Vector2(800+s*69,392),Vector2(800+s*312,392),Color("422124"),4)
-  draw_line(Vector2(800+s*69,391),Vector2(800+s*312,391),GOLD,1.4)
- image_at("ui/kit/talk_crown",800,391,151,34)
+ var logo_w=618 if save_data.begun else 672
+ var center_y=212 if save_data.begun else 228
+ image_at("brand/logo",800,center_y+y+sin(age*1.25)*2,logo_w,logo_w*2.0/3.0)
  var opts=title_actions()
  for j in opts.size():
   var at=513+j*98
