@@ -2,9 +2,23 @@
 
 [Patch notes](PATCH_NOTES.md) · [Play guide](QA.md) · [Godot project](game/project.godot)
 
-![Guildfall title screen showing the fractured crown above Willowbrook at sunset](docs/screenshots/title.jpg)
+![Guildfall title menu with the party overlooking the road to Aurelis at sunrise](docs/screenshots/title.jpg)
 
 After the Fallen Sovereign betrays the guild, Halla awakens in Willowbrook. Recruit eight guildmates, choose a party of four and lead them across the river to Aurelis. The campaign spans eight chapters, with daily dungeons, monster battles and the Endless Tower.
+
+## Title menu
+
+Choose **Music** to change the soundtrack and title illustration together. **Settings** adjusts music, voices and effects separately. **Credits** lists the creator, artwork, engine and typefaces.
+
+Use **Save Game** on the title screen or press **H** in Willowbrook to save from the Field Guide. Each Journey keeps one manual checkpoint alongside its autosave. **Load Game → Restore copy** opens the checkpoint in a new Journey, leaving the original Journey intact. Browser saves stay in the current browser profile on this device.
+
+| Moonlit Crossing | Load Game |
+| :---: | :---: |
+| ![Continue an existing Journey beside a cellist on the lakeshore](docs/screenshots/continue.jpg) | ![Compare an autosave with a manual checkpoint before restoring](docs/screenshots/load.jpg) |
+| **Lantern Reel** | **River Fair** |
+| ![A fiddler and dancers at the harvest festival](docs/screenshots/lantern.jpg) | ![A flautist and a fox beside the river market](docs/screenshots/river.jpg) |
+| **Settings** | **Credits** |
+| ![Three audio level controls and master mute](docs/screenshots/settings.jpg) | ![Guildfall game credits](docs/screenshots/credits.jpg) |
 
 ## Screenshots
 
@@ -16,9 +30,9 @@ After the Fallen Sovereign betrays the guild, Halla awakens in Willowbrook. Recr
 | **Endless Tower** | **Home storage** |
 | ![Four guildmates facing the Astral Colossus on floor ten](docs/screenshots/tower.jpg) | ![Backpack, chest and equipment at home](docs/screenshots/storage.jpg) |
 | **Equipment swaps** | **Music themes** |
-| ![Comparing a drop with the item a hero wears](docs/screenshots/equipment.jpg) | ![Four selectable tracks and music volume](docs/screenshots/music.jpg) |
+| ![Comparing a drop with the item a hero wears](docs/screenshots/equipment.jpg) | ![Music selection with the Lantern Reel scene and volume controls](docs/screenshots/music.jpg) |
 
-Select a screenshot for a larger view. The later tower floors and inventory examples use an in-game test party.
+Select a screenshot for a larger view. The save previews, later tower floors and inventory examples use test parties.
 
 ## Play in Godot
 
@@ -42,7 +56,7 @@ Then open [Guildfall on this computer](http://127.0.0.1:8429/). The server liste
 - Walk with **WASD** or click. **M** opens the map and **E** interacts with residents or doors.
 - Switch heroes with **1–4**, cast skills with **Q E R F**, and dodge with **Shift**.
 - Open the backpack with **I** in the village or select **Backpack** after a dungeon win. [Equipping a drop](Updates/Equipped.png) returns the previous item to your bag at its exact rank.
-- Choose a [music theme](Updates/Music.png) from the title screen or the village Help menu.
+- Choose a [music theme](docs/screenshots/music.jpg) from the title screen or the village Help menu.
 
 See the [play guide and test coverage](QA.md) for upgrades, rewards, controls and game modes.
 
@@ -52,6 +66,6 @@ The game loads the original JPEG backgrounds directly and caches each texture on
 
 ## Development
 
-The source lives in `game/`. The `qa/` directory contains nine automated suites. With Godot available, run `node run-tests.cjs` from the root. The runner imports assets and uses temporary fixtures for test inventory and audio settings.
+The source lives in `game/`. The `qa/` directory contains ten automated suites. With Godot available, run `node run-tests.cjs` from the root. The runner imports assets and uses temporary fixtures for test inventory and audio settings.
 
 Font license notices are included for [Cinzel](game/art/fonts/Cinzel-OFL.txt) and [Inter](game/art/fonts/Inter-OFL.txt).

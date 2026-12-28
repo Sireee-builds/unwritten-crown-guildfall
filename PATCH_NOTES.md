@@ -1,5 +1,16 @@
 # Guildfall patch notes
 
+## Four songs and a place to save
+
+- **Music** pairs each track with its own title scene. Theme I follows the party on the Road to Aurelis. Theme II shows a cellist at Moonlit Crossing. Festival I brings the village together for Lantern Reel. Festival II follows a flautist at the River Fair.
+- **Settings** remembers separate music, effects and voice levels, along with the master mute switch. **Credits**, **Settings**, **Save Game** and **Load Game** each have a new illustrated button frame.
+- **Save Game** keeps one manual checkpoint for each Journey. Save from the title screen or the Field Guide in Willowbrook. Later autosaves leave the checkpoint in place.
+- **Load Game** previews the party, gold, cores and chapter progress. **Restore copy** starts a separate Journey from the checkpoint. You can still return to the original autosave.
+- Battles and the prologue no longer show attack circles, target rings, dash lines, floating damage and healing numbers or hit counters. The active hero marker, health bars, spell effects and dodge timing remain.
+- The web pack is 138.6 MB. The export leaves out the previous title layers while preserving those files in the source project.
+
+All ten Godot suites passed 77,311 checks, including 1,639 menu and save checks. See the [updated screenshots](README.md#title-menu) and [play guide](QA.md).
+
 ## The fractured crown
 
 ### In this update

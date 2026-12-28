@@ -9,7 +9,7 @@ After an update, reload with Ctrl+F5. If the link stops responding after a resta
 - Open **Backpack** on a dungeon victory screen, press **I** in the village or open **Armory → Details → Backpack**. Select a drop, choose **Equip**, check the change and confirm. The item goes to its named guildmate, including heroes in reserve. The old item returns to the same backpack space with its precise rank, even if the backpack is full.
 - At **My Home → Manage items**, choose a stored item to equip it directly. Keep one backpack slot free for the old item. If your backpack is full, deposit something first.
 - Each armor piece adds 4% of base health per rank. Individual swaps leave the other two pieces alone. The smith upgrades all three equipped pieces together up to rank 15. Weapon ranks add attack and accessories improve skills.
-- Select **Music** from the title screen or **Help** in the village. Choose one of the four tracks using a click or keys 1–4. Adjust music alone with the volume bar or arrow keys. **Sound** mutes the whole game. The browser needs a click or keypress to start playback. The theme and sound settings persist across journeys.
+- Select **Music** from the title screen or **Help** in the village. Choose one of the four tracks using a click or keys 1–4. Adjust music alone with the volume bar or arrow keys. **Mute all** silences the whole game. **Settings** lets you change music, sound effects and voices independently. The illustration on the title screen follows your choice of track. The browser needs a click or keypress to start playback. The theme and sound settings persist across journeys.
 
 ## Where to begin
 
@@ -17,7 +17,9 @@ After an update, reload with Ctrl+F5. If the link stops responding after a resta
 - During dialogue, click or press Space or Enter to reveal a line or advance. **Skip intro** or Esc takes you to Willowbrook. The Archmage appears at level 80. The Sovereign and Sage use the highest-tier sprite sheets in the supplied library.
 - **My Home** in the village takes you to your cottage. Inside, press E or choose **Manage items** to deposit spare loot, retrieve it, sell for gold, or salvage for cores. When your backpack is full, you receive a warning and miss the new gear drop. Your gold, XP and core rewards are unaffected.
 - **Improve house** costs 4,500 then 14,000 gold and raises backpack capacity from 8 to 12 to 16. **Expand chest** costs 2,500 then 8,000 gold and raises storage from 12 to 18 to 24. Equipped gear stays with the guildmate.
-- **Continue** opens your selected Journey. Each new game gets a separate local slot. **Load Journey** appears after creating another journey. These saves live in the current browser. Clearing site data or closing a private browsing session can remove them.
+- **Continue** opens your current Journey. **New Game** starts another one without deleting previous progress.
+- **Save Game** makes a manual checkpoint for the current Journey. Press **H** in the village to save through the Field Guide, or press **Esc** in the village to save on the title screen. Saving again replaces just that Journey’s manual checkpoint.
+- In **Load Game**, select a Journey. Choose **Continue** for its latest autosave or **Restore copy** to open its checkpoint in a new Journey. Both return you to Willowbrook. Browser saves stay in the current browser profile. Clearing site data or ending a private browsing session can remove them.
 
 ## Campaign and Endless Tower
 
@@ -25,7 +27,7 @@ Select **Campaign** above the fountain in the village. Choose a marker on the pa
 
 The first six chapters protect Willowbrook and its surrounding roads. Chapter VII escorts the villagers across the river. Chapter VIII defends the keep at Aurelis. These are eight combat chapters with short story briefs. After a battle, Continue returns to the map and Village returns to the hub.
 
-For **Endless Tower**, choose **Arena → Endless Tower → Climb**. Check the upcoming enemies and rewards before entering. Moonfang Wolves, Dusk Knights and Tempest Liches rotate through the observatory. The fifth floor of each set has a miniboss with a charging attack. The tenth has a boss with marked eruptions. The first pair is the Corrupted Knight and the Astral Colossus. Health and damage increase as you climb. Floors 1–4 have one opponent. Another joins at floors 5, 10, 15 and 20, up to five at once. Their health and damage scale with floor, party size and average level. There is no daily entry cost for this mode.
+For **Endless Tower**, choose **Arena → Endless Tower → Climb**. Check the upcoming enemies and rewards before entering. Moonfang Wolves, Dusk Knights and Tempest Liches rotate through the observatory. The fifth floor of each set has a miniboss with a charging attack. The tenth has a boss that casts eruptions under the party. Watch its casting animation and move before it strikes. The first pair is the Corrupted Knight and the Astral Colossus. Health and damage increase as you climb. Floors 1–4 have one opponent. Another joins at floors 5, 10, 15 and 20, up to five at once. Their health and damage scale with floor, party size and average level. There is no daily entry cost for this mode.
 
 At **Victory**, choose **Continue** to climb immediately or **Quit** to return to the tower menu. After five seconds the game starts the next floor with Auto enabled. The party recovers between floors. A defeat stops the climb and leaves the result on screen. Select Retry Floor or Quit. The unlocked floor and its rewards are saved before the timer starts.
 
@@ -83,22 +85,23 @@ Tiers follow the existing saved ranks. Reaching a threshold changes the art and 
 | Dodge | Shift or Dodge |
 | Back or pause in normal combat | Esc |
 
-The first click enables browser audio. The story uses written dialogue, character cues and combat sounds. The gold ring and arrow mark your active fighter. Your teammates act independently.
+The first click enables browser audio. The story uses written dialogue, character cues and combat sounds. The gold ring and arrow mark your active fighter. Enemies no longer show aiming lines or attack circles. Your teammates act independently.
 
 ## Automated checks
 
-Use **qa/Run-bots.cmd** to repeat the nine Godot 4.7.2 test suites with isolated test characters. Run **node build-web.cjs** to export **game** into **web**. New equipment art is in **game/art/gear**.
+Use **qa/Run-bots.cmd** to repeat the ten Godot 4.7.2 test suites with isolated test characters. Run **node build-web.cjs** to export **game** into **web**. New equipment art is in **game/art/gear**.
 
 | Suite | Coverage | Checks |
 | --- | --- | --- |
 | Village | 8 homes, 13 residents, 26 answers, 13 dances, 5 venues, 200 equipment images and 30 purchases | 14,868 |
-| Interface | 146 screen states, hit areas, controls, equipment routing and dungeon entry | 25,538 |
+| Interface | 146 screen states, hit areas, controls, equipment routing and dungeon entry | 25,562 |
 | Prologue | 60-second fight and hero orders | 87 |
 | Controls | Auto, Pause, countdown, defeat, scaling, 100 tower layouts and 80 room previews | 21,035 |
 | Campaign | 8 chapters, replay rewards, 17 campaign battles and enemy assets across 50 tower floors | 6,463 |
-| Combat | 225 simulated battles | 2,222 |
+| Combat | 225 simulated battles | 2,206 |
 | Home | Save migration, item transfers, upgrades, capacity limits, selling and salvage | 2,558 |
 | Equipment | Dungeon drops, five gear slots, old gear, save compatibility and stat changes | 388 |
-| Music | Looping, crossfades, dialogue volume, reloads and controls | 2,415 |
+| Title menu | 18 layouts, button bounds, restarts, manual checkpoints, eight Journeys and restore copies | 1,639 |
+| Music | Looping, crossfades, dialogue volume, reloads and controls | 2,505 |
 
-All nine suites passed in development. The combat simulator uses a simple rotation. Its results do not predict a human player’s win rate.
+All ten suites passed in development. The combat simulator uses a simple rotation. Its results do not predict a human player’s win rate.
