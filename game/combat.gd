@@ -279,10 +279,11 @@ func fx(k,point,w,life=.5,origin=null):
  sparks.append([k,point,w,life,life,origin])
 func hurt(a,amount):
  if a.hp<=0 or a.inv>0:return
+ var victim=a.id>=0 and a in team
+ if victim:amount*=1.0-.01*equipment_reduction(a.id)
  var damage=maxi(1,int(round(amount*(.36 if a.guard>0 else 1.0))))
  a.hp=max(0.0,a.hp-damage)
  a.flash=.12
- var victim=a.id>=0 and a in team
  if victim:
   shake=.105
   if a.index==active:

@@ -498,6 +498,8 @@ func crest_button(key,label,x,y,w,h,action,selected_state=false,requested_size=0
  mark(rect,action)
 
 # Item rows are [hero, slot, grade, exact rank]. Legacy drops omit rank.
+# Only protected copies have a fifth value (1). While worn, that copy's
+# lock lives on its hero's fitted slot and moves back with the gear on swap.
 const HOME_PRICES=[0,4500,14000]
 const CHEST_PRICES=[0,2500,8000]
 const LOOT_GOLD=[110,230,460,870,1700]
@@ -519,9 +521,68 @@ func item_rank(id:int,slot:int) -> int:
 func equipped_grade(id,slot):
  return gear_tier(item_rank(id,slot))
 
+# Compare just the hero's helm, body armor and boots. Previewing a swap or
+# a smith upgrade uses the same calculation as a hit, without editing gear.
+func armor_set_info(id:int,replace_slot:int=-1,replacement_rank:int=0,smith:bool=false):
+ var counts=[0,0,0,0,0]
+ var best=0
+ for slot in [1,2,3]:
+  var rank=replacement_rank if slot==replace_slot else item_rank(id,slot)
+  var grade=gear_tier(rank+int(smith))
+  if grade==0:continue
+  counts[grade]+=1
+  if counts[grade]>counts[best]:best=grade
+ var n=counts[best]
+ return {"grade":best,"pieces":n,"reduction":maxi(0,n-1)*2}
+
+func equipment_reduction(id:int) -> int:
+ if id<0 or id>=NAMES.size():return 0
+ return armor_set_info(id).reduction
+
 func spare_rank(item):
  # Three-field items from older journeys have no extra refinements.
  return int(item[3]) if item.size()>3 else int(item[2])*3
+
+func spare_locked(item) -> bool:
+ return item is Array and item.size()>=5 and item[4]==1
+
+func fitted_locked(id:int,slot:int) -> bool:
+ if id<0 or id>=NAMES.size() or slot<0 or slot>=5:return false
+ return (save_data.gear_locks[id] & (1<<slot))!=0
+
+func set_fitted_lock(id:int,slot:int,enabled:bool):
+ if enabled:save_data.gear_locks[id]|=1<<slot
+ else:save_data.gear_locks[id]&=~(1<<slot)
+
+func toggle_fitted_lock(id:int,slot:int) -> bool:
+ if id not in save_data.owned or id<0 or id>=NAMES.size() or slot<0 or slot>=5:return false
+ var enable=not fitted_locked(id,slot)
+ set_fitted_lock(id,slot,enable)
+ finish_gear_lock(enable)
+ return true
+
+func toggle_spare_lock(from_vault:bool,index:int) -> bool:
+ var src=save_data.vault if from_vault else save_data.backpack
+ if index<0 or index>=src.size():return false
+ var item=src[index]
+ if not item is Array or item.size() not in [3,4,5]:return false
+ var enable=not spare_locked(item)
+ # A new row keeps two identical drops independent, even with a shared array.
+ var copy=[item[0],item[1],item[2],spare_rank(item)]
+ if enable:copy.append(1)
+ src[index]=copy
+ finish_gear_lock(enable)
+ return true
+
+func finish_gear_lock(enabled:bool):
+ notify("Item locked against sale, salvage and upgrades." if enabled else "Item unlocked.")
+ persist()
+ snd("equip")
+
+func forge_locked(id:int,kind:int) -> bool:
+ for slot in 5:
+  if SLOT_RANK[slot]==kind and item_rank(id,slot)<15 and fitted_locked(id,slot):return true
+ return false
 
 func armor_sum(id,upgrade=0):
  var total=0
@@ -532,6 +593,7 @@ func armor_floor(id):
  return mini(item_rank(id,1),mini(item_rank(id,2),item_rank(id,3)))
 
 func upgrade_fitted(id,k):
+ if forge_locked(id,k):return
  var fields=[RANK_FIELDS[k]]
  if k==1:fields=["armor","helm","boots"]
  for key in fields:
@@ -541,7 +603,8 @@ func equip_loot(from_vault:bool,index:int) -> bool:
  var src=save_data.vault if from_vault else save_data.backpack
  if index<0 or index>=src.size():return false
  var item=src[index]
- if not item is Array or item.size() not in [3,4]:return false
+ if not item is Array or item.size() not in [3,4,5]:return false
+ if item.size()==5 and not spare_locked(item):return false
  var id=int(item[0])
  var slot=int(item[1])
  var rank=spare_rank(item)
@@ -554,6 +617,8 @@ func equip_loot(from_vault:bool,index:int) -> bool:
   return false
  var old=item_rank(id,slot)
  var returned=[id,slot,gear_tier(old),old]
+ if fitted_locked(id,slot):returned.append(1)
+ set_fitted_lock(id,slot,spare_locked(item))
  # Replace in place, so a full backpack can still be used to swap.
  if from_vault:
   src.remove_at(index)
@@ -570,6 +635,11 @@ func equip_loot(from_vault:bool,index:int) -> bool:
  return true
 
 func init_holdings():
+ var locks=save_data.get("gear_locks",[])
+ if not locks is Array:locks=[]
+ save_data.gear_locks=[]
+ for id in NAMES.size():
+  save_data.gear_locks.append(int(locks[id]) & 31 if id<locks.size() else 0)
  for field in ["helm","boots"]:
   if not save_data.has(field):save_data[field]=[-1,-1,-1,-1,-1,-1,-1,-1]
   for id in NAMES.size():save_data[field][id]=clampi(int(save_data[field][id]),-1,15)
@@ -642,6 +712,9 @@ func holdings_trade(from_vault,index,salvage):
  var src=save_data.vault if from_vault else save_data.backpack
  if index<0 or index>=src.size():return false
  var item=src[index]
+ if spare_locked(item):
+  holdings_warning("Unlock this item before selling or salvaging it.")
+  return false
  var grade=item[2]
  var value=(LOOT_CORES if salvage else LOOT_GOLD)[grade]
  var currency="cores" if salvage else "gold"

@@ -278,6 +278,17 @@ const SLOT_KEYS=["weapon","head","body","feet","accessory"]
 func loadout_name(id:int,slot:int) -> String:
  return LOADOUTS[id][slot]
 
+func gear_set_line(id):
+ var info=armor_set_info(id)
+ if info.reduction==0:return "Match armor by rarity, Uncommon or better."
+ return "%s   •   %s %d/3   •   %d%% less damage taken"%[SET_NAMES[id].trim_suffix(" Set"),RARITIES[info.grade],info.pieces,info.reduction]
+
+func gear_set_preview(item):
+ var before=equipment_reduction(item[0])
+ var after=armor_set_info(item[0],item[1],spare_rank(item)).reduction
+ if before==after:return ["No armor set bonus" if before==0 else "Set bonus stays at %d%% less damage taken"%before,SUB]
+ return ["Damage reduction   %d%%   →   %d%%"%[before,after],GREEN if after>before else RED]
+
 const RARITIES=["Common","Uncommon","Rare","Epic","Legendary"]
 const RARITY_COLORS=[Color("aeb2b7"),Color("7fb069"),Color("6f9fd8"),Color("b48ad6"),Color("f0a63c")]
 var preview_tier=-1
@@ -298,6 +309,8 @@ const FORGE_SKILLS=[
 
 func forge_action(a):
  match a[1]:
+  "lock":
+   if screen=="shop" and forge_page==1 and selected==a[2]:toggle_fitted_lock(selected,a[3])
   "details":forge_page=1
   "collection":
    preview_tier=-1
@@ -370,6 +383,7 @@ func gear_catalog():
    draw_line(Vector2(x,y-31),Vector2(x,y+31),Color("614b3685"),1)
    bevel(Rect2(x+10,y-32,64,64),7,Color("18121f").lerp(tint,.13),GOLD if hover else tint,1.6)
    image_at(loadout_icon(id,slot,tier),x+42,y,60)
+   if preview_tier<0 and fitted_locked(id,slot):gear_lock_badge(x+62,y+19)
    var label=loadout_name(id,slot)
    txt(label,x+86,y-11,17,LIGHT,-1)
    var tag=RARITIES[tier]
@@ -414,7 +428,15 @@ func forge_strip():
  txt(forge_label(k),366,790,23,LIGHT,-1,true)
  var sub=NAMES[selected]+"   •   "+["Weapon","Armor set","Mastery"][k]
  if tier<4:sub=NAMES[selected]+"   •   "+RARITIES[tier+1]+" at +"+str(3*(tier+1))
- txt("Upgrade each piece by 1" if mixed else sub,366,826,17,SUB,-1)
+ var sub_color=SUB
+ if k==1:
+  var now_set=equipment_reduction(selected)
+  var next_set=armor_set_info(selected,-1,0,true).reduction
+  sub="Damage reduction   %d%%"%now_set
+  if now_set!=next_set:
+   sub+="   →   %d%%"%next_set
+   sub_color=GREEN if next_set>now_set else RED
+ txt(sub,366,826,17,sub_color,-1)
  draw_line(Vector2(647,744),Vector2(647,835),EDGE,1.3)
  txt(["Attack","Health","Healing" if selected==7 else "Skill damage"][k],674,766,17,GOLD,-1)
  txt(as_number(now)+sign,674,808,21,LIGHT,-1)
@@ -422,7 +444,9 @@ func forge_strip():
   txt("+"+str(gain)+sign,747,808,20,GREEN,-1)
   image_at(CORE if k==2 else COIN,873,790,36)
   txt(as_number(amount),905,790,22,LIGHT,-1)
-  cta("Buy & Equip",1183,790,333,["forge","buy"])
+  if forge_locked(selected,k):
+   crest_button("details","View locks",1183,790,333,70,["forge","details"])
+  else:cta("Buy & Equip",1183,790,333,["forge","buy"])
  else:txt("Maximum rank equipped",1144,790,21,GREEN)
  for side in [-1,1]:
   var p=Vector2(800+side*635,790)
@@ -500,13 +524,14 @@ func forge_details():
   txt(["Attack","Health","Healing bonus" if selected==7 else "Skill damage"][j],82,y,19,SUB,-1)
   txt(as_number(forge_value(j,forge_rank(j)))+("%" if j==2 else ""),443,y,21,LIGHT,1)
  cta("Train for XP",263,710,334,["go","dungeons"])
- txt("Equipment",535,175,27,GOLD,-1,true)
- txt("Equipped",916,176,16,GREEN,1)
+ txt("Equipment",535,161,25,GOLD,-1,true)
+ txt("Equipped",916,162,16,GREEN,1)
+ txt(gear_set_line(selected),728,195,15,GREEN if equipment_reduction(selected)>0 else SUB)
  draw_line(Vector2(529,215),Vector2(928,215),EDGE,1)
  for i in 5:
   var k=SLOT_RANK[i]
   var y=269+102*i
-  var box=Rect2(518,y-50,420,99)
+  var box=Rect2(518,y-50,329,99)
   var over=box.has_point(get_local_mouse_position())
   if over:draw_rect(box,Color("ac7d3729"))
   if i:draw_line(Vector2(533,y-51),Vector2(923,y-51),Color("69513c"),1)
@@ -514,11 +539,11 @@ func forge_details():
   var tint=RARITY_COLORS[tier]
   bevel(Rect2(534,y-38,76,76),9,Color("18121f").lerp(tint,.13),GOLD if over else tint,1.8)
   image_at(loadout_icon(selected,i),572,y,69)
-  txt(["Weapon","Head","Body","Feet","Accessory"][i]+"   •   "+RARITIES[tier],629,y-17,16,tint,-1)
-  txt(loadout_name(selected,i),629,y+13,20,LIGHT,-1)
-  txt("+"+str(item_rank(selected,i)),880,y,18,GREEN,1)
-  draw_polyline(PackedVector2Array([Vector2(903,y-8),Vector2(911,y),Vector2(903,y+8)]),GOLD,2.4,true)
+  txt(["Weapon","Head","Body","Feet","Accessory"][i]+"   •   "+RARITIES[tier],624,y-17,15,tint,-1)
+  txt(loadout_name(selected,i),624,y+13,18,LIGHT,-1)
+  txt("+"+str(item_rank(selected,i)),834,y+13,17,GREEN,1)
   mark(box,["forge","item",k])
+  gear_lock_control(890,y,fitted_locked(selected,i),["forge","lock",selected,i],true)
  txt("Skills",1006,175,27,GOLD,-1,true)
  image_at(CORE,1322,173,30)
  txt("Mastery   +"+str(forge_rank(2)),1519,174,18,Color("c7c2ff"),1)
@@ -892,6 +917,9 @@ func execute(a):
   "gear":
    var j=a[1]
    var v=forge_rank(j)
+   if forge_locked(selected,j):
+    holdings_warning("Unlock the fitted gear in Guildmate Details before upgrading.")
+    return
    if selected in save_data.owned and v<15 and spend((v+1)*[420,375,2][j],"cores" if j==2 else "gold"):
     upgrade_fitted(selected,j)
     persist()
@@ -1815,12 +1843,28 @@ func pack_draw():
  estate_inventory()
  if estate_pending!="":estate_confirm()
 
+func gear_lock_badge(x,y):
+ draw_circle(Vector2(x,y),15,Color("161121f0"))
+ draw_arc(Vector2(x,y),14,0,TAU,24,GOLD,1.4,true)
+ image_at("codex/kit/icons/lock",x,y,21)
+
+func gear_lock_control(x,y,locked,action,compact=false):
+ var area=Rect2(x-35,y-32,70,64) if compact else Rect2(x-53,y-23,106,46)
+ var lit=area.has_point(get_local_mouse_position())
+ var accent=GOLD if locked or lit else EDGE
+ bevel(area,8,Color("50341e") if locked else (Color("372d40") if lit else Color("201a27")),accent,1.8 if lit else 1.2)
+ var tone=Color.WHITE if locked or lit else Color(.74,.72,.78)
+ image_at("codex/kit/icons/lock",x if compact else x-32,y-11 if compact else y,24,24,tone)
+ txt("Unlock" if locked else "Lock",x if compact else x+13,y+15 if compact else y,15 if compact else 16,GOLD if locked else LIGHT)
+ mark(area,action)
+
 func pack_loadout(id,slot):
  panel(Rect2(916,167,638,608))
  framed_face(id,1006,236,92)
- txt(NAMES[id],1080,214,27,GOLD,-1,true)
- txt(ROLE[id]+"   •   Lv. "+str(level(id)),1080,252,18,SUB,-1)
- txt("Equipped",1507,233,18,GREEN,1)
+ txt(NAMES[id],1080,205,27,GOLD,-1,true)
+ txt(ROLE[id]+"   •   Lv. "+str(level(id)),1080,239,18,SUB,-1)
+ txt("Equipped",1507,206,18,GREEN,1)
+ txt(gear_set_line(id),1080,272,16,GREEN if equipment_reduction(id)>0 else SUB,-1)
  for s in 5:
   var y=339+s*90
   var grade=equipped_grade(id,s)
@@ -1833,6 +1877,7 @@ func pack_loadout(id,slot):
   txt(loadout_name(id,s),1055,y-13,20,LIGHT,-1)
   txt(SLOT_KEYS[s].capitalize()+"   •   "+RARITIES[grade],1055,y+16,16,tint,-1)
   txt("+"+str(item_rank(id,s)),1483,y,22,GOLD,1)
+  if id in save_data.owned:gear_lock_control(1358,y,fitted_locked(id,s),["estate","worn_lock",id,s])
 
 func change_line(item):
  var id=item[0]
@@ -1857,14 +1902,20 @@ func gear_confirm():
   var x=601+398*j
   var rank=old if j==0 else new_rank
   var grade=gear_tier(rank)
-  txt("Equipped" if j==0 else ("Storage" if estate_source else "Backpack"),x,333,19,SUB)
+  var locked=fitted_locked(id,slot) if j==0 else spare_locked(item)
+  var label="Equipped" if j==0 else ("Storage" if estate_source else "Backpack")
+  txt(label+("   •   Locked" if locked else ""),x,333,19,GOLD if locked else SUB)
   aura(Vector2(x,420),98,92,Color(RARITY_COLORS[grade],.27))
   image_at(loadout_icon(id,slot,grade),x,417,117)
   txt(RARITIES[grade]+"  +"+str(rank),x,510,22,RARITY_COLORS[grade],0,true)
  draw_line(Vector2(766,416),Vector2(834,416),GOLD,3,true)
  draw_polyline(PackedVector2Array([Vector2(819,402),Vector2(834,416),Vector2(819,430)]),GOLD,3,true)
- txt(change_line(item),800,557,22,GREEN if new_rank>old else (RED if new_rank<old else SUB))
- txt("The old item will return to your backpack with its upgrades.",800,601,19,LIGHT)
+ var armor=slot in [1,2,3]
+ txt(change_line(item),800,548 if armor else 557,22,GREEN if new_rank>old else (RED if new_rank<old else SUB))
+ if armor:
+  var bonus=gear_set_preview(item)
+  txt(bonus[0],800,580,19,bonus[1])
+ txt("The old item returns to your backpack. Both items keep their upgrades and locks.",800,615 if armor else 601,18,LIGHT)
  crest_button("cancel_item","Cancel",622,680,278,73,["estate","back"])
  crest_button("kit_equip","Confirm",978,680,278,73,["estate","accept"])
 
@@ -1942,6 +1993,10 @@ func estate_action(a):
   "select":
    estate_source=a[2]
    estate_index=a[3]
+  "lock":
+   if estate_bags:toggle_spare_lock(estate_source,estate_index)
+  "worn_lock":
+   if screen=="pack":toggle_fitted_lock(a[2],a[3])
   "equip":
    if estate_index<0 or estate_index>=estate_items().size():return
    if estate_source and save_data.backpack.size()>=bag_capacity():
@@ -1954,7 +2009,11 @@ func estate_action(a):
     estate_source=not estate_source
     estate_index=estate_items().size()-1
   "sell","salvage":
-   if estate_index>=0 and estate_index<estate_items().size():estate_pending=op
+   if estate_index>=0 and estate_index<estate_items().size():
+    if spare_locked(estate_items()[estate_index]):
+     holdings_warning("Unlock this item before selling or salvaging it.")
+     return
+    estate_pending=op
   "accept":
    match estate_pending:
     "equip":
@@ -2036,6 +2095,7 @@ func estate_grid(vault):
    var tier_color=RARITY_COLORS[item[2]]
    draw_rect(r.grow(-4),tier_color,false,2)
    image_at(loadout_icon(item[0],item[1],item[2]),x,y,74)
+   if spare_locked(item):gear_lock_badge(x-25,y-25)
    ink("+"+str(spare_rank(item)),Vector2(x+23,y+27),15,LIGHT,false,4)
    if (estate_index==j and estate_source==vault) or r.has_point(get_local_mouse_position()):corners(r.grow(3))
    mark(r,["estate","select",vault,j])
@@ -2071,16 +2131,28 @@ func estate_inventory():
   txt(RARITIES[grade]+"  +"+str(rank),x,211,22,tint,0,true)
   aura(Vector2(x,286),101,86,Color(tint,.33))
   image_at(loadout_icon(item[0],item[1],grade),x,287,112)
-  txt(loadout_name(item[0],item[1]),x,371,23,GOLD,0,true)
-  txt(NAMES[item[0]]+"   •   "+SLOT_KEYS[item[1]].capitalize()+"   •   Wearing +"+str(current),x,410,17,SUB)
-  txt(change_line(item),x,443,18,GREEN if rank>current else (RED if rank<current else SUB))
+  gear_lock_control(x+122,287,spare_locked(item),["estate","lock"])
+  var armor=item[1] in [1,2,3]
+  txt(loadout_name(item[0],item[1]),x,358 if armor else 371,23,GOLD,0,true)
+  txt(NAMES[item[0]]+"   •   "+SLOT_KEYS[item[1]].capitalize()+"   •   Wearing +"+str(current),x,390 if armor else 410,17,SUB)
+  txt(change_line(item),x,419 if armor else 443,18,GREEN if rank>current else (RED if rank<current else SUB))
+  if armor:
+   var bonus=gear_set_preview(item)
+   txt(bonus[0],x,447,17,bonus[1])
   crest_button("kit_equip","Equip",x,503,317,64,["estate","equip"])
   if at_home:crest_button("get_item" if estate_source else "store_item","Retrieve" if estate_source else "Deposit",x,574,317,62,["estate","move"])
-  crest_button("sell_item","Sell   "+as_number(LOOT_GOLD[grade])+" gold",x,647 if at_home else 597,317,62,["estate","sell"])
-  var amount=LOOT_CORES[grade]
-  crest_button("salvage_item","Salvage   "+str(amount)+(" core" if amount==1 else " cores"),x,719 if at_home else 693,336,63,["estate","salvage"])
+  if spare_locked(item):
+   var y=646 if at_home else 607
+   gear_lock_badge(x,y)
+   txt("Protected from sale and salvage",x,y+40,18,GOLD)
+   txt("Unlock to trade or upgrade.",x,y+70,17,SUB)
+  else:
+   crest_button("sell_item","Sell   "+as_number(LOOT_GOLD[grade])+" gold",x,647 if at_home else 597,317,62,["estate","sell"])
+   var amount=LOOT_CORES[grade]
+   crest_button("salvage_item","Salvage   "+str(amount)+(" core" if amount==1 else " cores"),x,719 if at_home else 693,336,63,["estate","salvage"])
  var full=save_data.backpack.size()>=bag_capacity()
  txt("Backpack full! Store, sell or salvage gear to collect new loot." if full else "Equip a guildmate’s gear to swap it with the item they are wearing.",800,829,21,RED if full else SUB)
+ txt("Head, body and feet of the same rarity (Uncommon or higher) reduce damage taken by 2% for two pieces or 4% for three.",800,863,17,SUB)
 
 func estate_confirm():
  shade(.74)
