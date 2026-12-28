@@ -1,5 +1,14 @@
 # Guildfall patch notes
 
+## Equipment and late-game balance
+
+- Weapon rank now controls how much of each level’s attack gain a hero can use. Health uses the combined equipped armor ranks. Common +0 supports full growth through level 5. Beyond that, extra growth is reduced to 4% until gear improves. Fully upgraded +15 gear supports level 100. Equipping better gear restores the earned stats immediately.
+- The smith and backpack compare the actual stat change. **Guildmate Details** shows whether the weapon or armor needs attention. Existing XP, ranks, gear and campaign unlocks are preserved.
+- Chapter and tower scaling now account for the levels supported by gear. Dungeon tier 1 is unchanged. Higher tiers are harder, with recommendations and a visible low-gear warning before entry.
+- In Auto tests, [level 100 with rank-zero gear](docs/screenshots/rank-zero-finale.jpg) lost Chapter VIII in all 70 four-hero combinations. The same four heroes shown in that capture [won with level 45 and +9 gear](docs/screenshots/rank-nine-finale.jpg). All 24 unupgraded tier 10 dungeon trials failed, while all 12 trials at the suggested equipment ranks and levels succeeded.
+
+All 22 automated suites passed 111,977 checks. Both the original starting quest and the late-game recommendations were retested.
+
 ## The Guild Ledger and the road to Aurelis
 
 ### Party and combat

@@ -76,7 +76,7 @@ Select **Campaign** above the fountain in the village. Choose a marker on the pa
 | VII · Beyond the River | 34 | +7 | Walk with the wagon until it crosses |
 | VIII · Home Is Here | 45 | +9 | Protect the refugees at the gate |
 
-From Chapter IV on, enemies become stronger when your deployed heroes’ average level falls below the recommendation. Enemy damage also increases if a wave lasts longer than 21 seconds. That increase resets each wave. Stay close to a protected objective to absorb pressure from raiders. A loss leaves you free to train, change party or gear, and try again.
+From Chapter IV on, enemies become stronger when your deployed heroes’ average gear-supported level falls below the recommendation. Enemy damage also increases if a wave lasts longer than 21 seconds. That increase resets each wave. Stay close to a protected objective to absorb pressure from raiders. A loss leaves you free to train, change party or gear, and try again.
 
 After VI, open **Campaign → Bell Keeper**. Stun the Keeper as the bell swings to interrupt a toll. Up to two guards can fight at once. The first victory grants 12,000 gold, 2,400 XP per deployed hero, 10 cores, a trophy and a legendary gear choice for an owned hero. If your bag is full, return later to choose the item. Replays have no payout and the fight costs no dungeon attempts.
 
@@ -109,6 +109,25 @@ Both modes share a party HUD with a combined enemy health bar. **Auto On** makes
 5. On Journey, try **The North Road** at the Quest Board. The first victory awards 6,400 gold. In **Party** buy the second slot for 4,000 and recruit Garrick for 2,400. Use **Deploy** if he is in reserve. Select **Lead** or press 1–4 in the village to change who walks around.
 6. Follow the western Arena Road to Suncrest Colosseum. Practice with a hero or the entire party. Practice pays no rewards and an unresolved spar ends in a draw at 90 seconds. Monster Arena has 100 stages with three rewarded victories per day. Endless Tower increases in difficulty each floor.
 7. Try the eastern portal for Gold, XP and Monster Core dungeons. Each dungeon has two entries per local calendar day, shared among its ten levels. Entry spends an attempt even if you retreat.
+
+## How gear affects leveling
+
+Every recruit starts with Common +0 equipment. Weapon rank supports attack growth. The average of head, body and foot ranks supports health growth. Each piece counts, including different ranks worn together. An accessory improves skill mastery separately.
+
+At +0, you get full attack and health growth through level 5. Beyond the supported level, only 4% of the usual **additional** level bonus applies to the affected stat. Equipping better gear immediately restores the appropriate bonus from every level you have earned. XP, items and completed chapters stay saved. Open **Armory → Details** to see which pieces need attention.
+
+| Equipped rank | Full growth through level |
+| ---: | ---: |
+| +0 | 5 |
+| +3 | 24 |
+| +6 | 43 |
+| +9 | 62 |
+| +12 | 81 |
+| +15 | 100 |
+
+Party averages on the map and at the dungeon entrance use all five equipped slots of each deployed hero. Each hero’s attack and health use their own equipment. A powerful accessory can raise the party average while leaving its wearer short on defense.
+
+At dungeon tier 10, aim for level 50 and +9 in XP, level 55 and +10 in Gold, and level 60 and +11 in Monster Core. A warning appears before entry when the average is low. The first tier retains its previous difficulty. Daily attempts are still spent on entry.
 
 ## Equipment progression
 
@@ -145,7 +164,7 @@ The first click enables browser audio. The story uses written dialogue, characte
 
 ## Automated checks
 
-Use **qa/Run-bots.cmd** to repeat the 20 Godot 4.7.2 test suites with isolated test characters. Run **node build-web.cjs** to export **game** into **web**. New equipment art is in **game/art/gear**.
+Use **qa/Run-bots.cmd** to repeat the 22 Godot 4.7.2 test suites with isolated test characters. Run **node build-web.cjs** to export **game** into **web**. New equipment art is in **game/art/gear**.
 
 | Suite | Coverage | Checks |
 | --- | --- | --- |
@@ -156,7 +175,7 @@ Use **qa/Run-bots.cmd** to repeat the 20 Godot 4.7.2 test suites with isolated t
 | Prologue | 60-second fight and hero orders | 87 |
 | Controls | Auto, Pause, countdown, defeat, scaling, 100 tower layouts and 80 room previews | 21,252 |
 | Campaign | 8 chapters, replay rewards, 17 campaign battles and enemy assets across 50 tower floors | 7,202 |
-| Combat | 225 simulated battles | 2,247 |
+| Combat | 225 simulated battles | 2,159 |
 | Home | Save migration, item transfers, upgrades, capacity limits, selling and salvage | 2,715 |
 | Equipment | Dungeon drops, five gear slots, old gear, save compatibility and stat changes | 388 |
 | Title menu | 21 layouts, scene and track rotation, mute, manual checkpoints, eight Journeys and restore copies | 1,956 |
@@ -168,8 +187,12 @@ Use **qa/Run-bots.cmd** to repeat the 20 Godot 4.7.2 test suites with isolated t
 | Guild and village | Timed expeditions, day limits, mill, training, trophy and council views | 1,211 |
 | Journal | Actual encounters, counters, victories, dropped gear, page controls and persistence | 939 |
 | Orders | Three party presets, tactics, slots, save migration and availability | 1,096 |
-| Campaign balance | All 70 four-member rosters, 437 battles, recommended progress and alternative teams | 446 |
+| Campaign balance | All 70 four-member rosters, 507 battles, level 100 without upgrades and recommended teams | 517 |
+| High-level gear | 180 fights across the campaign, Bell Keeper, tower, daily dungeons and arena | 3,816 |
+| Stat scaling | 1,323 deployments covering every hero, gear rank, equipment comparisons, swaps, old saves and synergies | 16,206 |
 
-All 20 suites passed **91,972 checks** in development. The progression test uses Auto and one fixed order per four-hero combination. At level 10 without upgrades, the 70 teams scored zero wins in each of Chapters VI, VII and VIII. At the suggested level and gear rank, Halla, Garrick, Kestrel and Liora won all 15 trials across IV–VIII. Five other teams without Liora each won all nine of their VI–VIII trials with level 45 and rank 9 gear.
+All 22 suites passed **111,977 checks** in development. The progression test uses Auto and one fixed order per four-hero combination. At level 10 without upgrades, the 70 teams scored zero wins in each of Chapters VI, VII and VIII. At the suggested level and gear rank, Halla, Garrick, Kestrel and Liora won all 15 trials across IV–VIII. Five other teams without Liora each won all nine of their VI–VIII trials with level 45 and rank 9 gear.
 
-The browser smoke test used a fresh Journey in Chrome, chose Halla, opened the ledger, expeditions, roster and tactics, then cleared The North Road. It earned 6,400 gold, 350 XP and an equipment drop. Simulated battles do not measure time spent grinding or human win rates.
+Level 100 parties with all five equipment slots at +0 lost Chapter VIII in 70 of 70 roster trials. With four test lineups at levels 45 and 100, rank-zero parties won just 3 of 80 fights across ten challenges, including no victories in the 24 tier 10 dungeon runs. The same four teams at the recommended tier 10 levels and gear ranks won all 12 dungeon fights. All eight individual heroes at level 24 with +5 equipment had more attack and health than their own level 100 version with +0 gear.
+
+Two fresh browser Journeys in Chrome covered the ledger, expeditions, roster, tactics, smith, Guildmate Details and tier 10 dungeon warning. Halla also cleared The North Road and earned 6,400 gold, 350 XP and a gear drop on each run. Simulated battles do not measure time spent grinding or human win rates.

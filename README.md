@@ -19,8 +19,16 @@ Press **G** in Willowbrook or select **Guild Ledger** inside the Guild Hall. Sen
 | ![First-clear gold and XP on all three quest cards](docs/screenshots/quests.jpg) | ![Ledger with expeditions, field journal, village repairs and the council](docs/screenshots/ledger.jpg) |
 | **Expeditions** | **Field Journal** |
 | ![Three routes and a choice of reserve heroes](docs/screenshots/expeditions.jpg) | ![Oren’s field notes about the hound and gear found after victory](docs/screenshots/journal.jpg) |
-| **Restored mill** | **Gear protection** |
-| ![Nell’s repaired mill and Mara’s bread stall](docs/screenshots/mill.jpg) | ![Armor set reduction and individual equipment locks](docs/screenshots/sets.jpg) |
+| **Restored mill** | **Willowbrook Guild Hall** |
+| ![Nell’s repaired mill and Mara’s bread stall](docs/screenshots/mill.jpg) | ![Hall and mission board, with a link to the Guild Ledger](docs/screenshots/willowbrook-hall.jpg) |
+
+## Gear and leveling
+
+Starter gear gives full stat growth through level 5. As heroes level up, improve weapons for attack and head, body and foot armor for health. **Armory → Details** shows where growth slows. Equipping a better item immediately applies more of the levels already earned. Check your party’s average gear rank against the [campaign](docs/screenshots/campaign.jpg) and [dungeon](docs/screenshots/dungeons.jpg) recommendations before fighting.
+
+| Halla at level 45 with +0 gear | Halla at level 45 with +9 gear |
+| :---: | :---: |
+| ![Halla at 112 attack and 1,068 health with Common gear](docs/screenshots/base-gear.jpg) | ![Halla at 585 attack and 6,334 health with Epic gear](docs/screenshots/sets.jpg) |
 
 ## The road to Aurelis
 
@@ -105,7 +113,7 @@ The game loads the original JPEG backgrounds directly and caches each texture on
 
 ## Development
 
-The source lives in `game/`. The `qa/` directory contains 20 automated suites. With Godot available, run `node run-tests.cjs` from the root. The runner imports assets and uses temporary fixtures for test inventory and audio settings.
+The source lives in `game/`. The `qa/` directory contains 22 automated suites. With Godot available, run `node run-tests.cjs` from the root. The runner imports assets and uses temporary fixtures for test inventory and audio settings.
 
 Development guides used for this update include [dialogue systems](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/dialogue-systems/SKILL.md), [GDScript patterns](https://github.com/alexmeckes/godot-claude-skills) and [Godot testing and exports](https://github.com/Randroids-Dojo/Godot-Claude-Skills).
 
