@@ -1,12 +1,22 @@
 extends SceneTree
 class Trial:
  extends "res://main.gd"
+ var dance_draws=0
  func persist():pass
  func save_path():return "user://qa-no-files-are-written/test.json"
  func _ready():
   add_child(voice_bus)
   muted=true
   profile(true)
+ func _draw():
+  dance_draws=0
+  super._draw()
+ func tex(k):
+  if k=="homes/mara_dance":dance_draws+=1
+  return super.tex(k)
+const MARA=8
+const DANCE_COUNT=48
+const DANCE_FPS=9.0
 var a
 var errors=0
 var checks=0
@@ -33,24 +43,147 @@ func display():
   verify(Rect2(0,0,1600,900).encloses(r),"Offscreen "+a.screen+" "+str(a.buttons[i][1]))
   for j in i:
    verify(not r.intersects(a.buttons[j][0]),"Control overlap "+a.screen+" "+str(a.buttons[i][1])+" / "+str(a.buttons[j][1]))
+func press(code):
+ var event=InputEventKey.new()
+ event.keycode=code
+ event.pressed=true
+ a._input(event)
+
+func choose(id):
+ var matches=a.buttons.filter(func(b):return b[1]==["npc_choice",id])
+ verify(matches.size()==1,"Expected one dialogue choice "+str(id))
+ if matches.size()==1:a.tap(matches[0][0].get_center())
+
+func check_choices(i):
+ var reply=a.npc_reply
+ var label=a.VILLAGERS[i][0]+" reply "+str(reply)
+ var expected=[0]
+ if reply==0:expected.append(1)
+ elif i in [0,4,MARA]:expected.append(4)
+ if i==MARA:expected.append(3)
+ expected.append(2)
+ var choices=a.buttons.filter(func(b):return b[1][0]=="npc_choice")
+ choices.sort_custom(func(l,r):return l[0].get_center().x<r[0].get_center().x)
+ verify(choices.map(func(b):return b[1][1])==expected,label+" dialogue buttons")
+ verify(a.npc_focus==0,label+" initial focus")
+ for code in [KEY_RIGHT,KEY_LEFT,KEY_DOWN,KEY_UP]:
+  var direction=1 if code in [KEY_RIGHT,KEY_DOWN] else -1
+  for j in expected.size():
+   press(code)
+   verify(a.npc_focus==expected[posmod(direction*(j+1),expected.size())],label+" focus cycle "+str(code))
+ if i!=MARA:
+  press(KEY_D)
+  verify(a.npc_id==i and a.npc_reply==reply and not a.npc_dancing(i) and a.npc_dance_frame(i)==-1,label+" D must leave conversation unchanged")
+  a.npc_answer(3)
+  verify(a.npc_id==i and a.npc_reply==reply and not a.npc_dancing(i) and a.npc_dance_frame(i)==-1,label+" unsupported dance action")
+
+func check_ambient(indoor):
+ # Run past the old 19 s indoor and 23 s outdoor gesture cycles.
+ var unexpected=[]
+ var walked=false
+ for j in 250:
+  a.age+=.1
+  if indoor:
+   a.home_update(.1)
+   walked=walked or a.home_action=="walk"
+   if a.home_action=="dance" or a.npc_dancing(a.home_index) or a.npc_dance_frame(a.home_index)!=-1:
+    if a.home_index not in unexpected:unexpected.append(a.home_index)
+  else:
+   a.travel(.1)
+   for i in a.outdoor.size():
+    walked=walked or a.outdoor[i].act=="walk"
+    if a.outdoor[i].act=="dance" or a.npc_dancing(i+8) or a.npc_dance_frame(i+8)!=-1:
+     if i+8 not in unexpected:unexpected.append(i+8)
+ verify(walked,"Residents stopped walking")
+ verify(unexpected.is_empty(),"Unexpected idle dances "+str(unexpected))
+
+func play_dance(all_frames):
+ verify(a.npc_id==-1 and a.npc_dancing(MARA),"Mara should start dancing and end the conversation")
+ var start=a.age
+ var feet=a.outdoor[0].p
+ for j in DANCE_COUNT:
+  a.age=start+(j+.5)/DANCE_FPS
+  a.tick_neighbors(1.0/DANCE_FPS)
+  verify(a.npc_dancing(MARA) and a.npc_dance_frame(MARA)==j,"Incorrect Mara dance frame "+str(j))
+  verify(a.outdoor[0].p==feet,"Mara drifted while dancing")
+  if all_frames or j in [0,47]:
+   await display()
+   verify(a.dance_draws==1,"Missing or repeated dance sheet on frame "+str(j))
+  for other in 13:
+   if other==MARA:continue
+   verify(not a.npc_dancing(other) and a.npc_dance_frame(other)==-1,"Dance leaked to resident "+str(other))
+ a.age=start+DANCE_COUNT/DANCE_FPS+.01
+ a.tick_neighbors(.01)
+ verify(not a.npc_dancing(MARA) and a.npc_dance_frame(MARA)==-1,"Dance did not end after the last frame")
+ await display()
+ verify(a.dance_draws==0,"Still drawing Mara's dance after the last frame")
+
 func converse(i):
  verify(a.npc_id==i,"Wrong resident "+str(i))
  verify(ResourceLoader.exists("res://art/homes/voice/"+a.RESIDENT_CUES[i]+".ogg"),"Voice missing")
+ verify(a.npc_can_dance(i)==(i==MARA),"Only Mara can dance, resident "+str(i))
+ verify(not a.npc_dancing(i) and a.npc_dance_frame(i)==-1,"Unrequested dance on greeting")
  for branch in 2:
   await display()
-  a.npc_answer(branch)
+  check_choices(i)
+  choose(branch)
   verify(a.npc_reply==branch+1,"Wrong answer")
   await display()
-  a.npc_answer(0)
- a.npc_answer(3)
- verify(a.npc_dancing(i) and a.npc_id==-1,"Dance failed")
+  check_choices(i)
+  choose(0)
+  verify(a.npc_reply==0 and a.npc_id==i,"Cannot return to the greeting")
  await display()
+ if i==MARA:
+  choose(3)
+  await play_dance(true)
+  a.npc_talk(i)
+  press(KEY_1)
+  await display()
+  press(KEY_D)
+  await play_dance(false)
+ else:
+  choose(2)
+  verify(a.npc_id==-1 and not a.npc_dancing(i),"Goodbye started a dance")
+  await display()
+
+func dance_art():
+ var path="res://art/homes/mara_dance.png"
+ var ready=FileAccess.file_exists(path) and ResourceLoader.exists(path,"Texture2D")
+ verify(ready,"Missing imported Mara animation")
+ if not ready:return
+ var sheet=Image.new()
+ var size=Vector2i(160,196)
+ var dimensions=Vector2i(8,6)*size
+ var decoded=sheet.load_png_from_buffer(FileAccess.get_file_as_bytes(path))==OK
+ verify(decoded and sheet.get_size()==dimensions and a.tex("homes/mara_dance").get_size()==Vector2(dimensions),"Mara must use an 8 by 6 sheet of 160 by 196 frames")
+ if not decoded or sheet.get_size()!=dimensions:return
+ sheet.convert(Image.FORMAT_RGBA8)
+ for i in DANCE_COUNT:
+  var cell=sheet.get_region(Rect2i(Vector2i(i%8,floori(i/8.0))*size,size))
+  var bounds=cell.get_used_rect()
+  verify(bounds.has_area() and bounds.end.y==192,"Frame %d lowest visible pixel must be at y191, got %d"%[i,bounds.end.y-1])
+  var left=size.x
+  var right=-1
+  var grounded=false
+  # The planted foot alternates between left and right while the other
+  # heel rises. Check the pair's footprint separately from floor contact.
+  for y in range(182,192):
+   for x in size.x:
+    if cell.get_pixel(x,y).a<.5:continue
+    if y==191 and absf(x-79.5)<=20:grounded=true
+    left=mini(left,x)
+    right=maxi(right,x)
+  verify(grounded,"Frame %d has no solid foot at y191 under Mara"%i)
+  verify(absf((left+right+1)*.5-80)<=5,"Off-center feet in frame %d, x=%d..%d"%[i,left,right])
 func run():
  a=Trial.new()
  root.add_child(a)
  a.set_process(false)
  a.enter("village")
  a.setup_world()
+ dance_art()
+ verify(a.VILLAGERS.size()==13 and a.VILLAGERS[MARA][0]=="Mara","Expected Mara and twelve other villagers")
+ check_ambient(false)
  await display()
  a.enter("map")
  await display()
@@ -59,6 +192,7 @@ func run():
   a.visit_stop("home"+str(i))
   walk()
   verify(a.screen=="home" and a.home_index==i,"Home entrance "+str(i))
+  check_ambient(true)
   await display()
   a.home_key(KEY_E)
   for step in 40:a.home_update(.05)
@@ -77,7 +211,7 @@ func run():
   verify(a.screen==k,"Village route "+k)
   await display()
   if k=="shop":await check_equipment()
- print("8 homes, 13 residents, 26 answers, 13 dances, 5 venue paths")
+ print("8 homes, 13 residents, 26 answers, Mara's 48-frame dance by tap and D, 5 venue paths")
  print("Checks ",checks," failures ",errors)
  a.queue_free()
  await process_frame

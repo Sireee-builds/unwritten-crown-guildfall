@@ -1265,7 +1265,7 @@ func tick_neighbors(dt):
   if now.distance_to(next)>.04:
    outdoor[i].act="walk"
    outdoor[i].left=next.x<now.x
-  else:outdoor[i].act="dance" if (i in [0,2,4] and t>=15 and t<22) or (i in [1,3] and t>5 and t<9) else "idle"
+  else:outdoor[i].act="idle"
   outdoor[i].p=next
 func travel(delta):
  setup_world()
@@ -1446,49 +1446,59 @@ var npc_reply=0
 var npc_focus=0
 
 const RESIDENT_CUES=["val_street_2","elder_hello_1","val_smith_2","val_robes_1","val_books_1","val_potions_1","val_jewels_2","val_tavern_1","val_baker","hunter_hello_1","val_captain_2","val_street_6","val_street_1"]
-var villager_dances={}
+# Mara has a solo festival sheet. Other residents have walking and dialogue poses.
+const MARA_ID=8
+const DANCE_FPS=9.0
+const DANCE_FRAMES=48
+var dance_start=-1.0
 var villager_gesture=0.0
 var home_motion=0.0
 var home_action="idle"
 var home_left=false
 
+func npc_can_dance(id):
+ return id==MARA_ID and ResourceLoader.exists("res://art/homes/mara_dance.png")
+
+func npc_dance_frame(id):
+ if dance_start<0 or not npc_can_dance(id):return -1
+ var frame=floori((age-dance_start)*DANCE_FPS)
+ return frame if frame>=0 and frame<DANCE_FRAMES else -1
+
 func npc_dancing(id):
- return age<villager_dances.get(id,-1.0)
+ return npc_dance_frame(id)>=0
 
 func draw_villager(id,foot:Vector2,scale_factor=1.0,action="idle",go_left=false):
  var phase=int(age*5+id*2)%6
  var source=Rect2(phase*128,id*192,128,192)
  var frame=-1
- var p=foot
  var flip=go_left
  var elapsed=age-villager_gesture
  if npc_id==id:
   flip=false
-  if elapsed<2.25:frame=16+clampi(int(elapsed*5.4),0,11)
- elif action=="dance" or npc_dancing(id):
-  var timer=age-(villager_dances[id]-5.6) if npc_dancing(id) else age+id*.3
-  var step=int(timer*10)%14
-  frame=[8,9,10,11,12,13,14,15,8,16,17,18,17,16][step]
-  flip=step>=5 and step<=7
-  var lift=abs(sin(timer*PI/.35))
-  p+=Vector2(sin(timer*TAU/1.4)*19,-13*lift)*scale_factor
+  if elapsed<2.25:frame=8+clampi(int(elapsed*5.4),0,11)
+ elif npc_dancing(id):
+  # Three 16-frame sequences share a foot line. Never move or flip the actor.
+  var step=npc_dance_frame(id)
+  var cell=Vector2(160,196)
+  var src=Rect2(Vector2(step%8,floori(step/8.0))*cell,cell)
+  var zoom=.96*scale_factor
+  oval(foot,42*scale_factor,10*scale_factor,Color("08031387"))
+  draw_texture_rect_region(tex("homes/mara_dance"),Rect2(foot-Vector2(80,192)*zoom,cell*zoom),src)
+  return
  elif action=="walk":
   frame=int(age*10+id)%8
  else:
   flip=false
  if frame>=0:source=Rect2(frame*112,id*168,112,168)
  oval(foot,42*scale_factor,10*scale_factor,Color("08031387"))
- draw_set_transform(p,0,Vector2(-scale_factor if flip else scale_factor,scale_factor))
+ draw_set_transform(foot,0,Vector2(-scale_factor if flip else scale_factor,scale_factor))
  draw_texture_rect_region(tex("homes/motion" if frame>=0 else "homes/folk"),Rect2(-53,-151,106,159),source)
  draw_set_transform(Vector2.ZERO)
 
 func resident_move(dt):
  home_action="idle"
- if home_intent==1 or npc_dancing(home_index) or home_resident.distance_to(home_pos)<161:return
+ if home_intent==1 or home_resident.distance_to(home_pos)<161:return
  home_motion=fposmod(home_motion+dt,19.0)
- if home_motion>13.3 and home_motion<16.1:
-  home_action="dance"
-  return
  var target=Vector2(838,448)
  if home_motion>2 and home_motion<7:target.x=685
  elif home_motion>=7 and home_motion<12:target.x=970
@@ -1583,7 +1593,7 @@ func home_draw():
  draw_villager(home_index,home_resident,1.08,home_action,home_left)
  if home_pos.y>=home_resident.y:home_player()
  if npc_id<0:outlined(VILLAGERS[home_index][0],home_resident.x,247,25,GOLD)
- if near and npc_id<0 and not npc_dancing(home_index) and home_action!="dance":outlined("E   Talk",home_resident.x,277,17)
+ if near and npc_id<0:outlined("E   Talk",home_resident.x,277,17)
  outlined(HOME_NAMES[home_index],800,53,37)
  if npc_id<0:
   btn("Village",142,53,228,["home_leave"])
@@ -1611,7 +1621,7 @@ func npc_talk(id):
  buttons.clear()
  until=0
  villager_gesture=age
- villager_dances.erase(id)
+ if id==MARA_ID:dance_start=-1.0
  voice_bus.stop()
  if not muted and voice_volume>0:
   voice_bus.stream=getres("art/homes/voice/"+RESIDENT_CUES[id]+".ogg")
@@ -1619,6 +1629,7 @@ func npc_talk(id):
   voice_after=age+3.0
 
 func npc_answer(i):
+ if npc_id<0 or (i==3 and not npc_can_dance(npc_id)):return
  buttons.clear()
  voice_bus.stop()
  if i==4 and npc_id in [0,4,8]:
@@ -1630,7 +1641,7 @@ func npc_answer(i):
   return
  if i==3 or i==2:
   if i==3:
-   villager_dances[npc_id]=age+5.6
+   dance_start=age
    snd("footstep",-13)
   npc_id=-1
   return
@@ -1647,7 +1658,9 @@ func npc_key(k):
   npc_answer(2)
  elif k==KEY_D:npc_answer(3)
  elif k in [KEY_LEFT,KEY_UP,KEY_RIGHT,KEY_DOWN]:
-  var opts=[0,1,3,2] if npc_reply==0 else ([0,4,3,2] if npc_id in [0,4,8] else [0,3,2])
+  var opts=[0,1] if npc_reply==0 else ([0,4] if npc_id in [0,4,8] else [0])
+  if npc_can_dance(npc_id):opts.append(3)
+  opts.append(2)
   npc_focus=opts[posmod(opts.find(npc_focus)+(1 if k in [KEY_RIGHT,KEY_DOWN] else -1),opts.size())]
  elif k in [KEY_ENTER,KEY_SPACE,KEY_E]:npc_answer(npc_focus)
  elif k==KEY_1:npc_answer(0)
@@ -1700,8 +1713,8 @@ func npc_draw():
  dialogue_choice(data[3] if npc_reply==0 else "Ask something else",0,511,321)
  if npc_reply==0:dialogue_choice(data[5],1,852,321)
  elif npc_id in [0,4,8]:dialogue_choice("Field Journal" if npc_id==4 else "Visit the mill",4,852,321)
- dialogue_choice("Dance",3,1123,180)
- dialogue_choice("Goodbye",2,1377,250)
+ if npc_can_dance(npc_id):dialogue_choice("Dance",3,1123,180)
+ dialogue_choice("Goodbye",2,1377 if npc_can_dance(npc_id) else 1210,250)
 
 var tour_room=0
 var tour_floor=1
