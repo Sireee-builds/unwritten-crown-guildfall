@@ -1,4 +1,4 @@
-extends "res://starter.gd"
+extends "res://chronicle.gd"
 
 const ORDERS=["Adaptive","Aggressive","Cautious"]
 const FORMATIONS=["Campaign","Tower","Dungeons"]

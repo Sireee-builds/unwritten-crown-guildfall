@@ -203,7 +203,15 @@ func test_continuous_tower():
  tick(6)
  verify(a.screen=="fight" and a.mode==6 and a.tier==11 and a.result=="","Tower did not auto-advance after five seconds")
  verify(a.arena_map==a.TOWER_MAPS[1],"Tower auto-advance missed the theme transition")
- verify(a.save_data==payout,"Auto-advance duplicated the previous payout")
+ # Starting the new floor can reveal its new creatures. All old notes and
+ # every other field (including XP, currency, gear and tower rank) must match.
+ var entered=payout.duplicate(true)
+ for enemy in a.foes:
+  if enemy.kind in entered.journal:continue
+  var note=a.save_data.journal.get(enemy.kind,{})
+  verify(not note.is_empty() and note.place==a.mission_title and note.loot=="" and note.counter=="","Auto-advance must record only first sightings")
+  entered.journal[enemy.kind]=note
+ verify(a.save_data==entered,"Auto-advance duplicated the previous payout")
  a.finish(true)
  await frame()
  click(["next_floor"])

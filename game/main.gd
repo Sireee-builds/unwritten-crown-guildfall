@@ -1,17 +1,16 @@
-extends "res://orders.gd"
+extends "res://guild.gd"
 
-const QUEST_COPY=["Clear the road to Willowbrook.","Break the raiders’ blockade.","Hunt the champion in the ruins."]
 const GEAR=["Weapon","Armor","Skill mastery"]
 const MODENAMES=["Practice Arena","Monster Arena","Endless Tower"]
 const HELPLINES=[
  "Use WASD or click to walk. M opens the map. E enters a home or starts a conversation.",
  "Quest Board pays 6,400 gold on your first North Road win. Repeat quests for more gold.",
  "Hire heroes in Party. Buy slots separately. Select an owned hero, then choose Lead.",
- "Use 1–4 to switch. Click a foe or hold Space to approach. Auto attacks work in reach.",
+ "Switch with 1–4. Click a foe or hold Space to approach. Press T for a paired skill once per wave.",
  "Q E R F use skills. Shift dodges. Watch the enemy wind up, then move clear.",
  "Press I in the village to equip loot. My Home lets you deposit and retrieve items.",
  "Two daily entries per dungeon, shared by all ten levels. Entry spends an attempt.",
- "My Home stores loot. Upgrade the house for bag space and the chest for more storage."]
+ "Press G for the Guild Ledger. Party has Auto Tactics and presets. Upgrade storage at My Home."]
 var selected=0
 var arena_tab=0
 var nav_origin="village"
@@ -22,7 +21,9 @@ func _process(dt):
  var d=minf(dt,.07)
  age+=d
  music_update(d)
- if screen in ["dungeons","arena"] and int(age)!=int(age-d):reset_day()
+ if screen in ["dungeons","arena","ledger","expeditions","mill"] and int(age)!=int(age-d):
+  reset_day()
+  reset_trips()
  if screen=="intro":intro_update(minf(dt,.4))
  elif screen=="title":at_title+=d
  if screen=="village":travel(d)
@@ -80,6 +81,16 @@ func _input(e):
    execute(["exit_game"] if screen=="exit_prompt" and exit_choice==1 else ["title"])
   return
  if k==KEY_ESCAPE:
+  if screen in ["ledger","mill","council"]:
+   if screen=="council" and guild_page!="hall":guild_page="hall"
+   else:enter(return_desk if screen=="ledger" else (mill_origin if screen=="mill" else "ledger"))
+   return
+  if screen=="expeditions":
+   enter(dispatch_back)
+   return
+  if screen=="journal":
+   enter(journal_origin)
+   return
   if screen=="orders":
    enter("roster")
    return
@@ -114,6 +125,7 @@ func _input(e):
   if k>=KEY_1 and k<=KEY_4:lead(k-KEY_1)
   if k==KEY_P:enter("roster")
   if k==KEY_J:enter("quests")
+  if k==KEY_G:ledger_action(["ledger","ledger"])
   if k==KEY_H:enter("help")
 func _draw():
  buttons.clear()
@@ -128,6 +140,11 @@ func _draw():
   "intro":intro_draw()
   "village":village()
   "guild":guild_menu()
+  "ledger":ledger_screen()
+  "council":council_screen()
+  "mill":mill_screen()
+  "expeditions":expeditions_screen()
+  "journal":journal_screen()
   "orders":orders_screen()
   "chronicle":chronicle_screen()
   "campaign":campaign_menu()
@@ -241,7 +258,7 @@ func roster_menu():
   txt(NAMES[i],x+100,y+205,23,GOLD if selected==i else LIGHT,0,true)
   txt(ROLE[i],x+100,y+232,17,SUB)
   if own:
-   txt("Lead" if deployed==0 else ("Deployed" if deployed>0 else "In reserve"),x+100,y+259,17,GREEN)
+   txt("Expedition" if is_away(i) else ("Lead" if deployed==0 else ("Deployed" if deployed>0 else "In reserve")),x+100,y+259,17,GREEN)
    panel(Rect2(x+8,y+9,68,31))
    txt("Lv. "+str(level(i)),x+42,y+24,16,GOLD)
   else:
@@ -263,6 +280,7 @@ func roster_menu():
  elif slot>=0:
   btn("Leader" if slot==0 else "Lead",1114,595,214,["lead",slot],slot==0)
   btn("Reserve",1374,595,229,["reserve"])
+ elif is_away(id):tree_button("View Expedition",1256,595,352,65,["ledger","expeditions"])
  elif save_data.party.size()>=save_data.slots:btn("Swap with leader",1256,595,352,["swap"])
  else:cta("Deploy",1256,595,310,["deploy"])
  draw_line(Vector2(992,647),Vector2(1522,647),EDGE,1)
@@ -474,9 +492,9 @@ func armory():
   forge_details()
   return
  bg("guild")
- var members=[6,1,0,2,7,4]
- var index=members.find(selected)
- if index>=0:members[index]=4
+ var members=[]
+ for id in [6,1,0,2,7,4,3,5]:
+  if id!=selected and not is_away(id):members.append(id)
  var spots=[Vector2(232,638),Vector2(399,611),Vector2(1404,649),Vector2(547,692),Vector2(948,697)]
  var dirs=[Vector2.RIGHT,Vector2.LEFT,Vector2.LEFT,Vector2.RIGHT,Vector2.LEFT]
  for i in spots.size():
@@ -492,7 +510,7 @@ func armory():
   draw_circle(mote,1.4,Color(1,.82,.45,.37+.32*sin(i+age*2)))
  btn("Guild Hall" if nav_origin=="guild" else nav_origin.capitalize(),121,50,219,["go",nav_origin])
  btn("Details",335,50,184,["forge","details"],false,52,19)
- outlined("Aurelis Armory",899,48,37)
+ outlined("Willowbrook Armory",899,48,34)
  btn("Collection",552,50,218,["forge","collection"],false,52,18)
  wallet()
  var remaining=8-save_data.owned.size()
@@ -817,6 +835,14 @@ func spend(price,key="gold"):
 func execute(a):
  match a[0]:
   "orders","rule","use_plan","save_plan":orders_action(a)
+  "ledger","reserve_pick","route","dispatch","claim","recall","train","facility":ledger_action(a)
+  "bread":bread_stall()
+  "repair":repair_mill()
+  "north_road":
+   selected_q=0
+   nav_origin="village"
+   enter("quests")
+  "page":journal_pick=clampi(a[1],0,maxi(0,save_data.journal.size()-1))
   "pair":paired_skill()
   "chronicle":chronicle_action(a)
   "estate":estate_action(a)
@@ -1036,9 +1062,9 @@ func guild_mission_strip():
 func guild_menu():
  bg("guild")
  var leader=save_data.party[0]
- var members=[6,1,0,2,7,4]
- var index=members.find(leader)
- if index>=0:members[index]=4
+ var members=[]
+ for id in [6,1,0,2,7,4,3,5]:
+  if id!=leader and not is_away(id):members.append(id)
  var spots=[Vector2(232,638),Vector2(399,611),Vector2(1245,636),Vector2(547,692),Vector2(1060,697)]
  var dirs=[Vector2.RIGHT,Vector2.LEFT,Vector2.UP,Vector2.RIGHT,Vector2.LEFT]
  for i in spots.size():
@@ -1053,11 +1079,8 @@ func guild_menu():
   var mote=Vector2(75+fposmod(93*i+6*sin(i+age),1430),112+fposmod(i*112-age*19,594))
   draw_circle(mote,1.4,Color(1,.82,.45,.37+.32*sin(i+age*2)))
  btn("Village",141,50,215,["go","village"])
- outlined("Aurelis Guild Hall",800,48,39)
- for side in [-1,1]:
-  var p=Vector2(800+230*side,48)
-  draw_line(p,p+Vector2(111*side,0),Color("dfb675"),1.3,true)
-  guild_diamond(p,3.5,GOLD,GOLD)
+ tree_button("Guild Ledger",414,50,269,61,["ledger","ledger"])
+ outlined("Willowbrook Guild Hall",842,48,32)
  wallet()
  var remaining=8-save_data.owned.size()
  var pending=0
@@ -1113,8 +1136,9 @@ func cell_for(pt):
  return Vector2i(90,66)
 func world_cam():return (pos-Vector2(800,427 if npc_id>=8 else 656)).clamp(Vector2.ZERO,Vector2(2000,1300)).round()
 func world_name(k):
+ if k=="home0" and save_data.mill:return "Nell’s Mill"
  if k.begins_with("home"):return HOME_NAMES[int(k.substr(4))]
- return {"guild":"Guild Hall","shop":"Armory","quests":"Quest Board","dungeons":"Dungeons","arena":"Arena Road","estate":"My Home"}.get(k,"")
+ return {"mill":"Mara’s Bakehouse","guild":"Guild Hall","shop":"Armory","quests":"Quest Board","dungeons":"Dungeons","arena":"Arena Road","estate":"My Home"}.get(k,"")
 func route_to(point,k="",person=-1):
  setup_world()
  stop_name=k
@@ -1152,6 +1176,7 @@ func arrive():
  elif k.begins_with("home"):open_home(int(k.substr(4)))
  elif k!="":
   way=Vector2.UP
+  if k=="mill":mill_origin="village"
   snd("portal" if k=="dungeons" else "gate",-18)
   enter(k)
 func nearest_stop():
@@ -1176,6 +1201,9 @@ func interact():
 func town_tap(p,full=false):
  var point=(p-MAP_OFFSET)/MAP_FACTOR if full else p+world_cam()
  if full:enter("village")
+ if save_data.mill and Rect2(476,765,245,242).has_point(point):
+  route_to(Vector2(618,1074),"mill")
+  return
  for j in outdoor.size():
   var feet=outdoor[j].p
   if Rect2(feet-Vector2(61,164),Vector2(122,184)).has_point(point) or (full and point.distance_to(feet)<75):
@@ -1246,6 +1274,7 @@ func village():
  var cam=world_cam()
  draw_texture_rect_region(getres("maps/willowbrook.jpg"),Rect2(0,0,1600,900),Rect2(cam,Vector2(1600,900)))
  estate_exterior(-cam,1.0)
+ recovery_exterior(-cam,1.0)
  for l in town.lamps:
   var p=pair(l)-cam
   if Rect2(-60,-60,1720,1020).has_point(p):aura(p,66,79,Color(1,.66,.21,.12+.08*sin(age*6+l[0])))
@@ -1309,6 +1338,7 @@ func town_map():
  var dims=Vector2(3600,2200)*MAP_FACTOR
  draw_texture_rect(getres("maps/willowbrook.jpg"),Rect2(MAP_OFFSET,dims),false)
  estate_exterior(MAP_OFFSET,MAP_FACTOR)
+ recovery_exterior(MAP_OFFSET,MAP_FACTOR)
  draw_rect(Rect2(MAP_OFFSET,dims),EDGE,false,2)
  for k in town.sites:
   var s=town.sites[k]
@@ -1563,6 +1593,13 @@ func npc_talk(id):
 func npc_answer(i):
  buttons.clear()
  voice_bus.stop()
+ if i==4 and npc_id in [0,4,8]:
+  var next="journal" if npc_id==4 else "mill"
+  journal_origin=screen
+  mill_origin=screen
+  npc_id=-1
+  enter(next)
+  return
  if i==3 or i==2:
   if i==3:
    villager_dances[npc_id]=age+5.6
@@ -1582,7 +1619,7 @@ func npc_key(k):
   npc_answer(2)
  elif k==KEY_D:npc_answer(3)
  elif k in [KEY_LEFT,KEY_UP,KEY_RIGHT,KEY_DOWN]:
-  var opts=[0,1,3,2] if npc_reply==0 else [0,3,2]
+  var opts=[0,1,3,2] if npc_reply==0 else ([0,4,3,2] if npc_id in [0,4,8] else [0,3,2])
   npc_focus=opts[posmod(opts.find(npc_focus)+(1 if k in [KEY_RIGHT,KEY_DOWN] else -1),opts.size())]
  elif k in [KEY_ENTER,KEY_SPACE,KEY_E]:npc_answer(npc_focus)
  elif k==KEY_1:npc_answer(0)
@@ -1619,7 +1656,7 @@ func npc_draw():
  txt(data[0],361,602,33,GOLD,-1,true)
  txt(data[1],1504,603,20,SUB,1)
  draw_line(Vector2(360,635),Vector2(1503,635),EDGE,1)
- var line=data[2+2*npc_reply]
+ var line=resident_line(npc_id,npc_reply,data[2+2*npc_reply])
  var words=line.split(" ")
  var row=""
  var y=672
@@ -1634,6 +1671,7 @@ func npc_draw():
  draw_line(Vector2(360,749),Vector2(1503,749),Color("93846e70"),1)
  dialogue_choice(data[3] if npc_reply==0 else "Ask something else",0,511,321)
  if npc_reply==0:dialogue_choice(data[5],1,852,321)
+ elif npc_id in [0,4,8]:dialogue_choice("Field Journal" if npc_id==4 else "Visit the mill",4,852,321)
  dialogue_choice("Dance",3,1123,180)
  dialogue_choice("Goodbye",2,1377,250)
 

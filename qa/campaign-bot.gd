@@ -66,6 +66,16 @@ func enter_map():
  await frame()
  verify(a.campaign_index==mini(a.save_data.campaign,7),"Entry should select the next chapter, capped at eight")
 
+func only_sightings_changed(before,encountered):
+ # Entering a battle records actual first sightings without unlocking prizes.
+ var expected=before.duplicate(true)
+ for kind in encountered:
+  if kind in expected.journal:continue
+  var note=a.save_data.journal.get(kind,{})
+  if note.is_empty() or note.loot!="" or note.counter!="" or note.place=="" or note.style=="":return false
+  expected.journal[kind]=note
+ return a.save_data==expected
+
 func navigation_and_locks():
  verify(a.CHAPTERS.size()==8,"Expected eight chapter definitions")
  verify(a.save_data.get("campaign",-1)==0,"A new Journey should start with no cleared chapters")
@@ -99,12 +109,13 @@ func navigation_and_locks():
  await frame()
  click(["leave"])
  await frame()
- verify(a.screen=="campaign" and a.save_data==untouched,"Retreat must preserve campaign state")
+ verify(a.screen=="campaign" and only_sightings_changed(untouched,["field_hound"]),"Retreat must preserve campaign state except for one sighting")
+ var after_retreat=a.save_data.duplicate(true)
  if not click(["start",7]):return
  # Reach defeat through the normal all-allies-down check.
  for member in a.team:member.hp=0
  a.update_combat(.05)
- verify(a.result=="Defeat" and a.save_data==untouched,"Defeat changed progress")
+ verify(a.result=="Defeat" and a.save_data==after_retreat,"Defeat changed progress")
  await frame()
  click(["leave"])
  await frame()
@@ -157,7 +168,7 @@ func story_round(index,replay):
  if not click(["start",7]):return false
  verify(a.screen=="fight" and a.mode==7 and a.tier==index+1,note+" wrong battle")
  if a.screen!="fight" or a.mode!=7:return false
- verify(a.save_data==old,note+" charged on entry")
+ verify(only_sightings_changed(old,a.CHAPTERS[index].waves[0]),note+" charged on entry or recorded unencountered monsters")
  var payout=[a.win_gold,a.win_xp,a.win_cores]
  await frame()
  if not play_round(index):return false
@@ -210,13 +221,16 @@ func story():
 
 func tower():
  var original=a.save_data.duplicate(true)
+ var encountered=[]
  for rank in range(1,51):
   a.enter("arena")
   a.combat(6,rank)
   verify(a.mode==6 and a.tier==rank,"Tower floor "+str(rank))
   enemy_assets("Tower floor "+str(rank))
-  for unit in a.foes:verify(a.beasts.has(unit.kind),"Unresolved tower enemy "+str(unit.kind))
- verify(a.save_data==original,"Spawning tower floors changed unrelated progress")
+  for unit in a.foes:
+   verify(a.beasts.has(unit.kind),"Unresolved tower enemy "+str(unit.kind))
+   if unit.kind not in encountered:encountered.append(unit.kind)
+ verify(only_sightings_changed(original,encountered),"Spawning tower floors changed unrelated progress")
  print("Validated 50 tower floors and ",checked_sprites.size()," distinct enemy sprite sheets across both modes")
 
 func run():
