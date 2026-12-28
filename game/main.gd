@@ -83,6 +83,9 @@ func _input(e):
   if screen=="orders":
    enter("roster")
    return
+  if screen=="chronicle":
+   chronicle_back()
+   return
   if screen=="floor_tour":
    enter("arena")
    return
@@ -126,6 +129,7 @@ func _draw():
   "village":village()
   "guild":guild_menu()
   "orders":orders_screen()
+  "chronicle":chronicle_screen()
   "campaign":campaign_menu()
   "estate":estate_draw()
   "pack":pack_draw()
@@ -813,6 +817,7 @@ func execute(a):
  match a[0]:
   "orders","rule","use_plan","save_plan":orders_action(a)
   "pair":paired_skill()
+  "chronicle":chronicle_action(a)
   "estate":estate_action(a)
   "open_bag":open_pack(screen=="fight")
   "walk_to":
@@ -1743,6 +1748,8 @@ func campaign_menu():
   draw_circle(Vector2(pos_x,856),10,GOLD)
   draw_circle(Vector2(pos_x,856),8,CAMPAIGN_TONES[i])
   txt(["Complete","Current","Locked"][i],pos_x+22,856,18,LIGHT,-1)
+ if save_data.campaign>=6:tree_button("Bell Keeper",702,856,270,60,["chronicle","bell"])
+ if save_data.campaign>=8:tree_button("Epilogues",1035,856,266,60,["chronicle","ending"])
  campaign_card(campaign_index)
  crest_button("change","Change Party",1412,855,277,71,["go","roster"])
 
@@ -1818,6 +1825,7 @@ func campaign_card(i):
   else:line=test
  txt(line,1152,ty,19,LIGHT,-1)
  var payout=campaign_loot(i)
+ txt(campaign_objective(i),1152,601,19,GREEN,-1)
  txt("Replay rewards" if won else "Chapter rewards",1152,637,19,GOLD,-1)
  for j in 3:
   var x=[1168,1301,1442][j]
