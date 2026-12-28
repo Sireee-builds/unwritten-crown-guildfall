@@ -165,9 +165,18 @@ func choose_journey(n):
  slots.set_value("slots","current",journey)
  if slots.save(slots_path())!=OK:notify("Could not remember this Journey.")
  profile(false)
+func set_starter(id:int) -> bool:
+ # Only a fresh Journey can choose its free recruit. Changing the party
+ # leader later must leave both the founder and purchased slots intact.
+ if qa or save_data.get("begun",true) or id<0 or id>=NAMES.size():return false
+ save_data.starter=id
+ save_data.party=[id]
+ save_data.owned=[id]
+ save_data.slots=1
+ return true
 func profile(test):
  qa=test
- save_data={"begun":false,"gold":0,"cores":0,"slots":1,"owned":[0],"party":[0],"xp":[0,0,0,0,0,0,0,0],"weapon":[0,0,0,0,0,0,0,0],"armor":[0,0,0,0,0,0,0,0],"talent":[0,0,0,0,0,0,0,0],"quests":0,"campaign":0,"tower":1,"arena":1,"day":"","runs":[0,0,0],"paid":0}
+ save_data={"begun":false,"starter":0,"gold":0,"cores":0,"slots":1,"owned":[0],"party":[0],"xp":[0,0,0,0,0,0,0,0],"weapon":[0,0,0,0,0,0,0,0],"armor":[0,0,0,0,0,0,0,0],"talent":[0,0,0,0,0,0,0,0],"quests":0,"campaign":0,"tower":1,"arena":1,"day":"","runs":[0,0,0],"paid":0}
  if qa:
   save_data.gold=200000
   save_data.cores=80
@@ -181,11 +190,12 @@ func profile(test):
   if loaded is Dictionary:
    save_data.merge(loaded,true)
    if not loaded.has("begun"):save_data.begun=true
- for k in ["slots","gold","cores","quests","campaign","tower","arena","paid"]:
+ for k in ["starter","slots","gold","cores","quests","campaign","tower","arena","paid"]:
   save_data[k]=int(save_data[k])
  for k in ["party","owned","xp","armor","weapon","talent","runs"]:
   for j in save_data[k].size():
    save_data[k][j]=int(save_data[k][j])
+ if save_data.starter<0 or save_data.starter>=NAMES.size():save_data.starter=0
  save_data.campaign=clampi(save_data.campaign,0,8)
  init_holdings()
  reset_day()

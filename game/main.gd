@@ -1,4 +1,4 @@
-extends "res://title_menu.gd"
+extends "res://starter.gd"
 
 const QUEST_COPY=["Clear the road to Willowbrook.","Break the raiders’ blockade.","Hunt the champion in the ruins."]
 const GEAR=["Weapon","Armor","Skill mastery"]
@@ -18,7 +18,7 @@ var nav_origin="village"
 
 func _process(dt):
  if screen=="rest":return
- if screen in ["title","credits","exit_prompt"]:animate_view(dt)
+ if screen in ["title","credits","exit_prompt","starter"]:animate_view(dt)
  var d=minf(dt,.07)
  age+=d
  music_update(d)
@@ -39,6 +39,9 @@ func _input(e):
   tap(e.position)
  if not e is InputEventKey or not e.pressed or e.echo:return
  var k=e.keycode
+ if screen=="starter":
+  starter_key(k)
+  return
  if screen=="music":
   music_key(k)
   return
@@ -109,6 +112,7 @@ func _draw():
  buttons.clear()
  match screen:
   "title":title_screen()
+  "starter":starter_screen()
   "music":music_screen()
   "saves":save_list()
   "credits":credits_screen()
@@ -750,7 +754,7 @@ func profiles():
  head("Save Profiles")
  panel(Rect2(275,209,1050,516),true)
  txt("Switch to "+("Journey" if qa else "the QA save")+"?",800,290,36,GOLD,0,true)
- txt("Journey begins with Halla and one party slot.",800,371,24)
+ txt("A new Journey begins with your chosen hero and one slot.",800,371,24)
  txt("QA starts with four heroes, all slots and 200,000 gold.",800,423,24)
  txt("Gold, upgrades, victories and entry limits are saved separately.",800,489,21,SUB)
  btn("Stay here",599,613,255,["go","village"])
@@ -796,8 +800,14 @@ func execute(a):
     queue_redraw()
    else:get_tree().quit()
   "new_game":
+   starter_pick=0
+   enter("starter")
+  "preview_starter":preview_starter(a[1])
+  "begin_journey":
+   if screen!="starter":return
    if qa:profile(false)
    if save_data.begun:choose_journey(journey_count+1)
+   if not set_starter(starter_pick):return
    save_data.begun=true
    persist()
    selected_q=0
@@ -932,7 +942,7 @@ func end_intro():
  pos=Vector2(1800,1320)
  way=Vector2.DOWN
  enter("village")
- say(0,"start_1",true)
+ say(save_data.party[0],"start_1",true)
 # Aurelis hall. The desks and notice board share the village's live destinations.
 func guild_sign(x,y,w,caption,detail,icon_path,route,hotspot,highlight):
  var r=Rect2(x-w*.5,y-35,w,70)

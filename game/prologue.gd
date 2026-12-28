@@ -1,20 +1,70 @@
 extends "res://oath_battle.gd"
 
-# Each cue advances on its own. The portraits and battle use the same atlas frames as gameplay.
+# Each exchange follows the same four beats: accusation, reply, battle order, awakening.
+# The four who engage the Necromancer are Torren, Nyra, Corvin and Liora.
+const OATH_EXCHANGES=[
+ [ # Halla
+  ["I saw my brother at the gate. We buried him last winter.","You promised me you’d let him rest."],
+  ["He swore to guard this city. So did you.","Did you think that oath ended at the grave?"],
+  ["We gave you that crown. We can take it back.","Torren, take point! I’ll hold the gate."],
+  ["I can breathe again. Where are we?","Did the others make it?"]
+ ],
+ [ # Garrick
+  ["You knighted twelve of us in this hall.","I buried eleven. Why are they on guard?"],
+  ["I gave each of you a sword and a post.","You’re the only one who’s left his."],
+  ["Then face the last knight who can tell you no.","Torren, lead the charge. I’ll clear the stairs."],
+  ["I can feel my sword hand again.","How many of us got out?"]
+ ],
+ [ # Kestrel
+  ["I put two arrows through the sentry at the north gate.","He pulled them out and kept marching."],
+  ["That sentry died defending us last winter.","I gave him his post back."],
+  ["I saw the crown flash when he moved.","Corvin, strike high! I’ll cover the doors."],
+  ["I hear birds. We’re outside the walls.","Where are the others?"]
+ ],
+ [ # Edda
+  ["You asked for a salve to stop the rot.","I found my empty jars in the royal crypt."],
+  ["It works beautifully. See the captain at the door?","He’s been dead six months."],
+  ["I know exactly how long that salve burns.","Torren, keep him busy. I’ll seal the crypt."],
+  ["No pulse… Wait. There it is.","Did the others get out?"]
+ ],
+ [ # Torren
+  ["I held the gate until the last child got through.","You sent the dead to bring them back."],
+  ["Those children belong to this city. So do you.","Lower your shield."],
+  ["I gave those children my word.","Behind my shield! Corvin, now!"],
+  ["My shield’s gone. Where are we?","Did I get everyone through?"]
+ ],
+ [ # Corvin
+  ["I wrote those wards to keep the dead outside the walls.","You’ve turned every one of them inside out."],
+  ["I changed one word, Corvin.","Now the dead keep the living in."],
+  ["The crown binds the wards. Break it!","Torren, cover me. I need one clean strike."],
+  ["I can’t feel the wards. How far did we travel?","Did the others cross with us?"]
+ ],
+ [ # Nyra
+  ["Your shadow caught my wrist as I drew my blade.","It was wearing my sister’s ring."],
+  ["She always could catch you, couldn’t she?","Death hasn’t slowed her down."],
+  ["She taught me to carry a second blade.","Torren, draw his eye. I’ll take the crown."],
+  ["No walls. No sentries. Where am I?","Where’s my guild?"]
+ ],
+ [ # Liora
+  ["Your captain died in my arms at dawn.","Now he’s at the gate, begging me to let him rest."],
+  ["My captain swore to serve me.","You kept him for a night. I’ll keep him forever."],
+  ["I promised him peace. I mean to keep that promise.","Stay close. I can keep you breathing."],
+  ["I can hear my own heartbeat again.","Did we lose anyone?"]
+ ]
+]
+
+# Timing stays fixed across starters. The dialogue is cast once per new journey.
 const OATH_CUES=[
- [5.3,"Halla","I saw my brother at the gate. We buried him last winter.","You promised me you’d let him rest.",0],
- [5.0,"The Necromancer","He swore to guard this city. So did you.","Did you think that oath ended at the grave?",8],
- [4.1,"Halla","We gave you that crown. We can take it back.","With me, guildmates!",0],
+ [5.3],[5.0],[4.1],
  [60.0,"The guild strikes back"],
  [3.4,"The Necromancer","Remember the words you swore?","“My breath belongs to the crown.”",8],
  [3.1,"The oath takes their breath"],
- [4.9,"Archmage   •   Lv. 80","Halla, look at me. Breathe when I touch the seal.","I can break the oath, but we have to leave together.",9],
+ [4.9,"Archmage   •   Lv. 80","%s, look at me. Breathe when I touch the seal.","I can break the oath, but we have to leave together.",9],
  [4.3,"The Archmage breaks the seal"],
- [4.1,"Halla","I can breathe again. Where are we?","Did the others make it?",0],
- [5.5,"Archmage   •   Lv. 80","All eight of you. The villagers took you in last night.","You’re in Willowbrook. Check the board for word of your friends.",9]
+ [4.1],
+ [5.5,"Archmage   •   Lv. 80","All eight survived. The others found shelter nearby.","Take work in Willowbrook to pay their way back.",9]
 ]
-# Marks on the carpet, ordered by guildmate id. The speaker stands a step
-# ahead of the line and has room to turn back to the rest of the guild.
+# Marks on the carpet. The starter takes the front mark, Halla the vacated one.
 const OATH_PLACES=[
  Vector2(801,541),Vector2(629,429),Vector2(321,423),Vector2(386,615),
  Vector2(569,621),Vector2(167,451),Vector2(464,411),Vector2(211,602)
@@ -22,7 +72,7 @@ const OATH_PLACES=[
 const OATH_ORDER=[6,2,1,5,0,7,3,4]
 const OATH_NECRO=Vector2(1116,498)
 const OATH_MAGE=Vector2(911,586)
-# Positive id means a hero vocal, negative id means an effect with volume in dB.
+# Nonnegative values identify stage marks. Negative values are effects in dB.
 const OATH_AUDIO=[
  [[.09,"gate",-15],[.59,"footstep",-19],[1.07,"footstep",-18]],
  [[.43,"footstep",-15],[.94,"footstep",-16],[2.72,"portal",-21]],
@@ -37,8 +87,26 @@ const OATH_AUDIO=[
 var oath_beat=0
 var oath_time=0.0
 var oath_reveal=false
+var oath_starter=0
+var oath_lines=[]
+
+func _oath_actor(place):
+ if place==0:return oath_starter
+ return 0 if place==oath_starter else place
+
+func _cast_oath():
+ var starter=int(save_data.get("starter",0))
+ oath_starter=starter if starter>=0 and starter<NAMES.size() else 0
+ oath_lines=OATH_CUES.duplicate(true)
+ for j in 4:
+  var beat=[0,1,2,8][j]
+  var lines=OATH_EXCHANGES[oath_starter][j]
+  var speaker="The Necromancer" if beat==1 else NAMES[oath_starter]
+  oath_lines[beat].append_array([speaker,lines[0],lines[1],8 if beat==1 else oath_starter])
+ oath_lines[6][2]=oath_lines[6][2]%NAMES[oath_starter]
 
 func begin_intro():
+ _cast_oath()
  screen="intro"
  buttons.clear()
  until=0
@@ -55,13 +123,15 @@ func _oath_next():
   call("end_intro")
   return
  oath_beat+=1
- if oath_beat==3:setup_oath()
+ if oath_beat==3:
+  setup_oath()
+  rally=maxi(0,ORDER.find(oath_starter))
  oath_time=0
  oath_reveal=false
 
 func intro_advance():
  if screen!="intro" or oath_time<.12 or oath_beat==3:return
- var cue=OATH_CUES[oath_beat]
+ var cue=oath_lines[oath_beat]
  if cue.size()>2 and not oath_reveal and oath_time<.25+(cue[2].length()+cue[3].length())/47.0:
   oath_reveal=true
  else:
@@ -80,7 +150,10 @@ func intro_update(dt):
  for event in OATH_AUDIO[oath_beat]:
   if old<event[0] and event[0]<=oath_time:
    if event[2]<0:snd(event[1],event[2])
-   else:say(event[2],event[1],true)
+   else:
+    var actor=_oath_actor(event[2])
+    var line="ouch" if event[1]=="hurt" and actor!=0 else event[1]
+    say(actor,line,true)
  if oath_time>=OATH_CUES[oath_beat][0]:_oath_next()
 
 func _oath_fx(key,location,width,phase,mod=Color.WHITE):
@@ -110,7 +183,7 @@ func _oath_hero(i):
  var tall=1.25 if p.y<500 else 1.34
  var approach=Vector2(0,0)
  if oath_beat==0:
-  # The escort stops first. Halla takes the last steps alone.
+  # The escort stops first. The speaker takes the last steps alone.
   var entry=.07+float(i%4)*.09
   var end=1.31 if i==0 else .93+float(i%3)*.13
   approach=Vector2(167,31) if i==0 else Vector2(64+i*6,12)
@@ -119,7 +192,7 @@ func _oath_hero(i):
   if i==0 and t>3.17 and t<3.71:dir=Vector2.LEFT
   if i==1 and t>3.25 and t<3.65:dir=Vector2.DOWN
  elif oath_beat==1:
-  # Halla braces as the Sovereign closes in.
+  # The speaker braces as the Sovereign closes in.
   if i==0:
    p.x-=34*smoothstep(2.72,3.1,t)
    if t>2.72 and t<3.1:anim="walk"
@@ -159,7 +232,7 @@ func _oath_hero(i):
  if i==0 and oath_beat in [0,2]:
   aura(p-Vector2(0,103),130,155,Color(.89,.71,.4,.19))
  oath_contact(p,55 if p.y<500 else 63)
- oath_guildmate(i,p,dir,anim,phase,tall,tint)
+ oath_guildmate(_oath_actor(i),p,dir,anim,phase,tall,tint)
 
 func _oath_curse():
  var t=oath_time
@@ -259,8 +332,8 @@ func _oath_wake():
   if t>3.25:direction=Vector2.UP
  oath_contact(feet,64)
  if oath_beat==8 and t<1.58:
-  oath_guildmate(0,feet,direction,"kneel",1.0-smoothstep(.41,1.58,t),1.49)
- else:oath_guildmate(0,feet,direction,"stand",-1,1.49)
+  oath_guildmate(oath_starter,feet,direction,"kneel",1.0-smoothstep(.41,1.58,t),1.49)
+ else:oath_guildmate(oath_starter,feet,direction,"stand",-1,1.49)
  royal_actor(true,mage,1.04,-1,pose,progress,Color.WHITE,age)
  if oath_beat==8:draw_rect(Rect2(0,0,1600,900),Color(.9,.96,1,1.0-smoothstep(.0,.91,t)))
 
@@ -295,7 +368,7 @@ func intro_draw():
   oath_battle_draw()
   return
  var home=oath_beat>=8
- var cue=OATH_CUES[oath_beat]
+ var cue=oath_lines[oath_beat]
  _oath_backdrop(home)
  if home:_oath_wake()
  else:_oath_hall()

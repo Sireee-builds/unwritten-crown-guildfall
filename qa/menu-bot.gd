@@ -37,7 +37,7 @@ func refresh():
  a.queue_redraw()
  await process_frame
  await process_frame
- if a.screen not in ["title","settings","credits","saves","music"]:return
+ if a.screen not in ["title","settings","credits","saves","music","starter","rest","exit_prompt"]:return
  # Check every distinct layout, including the developer controls, the
  # blank/new title, the active title, and pickers with and without snapshots.
  var signature=a.screen+str(a.buttons)
@@ -157,7 +157,8 @@ func first_open():
  print("Title, credits, audio navigation and settings reload completed.")
 
 func fresh_journey(n):
- if not await click(["new_game"],"intro"):return false
+ if not await click(["new_game"],"starter"):return false
+ if not await click(["begin_journey"],"intro"):return false
  if not await esc("village"):return false
  check(a.journey==n and a.journey_count==n and a.save_data.begun,"fresh journey "+str(n))
  check(a.save_data.gold==0 and a.save_data.party==[0] and a.save_data.backpack.is_empty(),"new journey blank inventory")
@@ -277,6 +278,31 @@ func campaigns():
  check(JSON.parse_string(read_file(a.snapshot_path(4))).gold==1015,"second manual save updates selected checkpoint")
  check(archive==read_file(a.snapshot_path(1)),"updating another checkpoint preserves original")
 
+func preview_choices():
+ var original=a.journey
+ var data=JSON.stringify(a.save_data)
+ if not await click(["new_game"],"starter"):return
+ for i in 8:
+  if not await click(["preview_starter",i],"starter"):return
+  check(a.starter_pick==i and JSON.stringify(a.save_data)==data,"preview leaves Journey untouched")
+ if not await esc("title"):return
+ check(a.journey==original and JSON.stringify(a.save_data)==data,"cancel starter without new save")
+ if not await click(["new_game"],"starter"):return
+ if not await click(["preview_starter",7],"starter"):return
+ if not await click(["begin_journey"],"intro"):return
+ check(a.oath_starter==7 and a.oath_lines[0][1]=="Liora","prologue follows starter")
+ if not await esc("village"):return
+ check(a.save_data.party==[7] and a.save_data.owned==[7],"Liora starts alone")
+ await boot()
+ check(a.journey==original+1 or a.journey==a.journey_count,"fresh slot")
+ check(a.save_data.starter==7 and a.save_data.party==[7],"chosen starter reloads")
+ if not await click(["exit_prompt"],"exit_prompt"):return
+ if not await esc("title"):return
+ if not await click(["exit_prompt"],"exit_prompt"):return
+ if not await click(["exit_game"],"rest"):return
+ if not await click(["title"],"title"):return
+ check(a.save_data.starter==7 and a.save_data.begun,"reopen preserves Journey")
+
 func run():
  # Fail closed if someone launches this test against an earlier build
  # that still opens or writes profile files at hard-coded paths.
@@ -299,6 +325,10 @@ func run():
  await visits()
  await first_open()
  if a.screen=="title":await campaigns()
+ if a.screen=="help":
+  await esc("village")
+  await esc("title")
+  await preview_choices()
  if is_instance_valid(a):a.queue_free()
  await process_frame
  AudioServer.set_bus_mute(0,initial_mute)

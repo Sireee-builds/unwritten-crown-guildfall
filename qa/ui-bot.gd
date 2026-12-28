@@ -50,6 +50,8 @@ func run():
  a.set_process(false)
  await check_frame()
  click(["new_game"])
+ await check_frame()
+ click(["begin_journey"])
  for j in 10:
   a.intro_update(.8)
   await check_frame()
