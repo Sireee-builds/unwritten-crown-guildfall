@@ -375,9 +375,8 @@ func forge_rank(k):
  return save_data[RANK_FIELDS[k]][selected]
 
 func forge_value(k,rank):
- var lv=level(selected)-1
- if k==0:return roundi(POWER[selected]*(1+.055*lv)*(1+.11*rank))
- if k==1:return roundi(HP[selected]*(1+.066*lv)*(1+.04*armor_sum(selected,rank-armor_floor(selected))))
+ if k==0:return roundi(base_attack(selected,rank))
+ if k==1:return roundi(base_health(selected,armor_sum(selected,rank-armor_floor(selected))))
  return rank*(2 if selected==7 else 14)
 
 func gear_catalog():
@@ -549,10 +548,16 @@ func forge_details():
  if capped or xp>0:fade_rect(Rect2(85,502,356 if capped else 356*xp/600.0,8),"fff2ae","ca7e22")
  for row in 3:
   var j=[1,0,2][row]
-  var y=553+row*41
+  var y=539+row*34
   txt(["Attack","Health","Healing bonus" if selected==7 else "Skill damage"][j],82,y,19,SUB,-1)
   txt(as_number(forge_value(j,forge_rank(j)))+("%" if j==2 else ""),443,y,21,LIGHT,1)
- cta("Train for XP",263,710,334,["go","dungeons"])
+ for i in 2:
+  var threshold=floori(full_growth_through(item_rank(selected,0) if i==0 else armor_sum(selected)/3.0))
+  var affected=level(selected)>threshold
+  var line=("Attack" if i==0 else "Health")+" growth"
+  line+="   •   Full to Lv. %d"%threshold if not affected else "   •   Upgrade "+("weapon" if i==0 else "armor")
+  txt(line,263,640+23*i,16,GOLD if affected else SUB)
+ cta("Train for XP",263,716,334,["go","dungeons"])
  txt("Equipment",535,161,25,GOLD,-1,true)
  txt("Equipped",916,162,16,GREEN,1)
  txt(gear_set_line(selected),728,195,15,GREEN if equipment_reduction(selected)>0 else SUB)
@@ -659,9 +664,18 @@ func training():
   sprite(tex("foes/"+id),frame,Vector2(800,504),size,false)
   txt("Stage "+str(rank)+" / 100    •    "+id.capitalize(),800,562,32,GOLD,0,true)
   txt("Gold and core rewards left today   •   "+str(maxi(0,3-save_data.paid))+" / 3",800,620,24)
-  txt("Boss every fifth stage. Major boss every tenth.",800,667,21,SUB)
+  txt("Boss every fifth stage. Major boss every tenth.   •   Party gear +%.1f"%party_gear(),800,667,20,SUB)
  teamstrip(807)
  cta(["Begin Practice","Fight"][arena_tab],1314,806,359,["start",arena_tab+4])
+func party_gear():
+ var total=0
+ for id in save_data.party:
+  for slot in 5:total+=item_rank(id,slot)
+ return float(total)/(5*save_data.party.size())
+
+func dungeon_gear(i):
+ return floor_d-1+([1,0,2][i] if floor_d>1 else 0)
+
 func dungeons():
  image_at("codex/backgrounds/creation",800,450,1600,900)
  draw_rect(Rect2(0,0,1600,900),Color("090714c9"))
@@ -708,7 +722,8 @@ func dungeons():
   txt(DUNGEONS[i],center,490,20,LIGHT)
   daily_rule(x+21,x+459,517)
   var left=maxi(0,cap-save_data.runs[i])
-  txt("Suggested Lv. "+str([10,5,15][i]+(floor_d-1)*5),x+25,549,18,SUB,-1)
+  var readiness="Lv. %d   •   Gear +%d"%[[10,5,15][i]+(floor_d-1)*5,dungeon_gear(i)]
+  txt(readiness,x+25,549,18,GOLD if party_gear()<dungeon_gear(i) else SUB,-1)
   txt("Attempts",x+311,549,18,SUB,-1)
   txt("%d / %d"%[left,cap],x+453,549,21,LIGHT if left else RED,1)
   if selected:
@@ -734,7 +749,7 @@ func dungeons():
  image_at(icons[chosen_d],375,828,43)
  var reward_line=[str(floor_d*850)+" gold",str(floor_d*1200)+" XP",str(floor_d+2)+" monster cores"][chosen_d]
  txt(reward_line,413,828,22,tones[chosen_d],-1)
- txt("Your party",694,771,18,SUB,-1)
+ txt("Party average   •   Gear +%.1f"%party_gear(),694,771,18,SUB,-1)
  for j in 4:
   var px=724+j*77
   if j<save_data.party.size():
@@ -746,7 +761,7 @@ func dungeons():
  crest_button("roster","Party",1120,810,214,60,["go","roster"])
  if save_data.runs[chosen_d]<cap:
   cta("Enter Dungeon",1402,809,299,["start",chosen_d+1])
-  txt("Uses 1 attempt",1402,858,16,SUB)
+  txt("Low gear   •   Uses 1 attempt" if party_gear()<dungeon_gear(chosen_d) else "Uses 1 attempt",1402,858,16,GOLD if party_gear()<dungeon_gear(chosen_d) else SUB)
  else:
   crest_rail("dungeon",1402,809,299,69,Color(.52,.52,.56))
   txt("No entries left",1427,809,18,SUB,0,true)
@@ -1856,7 +1871,7 @@ func campaign_card(i):
  txt(ch.name,cx,426,font_size,LIGHT,0,true)
  draw_line(Vector2(1152,461),Vector2(1522,461),EDGE,1.1,true)
  var line=""
- var ty=493
+ var ty=486
  for word in ch.story.split(" ",false):
   var test=word if line=="" else line+" "+word
   if sans.get_string_size(test,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x>370:
@@ -1866,7 +1881,9 @@ func campaign_card(i):
   else:line=test
  txt(line,1152,ty,19,LIGHT,-1)
  var payout=campaign_loot(i)
- txt(campaign_objective(i),1152,601,19,GREEN,-1)
+ if ty<554:
+  txt("Party average   •   Gear +%.1f"%party_gear(),1152,572,17,GOLD if party_gear()<SUGGESTED_GEAR[i] else SUB,-1)
+ txt(campaign_objective(i),1152,603,19,GREEN,-1)
  txt("Replay rewards" if won else "Chapter rewards",1152,637,19,GOLD,-1)
  for j in 3:
   var x=[1168,1301,1442][j]
@@ -1945,8 +1962,15 @@ func change_line(item):
  var slot=item[1]
  var was=item_rank(id,slot)
  var new_rank=spare_rank(item)
- var step=[11,4,4,4,2 if id==7 else 14][slot]
- var stat=["attack","health","health","health","healing" if id==7 else "skill damage"][slot]
+ if slot==0:
+  var gain=roundi(base_attack(id,new_rank))-roundi(base_attack(id,was))
+  return "%+d attack"%gain if gain else "Same attack"
+ if slot in [1,2,3]:
+  var total=armor_sum(id)
+  var gain=roundi(base_health(id,total+new_rank-was))-roundi(base_health(id,total))
+  return "%+d health"%gain if gain else "Same health"
+ var step=2 if id==7 else 14
+ var stat="healing" if id==7 else "skill damage"
  var amount=(new_rank-was)*step
  return "Same "+stat if amount==0 else ("%+d%% base "%amount)+stat
 

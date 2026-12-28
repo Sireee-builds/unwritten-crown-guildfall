@@ -85,6 +85,8 @@ func run():
  var late=sweep(10,6)
  var escort=sweep(10,7)
  var finale=sweep(10,8)
+ var max_level=sweep(100,8)
+ check(max_level==0,"Level alone defeated Chapter VIII with unupgraded gear")
  check(early<55 and middle==0,"Untrained parties steamroll the middle chapters")
  check(late==0 and escort==0 and finale==0,"Lv10 base gear should not clear the late campaign easily")
  for chapter in range(4,9):

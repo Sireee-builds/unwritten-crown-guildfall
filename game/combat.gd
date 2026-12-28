@@ -51,7 +51,7 @@ func chapter_strength(index):
  # A large level deficit leaves a party vulnerable, without locking entry.
  # Training the deployed heroes removes this penalty smoothly.
  var average=0.0
- for id in save_data.party:average+=level(id)
+ for id in save_data.party:average+=combat_level(id)
  average/=maxi(1,save_data.party.size())
  var gap=clampf(1.0-average/chapter.level,0.0,1.0)
  return chapter.power*(1.0+gap*gap*(.34 if index==3 else 1.8))
@@ -115,15 +115,33 @@ var down=0
 func init_unit(id,kind,p,life,power,attack_range):
  return {"id":id,"kind":kind,"p":p,"hp":float(life),"maxhp":float(life),"power":float(power),"reach":attack_range,"dir":Vector2.RIGHT,"act":"stand","anim":0.0,"dur":.55,"cool":0.0,"skills":[0.0,0.0,0.0,0.0],"flash":0.0,"guard":0.0,"freeze":0.0,"dot":0.0,"tick":0.0,"inv":0.0,"cast":0.0,"aim":Vector2.ZERO,"rad":110,"boss":false,"speed":220.0,"taunt":0.0,"walk":false,"boost":0.0,"mind":1.5,"index":0,
   "stance":tactic_for(id),"evade_cd":0.0,"evade_t":0.0,"evade_dir":Vector2.ZERO,"dodges":0}
+# Starting gear supports four full level gains. Each rank opens more of
+# the existing level curve. Keep a small gain for XP above that point.
+func full_growth_through(rank):
+ return 5.0+95.0*clampf(rank,0.0,15.0)/15.0
+
+func supported_steps(id,rank):
+ var earned=level(id)-1
+ var full=full_growth_through(rank)-1.0
+ return minf(earned,full)+.04*maxf(0.0,earned-full)
+
+func base_attack(id,rank):
+ return POWER[id]*(1+.055*supported_steps(id,rank))*(1+.11*rank)
+
+func base_health(id,total):
+ return HP[id]*(1+.066*supported_steps(id,total/3.0))*(1+.04*total)
+
+func combat_level(id):
+ return 1.0+.5*(supported_steps(id,item_rank(id,0))+supported_steps(id,armor_sum(id)/3.0))
+
 func mate(id,p,hostile=false):
- var lev=level(id)
- var life=HP[id]*(1+.066*(lev-1))*(1+.04*armor_sum(id))
- var dmg=POWER[id]*(1+.055*(lev-1))*(1+.11*save_data.weapon[id])
+ var life=base_health(id,armor_sum(id))
+ var dmg=base_attack(id,item_rank(id,0))
  if not hostile and 1 in practice_roster and 4 in practice_roster:life*=1.15
  if not hostile and id in [5,7] and 5 in practice_roster and 7 in practice_roster:dmg*=1.15
  return init_unit(id,"",p,life,dmg,REACH[id])
 func dungeon_strength(kind,rank):
- return [1.8,1.1,2.65][kind]*pow(1.33,rank-1)
+ return [1.8,1.1,2.65][kind]*pow(1.60,rank-1)
 func encounter_pack(tower,rank):
  var pack=[]
  if tower:
@@ -1188,7 +1206,7 @@ func tower_strength():
  var companions=save_data.party.size()-1
  var experience=0.0
  for id in save_data.party:
-  experience+=level(id)-1
+  experience+=combat_level(id)-1
  experience/=save_data.party.size()
  return Vector2((1+.34*companions)*(1+.007*experience),(1+.075*companions)*(1+.0018*experience))
 
