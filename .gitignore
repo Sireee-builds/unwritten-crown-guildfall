@@ -1,0 +1,26 @@
+# Godot regenerates these for each workspace.
+.godot/
+.import/
+.export/
+export_credentials.cfg
+*.translation
+*.tmp
+*.log
+*.pck
+/web/
+
+# Local asset archive, test captures and machine configuration.
+/library/
+/Previews/
+/Updates/*
+!/Updates/Overview.jpg
+!/Updates/Equipped.png
+!/Updates/Music.png
+/qa/fixtures/
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+/.local/

@@ -1,0 +1,8 @@
+{
+ "heroes":["halla","garrick","kestrel","edda","torren","corvin","nyra","liora"],
+ "recruit":[0,2400,4200,6600,9000,12000,16500,19500],
+ "slots":[0,4000,12000,24000],
+ "daily_attempts":2,
+ "dungeon_levels":10,
+ "arena_rewards":3
+}

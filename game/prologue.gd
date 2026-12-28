@@ -1,0 +1,317 @@
+extends "res://oath_battle.gd"
+
+# Each cue advances on its own. The portraits and battle use the same atlas frames as gameplay.
+const OATH_CUES=[
+ [5.3,"Halla","I saw my brother at the gate. We buried him last winter.","You promised me you’d let him rest.",0],
+ [5.0,"The Necromancer","He swore to guard this city. So did you.","Did you think that oath ended at the grave?",8],
+ [4.1,"Halla","We gave you that crown. We can take it back.","With me, guildmates!",0],
+ [60.0,"The guild strikes back"],
+ [3.4,"The Necromancer","Remember the words you swore?","“My breath belongs to the crown.”",8],
+ [3.1,"The oath takes their breath"],
+ [4.9,"Archmage   •   Lv. 80","Halla, look at me. Breathe when I touch the seal.","I can break the oath, but we have to leave together.",9],
+ [4.3,"The Archmage breaks the seal"],
+ [4.1,"Halla","I can breathe again. Where are we?","Did the others make it?",0],
+ [5.5,"Archmage   •   Lv. 80","All eight of you. The villagers took you in last night.","You’re in Willowbrook. Check the board for word of your friends.",9]
+]
+# Marks on the carpet, ordered by guildmate id. The speaker stands a step
+# ahead of the line and has room to turn back to the rest of the guild.
+const OATH_PLACES=[
+ Vector2(801,541),Vector2(629,429),Vector2(321,423),Vector2(386,615),
+ Vector2(569,621),Vector2(167,451),Vector2(464,411),Vector2(211,602)
+]
+const OATH_ORDER=[6,2,1,5,0,7,3,4]
+const OATH_NECRO=Vector2(1116,498)
+const OATH_MAGE=Vector2(911,586)
+# Positive id means a hero vocal, negative id means an effect with volume in dB.
+const OATH_AUDIO=[
+ [[.09,"gate",-15],[.59,"footstep",-19],[1.07,"footstep",-18]],
+ [[.43,"footstep",-15],[.94,"footstep",-16],[2.72,"portal",-21]],
+ [[1.65,"equip",-17],[2.73,"footstep",-20]],
+ [],
+ [[1.15,"portal",-16]], [[.09,"cast",-10],[.9,"shockwave",-9],[1.23,"hurt",0],
+ [1.54,"player_hurt",-17],[1.93,"kneel",7]],
+ [[.12,"portal",-13],[.73,"heal",-18]], [[.18,"cast",-9],[1.41,"shockwave",-12],
+ [1.88,"ice",-13],[2.43,"heal",-11],[3.11,"portal",-12]],
+ [[1.36,"footstep",-19]], [[.49,"footstep",-19],[3.03,"quest_accept",-18]]
+]
+var oath_beat=0
+var oath_time=0.0
+var oath_reveal=false
+
+func begin_intro():
+ screen="intro"
+ buttons.clear()
+ until=0
+ voice_bus.stop()
+ oath_beat=0
+ oath_time=0.0
+ oath_reveal=false
+ way=Vector2.DOWN
+ queue_redraw()
+
+func _oath_next():
+ buttons.clear()
+ if oath_beat+1>=OATH_CUES.size():
+  call("end_intro")
+  return
+ oath_beat+=1
+ if oath_beat==3:setup_oath()
+ oath_time=0
+ oath_reveal=false
+
+func intro_advance():
+ if screen!="intro" or oath_time<.12 or oath_beat==3:return
+ var cue=OATH_CUES[oath_beat]
+ if cue.size()>2 and not oath_reveal and oath_time<.25+(cue[2].length()+cue[3].length())/47.0:
+  oath_reveal=true
+ else:
+  _oath_next()
+
+func intro_update(dt):
+ if oath_beat==3:
+  if duel_freeze:return
+  var left=minf(dt,60.0-oath_time)
+  while left>.00001:
+   var step=minf(.04,left)
+   oath_step(step)
+   left-=step
+ var old=oath_time
+ oath_time+=dt
+ for event in OATH_AUDIO[oath_beat]:
+  if old<event[0] and event[0]<=oath_time:
+   if event[2]<0:snd(event[1],event[2])
+   else:say(event[2],event[1],true)
+ if oath_time>=OATH_CUES[oath_beat][0]:_oath_next()
+
+func _oath_fx(key,location,width,phase,mod=Color.WHITE):
+ if phase<0 or phase>=1:return
+ var rows=art.fx[key].at
+ var f=rows[int(phase*rows.size())]
+ if f[2]<2 or f[3]<2:return
+ var scale_fx=width/maxf(f[2],f[3])
+ var dimensions=Vector2(f[2],f[3])*scale_fx
+ draw_texture_rect_region(tex("guild/fx/"+key),Rect2(location-dimensions*.5,dimensions),Rect2(f[0],f[1],f[2],f[3]),mod)
+
+func _oath_backdrop(home):
+ if home:
+  draw_texture_rect_region(getres("maps/willowbrook.jpg"),Rect2(0,0,1600,900),Rect2(1000,689,1600,900))
+  draw_rect(Rect2(0,0,1600,900),Color("f3bb540b"))
+ else:
+  bg("audience")
+  draw_rect(Rect2(0,0,1600,900),Color("11062620"))
+
+func _oath_hero(i):
+ var t=oath_time
+ var p=OATH_PLACES[i]
+ var anim="stand"
+ var phase=-1.0
+ var dir=Vector2.RIGHT
+ var tint=Color.WHITE
+ var tall=1.25 if p.y<500 else 1.34
+ var approach=Vector2(0,0)
+ if oath_beat==0:
+  # The escort stops first. Halla takes the last steps alone.
+  var entry=.07+float(i%4)*.09
+  var end=1.31 if i==0 else .93+float(i%3)*.13
+  approach=Vector2(167,31) if i==0 else Vector2(64+i*6,12)
+  p-=approach*(1.0-smoothstep(entry,end,t))
+  if t>entry and t<end-.04:anim="walk"
+  if i==0 and t>3.17 and t<3.71:dir=Vector2.LEFT
+  if i==1 and t>3.25 and t<3.65:dir=Vector2.DOWN
+ elif oath_beat==1:
+  # Halla braces as the Sovereign closes in.
+  if i==0:
+   p.x-=34*smoothstep(2.72,3.1,t)
+   if t>2.72 and t<3.1:anim="walk"
+  if i==4:
+   p.x+=52*smoothstep(3.05,3.54,t)
+   if t>3.05 and t<3.54:anim="walk"
+ elif oath_beat==2:
+  if i==0:
+   p.x-=34*(1.0-smoothstep(2.83,3.42,t))
+   if t>1.78 and t<2.82:dir=Vector2.LEFT
+   if t>2.83 and t<3.42:anim="walk"
+  else:
+   if i==4:p.x+=52
+   var ready=2.46+float(i%4)*.13
+   p.x+=48*smoothstep(ready,ready+.57,t)
+   if t>ready and t<ready+.57:anim="walk"
+ elif oath_beat==4:
+  if i==0:
+   p.x+=23*smoothstep(.23,.58,t)
+   if t>.23 and t<.58:anim="walk"
+  if i==4 and t>2.31 and t<2.73:dir=Vector2.UP
+  if i==1 and t>2.1 and t<2.67:dir=Vector2.LEFT
+ if oath_beat>=5:
+  if i==0:p.x+=23
+  var delay=.91+(824-p.x)*.00132
+  var collapse=clampf((t-delay)/.77,0,1) if oath_beat==5 else 1.0
+  if collapse>0:
+   anim="kneel"
+   phase=collapse
+   p.x-=smoothstep(0,.58,collapse)*53
+   tint=Color("f280e3").lerp(Color("ccc1de"),minf(1,collapse*2.4))
+   if i==0 and oath_beat==6:
+    phase=1.0-.27*smoothstep(1.21,1.74,t)
+    tint=Color.WHITE
+   if i==0 and oath_beat==7:phase=.73+.27*smoothstep(0,.45,t)
+  if oath_beat==7:tint=tint.lerp(Color(1.6,1.75,1.91),smoothstep(1.83,3.35,t))
+ if i==0 and oath_beat in [0,2]:
+  aura(p-Vector2(0,103),130,155,Color(.89,.71,.4,.19))
+ oath_contact(p,55 if p.y<500 else 63)
+ oath_guildmate(i,p,dir,anim,phase,tall,tint)
+
+func _oath_curse():
+ var t=oath_time
+ _oath_fx("storm_cloud",OATH_NECRO-Vector2(2,236),414,t/1.51,Color("f07fff"))
+ var wave_progress=(t-.54)/1.66
+ if wave_progress>=0 and wave_progress<1:
+  var center=Vector2(1120-wave_progress*1120,448)
+  _oath_fx("thousand_cuts",center,545,wave_progress)
+ for at in OATH_PLACES:
+  var q=(t-.91-(824-at.x)*.00132)/1.03
+  _oath_fx("shadow_step",at-Vector2(0,39),197,q)
+  _oath_fx("smoke",at-Vector2(37,62),186,q-.36)
+ draw_rect(Rect2(0,0,1600,900),Color(.1,.035,.18,.51*smoothstep(1.86,3.0,t)))
+
+func _oath_rescue():
+ var t=oath_time
+ _oath_fx("eye_of_the_storm",OATH_NECRO-Vector2(0,134),462,(t-.64)/2.17)
+ var start=OATH_MAGE+Vector2(64,-177)
+ var end=OATH_NECRO-Vector2(0,102)
+ _oath_fx("spark_node",start,159,t/1.52)
+ var missile=(t-1.15)/.48
+ if missile>=0 and missile<1:
+  _oath_fx("spark_bolt",start.lerp(end,missile),187,missile)
+ _oath_fx("cold_star_hit",end,351,(t-1.53)/1.27)
+ _oath_fx("lions_bastion",Vector2(487,459),1016,(t-1.07)/2.93,Color(.8,1,1,.66))
+ for at in OATH_PLACES:
+  _oath_fx("dawnlight",at-Vector2(54,83),297,(t-1.71-at.x*.00058)/1.86,Color(.78,.96,1,.73))
+ draw_rect(Rect2(0,0,1600,900),Color(.9,.96,1,smoothstep(3.14,4.27,t)))
+
+func _oath_necromancer():
+ var t=oath_time
+ var p=OATH_NECRO
+ var pose=""
+ var progress=0.0
+ var tint=Color.WHITE
+ var face=-1
+ if oath_beat==0:
+  p+=Vector2(139,-39)
+  if t<.96:face=0
+ elif oath_beat==1:
+  p+=Vector2(139,-39)*(1-smoothstep(.16,1.45,t))
+  if t>.16 and t<1.45:pose="walk"
+  elif t>1.94 and t<4.43:
+   pose="channel"
+   progress=(t-1.94)/2.49
+   aura(p-Vector2(77,151),99,95,Color(.48,.19,.79,.27*sin(progress*PI)))
+ elif oath_beat==2:
+  if t>2.77:
+   pose="raise"
+   progress=(t-2.77)/1.33
+ elif oath_beat==4:
+  if t<.8:face=0
+  if t>1.55:
+   pose="channel"
+   progress=(t-1.55)/2.17
+ elif oath_beat==5 and t<1.89:
+  pose="ultimate"
+  progress=1.0-t/1.89
+ elif oath_beat==7:
+  p.x+=139*smoothstep(1.51,2.09,t)
+  if t>1.51 and t<2.09:pose="walk"
+  tint=tint.lerp(Color("759bfc"),smoothstep(1.52,1.86,t))
+ royal_actor(false,p,1.07,face,pose,progress,tint,age)
+
+func _oath_hall():
+ var t=oath_time
+ _oath_necromancer()
+ for i in OATH_ORDER:_oath_hero(i)
+ if oath_beat==5:_oath_curse()
+ if oath_beat==6:
+  draw_rect(Rect2(0,0,1600,900),Color(.1,.035,.18,.51*(1.0-smoothstep(0,.94,t))))
+  _oath_fx("dawnlight",OATH_MAGE-Vector2(0,145),471,t/1.64,Color(.6,.87,1))
+  var p=OATH_MAGE+Vector2(61,-42)*(1-smoothstep(.69,1.44,t))
+  var alpha=smoothstep(.17,.78,t)
+  aura(p-Vector2(0,108),145,153,Color(.14,.53,1,.3*alpha))
+  var pose="walk" if t>.69 and t<1.44 else ""
+  royal_actor(true,p,1.05,-1 if t<4.24 else 1,pose,0,Color(1,1,1,alpha),age)
+ elif oath_beat==7:
+  var pose="ultimate" if t<2.09 else "channel"
+  var progress=t/2.09 if t<2.09 else (t-2.09)/2.21
+  royal_actor(true,OATH_MAGE,1.05,1 if t<2.09 else -1,pose,progress,Color.WHITE,age)
+  _oath_rescue()
+ if oath_beat==4:draw_rect(Rect2(0,0,1600,900),Color(.02,.01,.05,1-smoothstep(0,.42,t)))
+ if oath_beat==2:draw_rect(Rect2(0,0,1600,900),Color(.02,.01,.05,smoothstep(3.86,4.1,t)))
+
+func _oath_wake():
+ var t=oath_time
+ var feet=Vector2(613,601)
+ var mage=Vector2(987,594)
+ var direction=Vector2.RIGHT
+ var pose=""
+ var progress=0.0
+ if oath_beat==8 and t>1.55 and t<2.41:direction=Vector2.LEFT
+ if oath_beat==9:
+  mage.x-=72*smoothstep(.16,1.03,t)
+  if t>.16 and t<1.03:pose="walk"
+  if t>3.25:direction=Vector2.UP
+ oath_contact(feet,64)
+ if oath_beat==8 and t<1.58:
+  oath_guildmate(0,feet,direction,"kneel",1.0-smoothstep(.41,1.58,t),1.49)
+ else:oath_guildmate(0,feet,direction,"stand",-1,1.49)
+ royal_actor(true,mage,1.04,-1,pose,progress,Color.WHITE,age)
+ if oath_beat==8:draw_rect(Rect2(0,0,1600,900),Color(.9,.96,1,1.0-smoothstep(.0,.91,t)))
+
+func _oath_dialogue(cue):
+ if cue.size()==2:
+  txt(cue[1],800,790,32,GOLD,0,true)
+  return
+ var box=Rect2(104,670,1392,183)
+ var face_rect=Rect2(134,696,131,131)
+ var who=cue[4]
+ if who<8:
+  draw_texture_rect(tex("guild/faces/"+rules.heroes[who]),face_rect,false)
+ else:
+  draw_rect(face_rect,Color("253255") if who==9 else Color("382142"))
+  var portrait_key="hero/sage50_boy/base" if who==9 else "hero/sovereign50_boy/base"
+  var crop=Rect2(35,19,90,90) if who==9 else Rect2(38,5,96,96)
+  draw_texture_rect_region(tex(portrait_key),face_rect,crop)
+ draw_rect(face_rect,Color("a4855d99"),false,1.0)
+ var speaker_color=Color("deb1ff") if who==8 else (Color("a5dcff") if who==9 else GOLD)
+ txt(cue[1],304,715,27,speaker_color,-1,true)
+ var reveal=999 if oath_reveal else int(maxf(0,oath_time-.18)*47)
+ txt(cue[2].left(reveal),304,763,25,LIGHT,-1)
+ txt(cue[3].left(maxi(0,reveal-cue[2].length())),304,802,25,LIGHT,-1)
+ if reveal>=cue[2].length()+cue[3].length():
+  txt("Enter village" if oath_beat==OATH_CUES.size()-1 else "Next",1416,803,17,GOLD,1)
+  var arrow=Vector2(1435+3*sin(age*5),803)
+  draw_colored_polygon(PackedVector2Array([arrow+Vector2(-6,-8),arrow+Vector2(5,0),arrow+Vector2(-6,8)]),GOLD)
+ mark(box,["next_line"])
+
+func intro_draw():
+ if oath_beat==3:
+  oath_battle_draw()
+  return
+ var home=oath_beat>=8
+ var cue=OATH_CUES[oath_beat]
+ _oath_backdrop(home)
+ if home:_oath_wake()
+ else:_oath_hall()
+ if oath_beat==0:draw_rect(Rect2(0,0,1600,900),Color(0,0,0,1-smoothstep(0,.68,oath_time)))
+ draw_rect(Rect2(0,0,1600,103),Color("070713dc"))
+ draw_line(Vector2(42,102),Vector2(1558,102),Color("ac8d56aa"),1.5)
+ txt("Prologue",55,52,26,GOLD,-1,true)
+ draw_line(Vector2(238,35),Vector2(238,70),EDGE,1.5)
+ txt("Willowbrook Village" if home else "The Broken Oath",266,52,24,LIGHT,-1)
+ btn("Skip intro",1438,52,233,["skip_intro"])
+ fade_rect(Rect2(0,610,1600,112),"08051100","080511ee")
+ draw_rect(Rect2(0,722,1600,178),Color("080511ee"))
+ _oath_dialogue(cue)
+ var bar_width=114.0
+ for i in OATH_CUES.size():
+  var x=800-(bar_width+12)*OATH_CUES.size()*.5+6+i*(bar_width+12)
+  var amount=1.0 if i<oath_beat else (oath_time/cue[0] if i==oath_beat else 0.0)
+  draw_rect(Rect2(x,873,bar_width,3),Color("625343"))
+  draw_rect(Rect2(x,873,bar_width*amount,3),GOLD)
