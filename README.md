@@ -6,17 +6,55 @@
 
 Choose one of eight guildmates to challenge the Fallen Sovereign. Each hero has a different reason to break their oath. After the Archmage saves the guild, your hero wakes in Willowbrook and takes on contracts to fund the guild. Recruit the remaining seven with gold, build a party of four and lead them across the river to Aurelis. The campaign spans eight chapters, with daily dungeons, monster battles and the Endless Tower.
 
+## Your first Journey
+
+Choose **New Game** and pick a portrait with the mouse or **1–8**. Press **Tab** to enter a name of up to 16 characters, or leave it blank to use the hero’s name. **Enter** finishes typing. Press it again to begin. Your name belongs to the Journey, so switching the party leader keeps it intact.
+
+In **The Broken Oath**, advance the dialogue one line at a time. During the 60-second duel, the four heroes move around the throne room, land basic attacks and cast spells. Press **1–4** to issue orders or **Space** to pause. **Skip Battle** appears only during that fight. Both routes lead to the guild’s defeat and the Archmage’s rescue. If you close the game mid-prologue, **Continue** restarts the current scene.
+
+| Choose a hero and name | The Broken Oath |
+| :---: | :---: |
+| ![Rowan choosing Liora and previewing her four skills](docs/screenshots/starter.jpg) | ![Liora confronting the Necromancer](docs/screenshots/prologue.jpg) |
+| **The duel** | **The rescue** |
+| ![The four heroes fighting the Fallen Sovereign in the throne room](docs/screenshots/oath-battle.jpg) | ![The Archmage addresses the player by name](docs/screenshots/rescue.jpg) |
+
+## Explore Willowbrook
+
+![Halla in the square between the Guild Hall and Armory](docs/screenshots/village.jpg)
+
+Walk with **WASD**, the arrow keys or a click. The village has a slower walking pace and an even gentler pace indoors. Press **M** to choose a destination. The clearer map keeps the same streets, buildings and shortcuts. Hover over a passing guildmate in the village, on the map or in the hall to see what they’re doing. Each of the eight heroes follows a different schedule.
+
+The **Guild Hall** and **Armory** share one floor. Walk to the left desk to recruit, the center board for missions or the right desk for equipment. Press **E** at a station or select its sign. Visit all eight resident homes, talk to the five people roaming the village and ask Mara for a dance. She’s the only villager with a solo dance animation.
+
+| Village map | Willowbrook Guild Hall |
+| :---: | :---: |
+| ![Willowbrook streets and destinations around the square](docs/screenshots/village-map.jpg) | ![Guildmates walking between the recruitment desk, mission board and smith](docs/screenshots/willowbrook-hall.jpg) |
+| **Armory** | **The Old Hearth** |
+| ![Equipment selection at the right-hand desk](docs/screenshots/armory.jpg) | ![Visit Aldren by his hearth](docs/screenshots/old-hearth.jpg) |
+| **Mara at the market** | **Your cottage** |
+| ![Mara dancing near Arena Road](docs/screenshots/mara.jpg) | ![A walkable cottage with backpack, chest and upgrade controls](docs/screenshots/cottage.jpg) |
+
 ## Achievements
 
-Press **B** in Willowbrook or open **Achievements** from the Guild Ledger. Follow 18 milestones across Story, Guild and Trials. A badge marks each page with unclaimed rewards. The [illustrated reward guide](ACHIEVEMENTS.md) shows all 18 original icons, goals and one-time payouts.
+Press **B** in Willowbrook or open **Achievements** from the Guild Ledger. The [illustrated reward guide](ACHIEVEMENTS.md) covers all **36 achievements** worth a combined **18,350 gold and 32 monster cores** per Journey. Bronze frames mark goals in progress, gold means a reward is ready, and jade marks collected rewards.
+
+Choose **Find foes** on a Journal goal to see where to meet missing monsters. **Field Journal → All monsters** opens the full guide to 26 encounters, including the Bell Keeper.
 
 | Story | Trials |
 | :---: | :---: |
 | ![Campaign and contract milestones with individual claim buttons](docs/screenshots/achievements-story.jpg) | ![Gear, dungeon, arena and tower milestones](docs/screenshots/achievements-trials.jpg) |
+| **Guild** | **Tower** |
+| ![Recruitment, village repairs and expeditions](docs/screenshots/achievements-guild.jpg) | ![Progress toward higher floors in the Endless Tower](docs/screenshots/achievements-tower.jpg) |
+| **Journal** | **Mastery** |
+| ![Creature groups and buttons to find missing foes](docs/screenshots/achievements-journal.jpg) | ![Goals for training, equipment, quests and home improvements](docs/screenshots/achievements-mastery.jpg) |
+| **Monster Guide** | **Reward notification** |
+| ![First locations for unseen monsters and recorded entries](docs/screenshots/monster-guide.jpg) | ![An achievement notification with its framed icon](docs/screenshots/achievement-unlock.jpg) |
 
 ## Building a guild
 
-Open **Party → Auto Tactics** to change how each recruit fights. Save different formations for the campaign, tower and dungeons under **Party Presets**. Press **T** or click the linked portraits’ skill button when two compatible heroes are ready. All pairs share one use per wave.
+Start at the **Quest Board**. The first victory on **The North Road** pays 6,400 gold. If you started with Halla, that covers a second party slot and Garrick. Deploy him and press **T** in battle to use **Shatter** together. All pairs share one use per wave.
+
+Open **Party → Auto Tactics** to assign each recruit an approach. Heroes and enemies reposition between attacks, make room for allies and evade incoming blows. Watch Nyra flank a target or Torren step between an enemy and a ranged ally. Move manually to override Auto. Save separate formations for the campaign, tower and dungeons under **Party Presets**.
 
 Press **G** in Willowbrook or select **Guild Ledger** inside the Guild Hall. Send a reserve hero on an expedition, read Oren’s observations, or repair Nell’s mill after completing **The North Road**. The new council room in Aurelis opens after Chapter VII.
 
@@ -27,8 +65,8 @@ Press **G** in Willowbrook or select **Guild Ledger** inside the Guild Hall. Sen
 | ![First-clear gold and XP on all three quest cards](docs/screenshots/quests.jpg) | ![Ledger with expeditions, field journal, village repairs and the council](docs/screenshots/ledger.jpg) |
 | **Expeditions** | **Field Journal** |
 | ![Three routes and a choice of reserve heroes](docs/screenshots/expeditions.jpg) | ![Oren’s field notes about the hound and gear found after victory](docs/screenshots/journal.jpg) |
-| **Restored mill** | **Willowbrook Guild Hall** |
-| ![Nell’s repaired mill and Mara’s bread stall](docs/screenshots/mill.jpg) | ![Hall and mission board, with a link to the Guild Ledger](docs/screenshots/willowbrook-hall.jpg) |
+| **Restored mill** | **Auto combat** |
+| ![Nell’s repaired mill and Mara’s bread stall](docs/screenshots/mill.jpg) | ![Halla and Corvin fighting beside the scout in Chapter II](docs/screenshots/auto-combat.jpg) |
 
 ## Gear and leveling
 
@@ -47,14 +85,6 @@ The map shows the goal, recommended level, gear and payout for each chapter. Pro
 | ![The party guarding the wagon on the river road](docs/screenshots/escort.jpg) | ![Reserve members gathered beside the map table at sunset](docs/screenshots/council.jpg) |
 | **The Bell Keeper** | **Reserve training** |
 | ![Bell Keeper challenge after earning the clapper](docs/screenshots/keeper.jpg) | ![Training limit in the Aurelis yard](docs/screenshots/training.jpg) |
-
-## Choose your hero
-
-Select **New Game** and click a portrait or use **1–8**. Preview the hero’s abilities, then confirm with **Begin** or **Enter**. **Esc** cancels without creating a Journey.
-
-| Starter selection | The Broken Oath |
-| :---: | :---: |
-| ![Liora and her four skills alongside the full guild](docs/screenshots/starter.jpg) | ![Liora confronting the Necromancer about the captain](docs/screenshots/prologue.jpg) |
 
 ## Title menu
 
@@ -78,11 +108,11 @@ Use **Save Game** on the title screen or press **H** in Willowbrook to save from
 
 ## Screenshots
 
-| Willowbrook | Campaign route |
+| Guild roster | Campaign route |
 | :---: | :---: |
-| ![Halla and her guildmates in Willowbrook with rewards waiting](docs/screenshots/village.jpg) | ![Chapter markers on the road to Aurelis](docs/screenshots/campaign.jpg) |
-| **Guild roster** | **Daily dungeons** |
-| ![Eight guildmates and party slots](docs/screenshots/roster.jpg) | ![Gold, XP and Monster Core dungeon selection](docs/screenshots/dungeons.jpg) |
+| ![Eight guildmates and party slots](docs/screenshots/roster.jpg) | ![Chapter markers on the road to Aurelis](docs/screenshots/campaign.jpg) |
+| **Daily dungeons** | **Equipping a drop** |
+| ![Gold, XP and Monster Core dungeon selection](docs/screenshots/dungeons.jpg) | ![Compare a drop against the equipped item](docs/screenshots/equipment.jpg) |
 | **Endless Tower** | **Home storage** |
 | ![Four guildmates facing the Astral Colossus on floor ten](docs/screenshots/tower.jpg) | ![Backpack, chest and equipment at home](docs/screenshots/storage.jpg) |
 
@@ -121,7 +151,7 @@ The game loads the original JPEG backgrounds directly and caches each texture on
 
 ## Development
 
-The source lives in `game/`. The `qa/` directory contains 24 automated suites. With Godot available, run `node run-tests.cjs` from the root. The runner imports assets and uses temporary fixtures for test inventory and audio settings.
+The source lives in `game/`. The `qa/` directory contains 30 automated suites. With Godot available, run `node run-tests.cjs` from the root. The runner imports assets and uses temporary fixtures for test inventory and audio settings. See the [test results](QA.md#automated-checks) for the opening fights, team progression and equipment comparisons.
 
 Development guides used for this update include [dialogue systems](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/dialogue-systems/SKILL.md), [GDScript patterns](https://github.com/alexmeckes/godot-claude-skills) and [Godot testing and exports](https://github.com/Randroids-Dojo/Godot-Claude-Skills).
 

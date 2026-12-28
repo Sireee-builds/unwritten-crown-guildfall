@@ -1,5 +1,28 @@
 # Guildfall patch notes
 
+## The Broken Oath and life in Willowbrook
+
+### Opening story
+
+- Choose a starter and a name of up to 16 characters. Leaving the name blank uses the starter’s name. The Archmage uses that name during the [rescue](docs/screenshots/rescue.jpg).
+- **Skip Battle** appears only during the [one-minute battle](docs/screenshots/oath-battle.jpg). It takes you to the defeat. The collapse, rescue and awakening still play. Dialogue advances one exchange at a time. Continue and Load restore the current scene for unfinished new Journeys. Older saves still open in the village.
+- Torren and Nyra close in for basic attacks and move to different flanks. Corvin and Liora change positions between spells. Press **1–4** or choose a portrait to give an order. **Space** pauses the battle.
+- Nyra’s [Shadow Step](docs/screenshots/prologue-shadow-step.jpg) now follows her blades. Removed the stationary violet fire over the Necromancer and under the [fallen guildmates](docs/screenshots/prologue-defeat.jpg).
+
+### Around town
+
+- Walk through the [Guild Hall](docs/screenshots/willowbrook-hall.jpg), [Armory](docs/screenshots/armory.jpg), all eight village homes including [Old Hearth](docs/screenshots/old-hearth.jpg), and your own cottage. The guild and smith share one floor. Walk to the desks or select their signs.
+- The party leader and townsfolk walk more slowly. Recruited guildmates have individual errands inside and outside the guild. Your leader and heroes away on expeditions stay out of this rotation.
+- Mara dances with her festival sprites. Villagers without dance frames stay grounded. The village map and menus have a clearer view without the haze.
+
+### Battles and achievements
+
+- Heroes on Auto reposition after closing to range. Enemies flank, pursue and dodge. Early fights last longer, and the second mission rewards having a recruit. See the [battle trials](QA.md) for party and gear comparisons.
+- The [achievement book](ACHIEVEMENTS.md) now has 36 illustrated goals across six tabs. Bronze, gold and jade frames show progress, available rewards and completed claims. The combined reward pool is 18,350 gold and 32 cores per Journey.
+- New goals cover tower floors, equipment, expeditions and discoveries. The [Monster Guide](docs/screenshots/monster-guide.jpg) points to encounters for all 26 creatures, including the Bell Keeper and Flame Tyrant.
+
+The full test run passed 30 suites and 214,832 checks.
+
 ## Achievements
 
 - Open **Achievements** in Willowbrook or the Guild Ledger, or press **B**. The book shows progress, [18 illustrated milestones](ACHIEVEMENTS.md) and a badge for rewards waiting on each page.

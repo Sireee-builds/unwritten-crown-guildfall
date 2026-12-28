@@ -1,33 +1,39 @@
 # Guildfall · Local play guide
 
-[Play in this browser](http://127.0.0.1:8429/) · [View game screens](Updates/Overview.jpg)
+[Play in this browser](http://127.0.0.1:8429/) · [View game screens](README.md) · [Test results](#automated-checks)
 
 After an update, reload with Ctrl+F5. If the link stops responding after a restart, run **Play-Guildfall.cmd** in this folder. It uses Node.js to serve the web folder on this computer.
 
-## Equipment and music
+## Start a Journey
+
+1. Choose **New Game**. Click a portrait or use the arrow keys or **1–8** to preview Halla, Garrick, Kestrel, Edda, Torren, Corvin, Nyra or Liora.
+2. Click **Your name** or press **Tab**. Enter up to 16 characters, or leave the field blank to use your starter’s name. **Enter** or **Esc** finishes editing. Once outside the name field, press **Enter** or select **Begin** to start. **Back** or **Esc** at hero selection cancels without creating a save.
+3. In **The Broken Oath**, click or press **Space** or **Enter** to reveal or advance one dialogue line. Your starter confronts the Necromancer. Torren, Nyra, Corvin and Liora then fight the Fallen Sovereign.
+4. During the [60-second duel](docs/screenshots/oath-battle.jpg), the heroes move around the throne room, land basic attacks and cast spells. Press **1–4** or click a portrait to issue an order. When a hero’s charge is full, select them to unleash an ultimate. **Space** pauses or resumes the duel. **Skip Battle** appears only during combat and leads to the defeat. The level 80 Archmage still rescues the guild and you wake in Willowbrook. No gold or dungeon entries are spent.
+5. Your chosen guildmate starts free with one party slot. Recruit the others with gold. Halla costs 1,800 gold if you choose someone else. Changing the party leader keeps your player name and starter’s story intact.
+
+## Saves and checkpoints
+
+- **Continue** opens your current Journey. An unfinished prologue resumes from the beginning of its current scene. Reloading during the duel restarts the duel. **New Game** creates a separate Journey.
+- **Save Game** makes a manual checkpoint. Press **H** in the village to save through the Field Guide, or press **Esc** in the village to return to the title screen and choose **Save Game**. Making a new checkpoint replaces the previous one for that Journey.
+- In **Load Game**, select a Journey. Choose **Continue** for its latest autosave or **Restore copy** to open its checkpoint in a new Journey. After the prologue, both return you to Willowbrook. Browser saves stay in the current browser profile. Clearing site data or ending a private browsing session can remove them.
+
+## Equipment, storage and music
 
 - Open **Backpack** on a dungeon victory screen, press **I** in the village or open **Armory → Details → Backpack**. Select a drop, choose **Equip**, check the change and confirm. The item goes to its named guildmate, including heroes in reserve. The old item returns to the same backpack space with its precise rank, even if the backpack is full.
 - At **My Home → Manage items**, choose a stored item to equip it directly. Keep one backpack slot free for the old item. If your backpack is full, deposit something first.
+- Inside [your cottage](docs/screenshots/cottage.jpg), press **E** or choose **Manage items** to deposit spare loot, retrieve it, sell for gold or salvage for cores. When your backpack is full, you receive a warning and miss the new gear drop. Gold, XP and core rewards still arrive.
+- **Improve house** costs 4,500 then 14,000 gold and raises backpack capacity from 8 to 12 to 16. **Expand chest** costs 2,500 then 8,000 gold and raises storage from 12 to 18 to 24. Equipped gear stays with the guildmate.
 - Each armor piece adds 4% of base health per rank. Individual swaps leave the other two pieces alone. The smith upgrades all three equipped pieces together up to rank 15. Weapon ranks add attack and accessories improve skills.
 - Select **Music** from the title screen or **Help** in the village. Choose one of the four tracks using a click or keys 1–4. Adjust music alone with the volume bar or arrow keys. **Mute all** silences the whole game. **Settings** lets you change music, sound effects and voices independently. The matching illustration appears on the title screen. Select **Village scene** to return to the layered village. Each launch advances both the scene and its track. The default village opens with **Road to Aurelis**. The four illustrations use **Road to Aurelis**, **Moonlit Crossing**, **Lantern Reel** and **River Fair** in order. On the web, click or press a key to start playback. A muted mix or music volume of zero stays silent when you reopen the game.
 
-## Where to begin
-
-- **New Game** lets you choose Halla, Garrick, Kestrel, Edda, Torren, Corvin, Nyra or Liora. Click a portrait or use the arrow keys or **1–8**. Confirm with **Begin** or **Enter**. Returning with **Back** or **Esc** leaves all saves unchanged.
-- Your chosen guildmate starts free with one party slot. Recruit the others with gold. Halla costs 1,800 gold if you choose someone else. Changing the party leader later leaves the starter’s identity intact.
-- In **The Broken Oath**, your starter confronts the Necromancer, then Torren, Nyra, Corvin and Liora fight the Fallen Sovereign for one minute. The defeat and rescue are scripted. The fight doesn't cost gold or dungeon attempts. Select a hero with 1–4 or their portrait. Select them when their purple meter is full to use an ultimate. Space pauses the battle.
-- During dialogue, click or press Space or Enter to reveal a line or advance. **Skip intro** or Esc takes you to Willowbrook. The Archmage appears at level 80. The Sovereign and Sage use the highest-tier sprite sheets in the supplied library.
-- **My Home** in the village takes you to your cottage. Inside, press E or choose **Manage items** to deposit spare loot, retrieve it, sell for gold, or salvage for cores. When your backpack is full, you receive a warning and miss the new gear drop. Your gold, XP and core rewards are unaffected.
-- **Improve house** costs 4,500 then 14,000 gold and raises backpack capacity from 8 to 12 to 16. **Expand chest** costs 2,500 then 8,000 gold and raises storage from 12 to 18 to 24. Equipped gear stays with the guildmate.
-- **Continue** opens your current Journey. **New Game** starts another one without deleting previous progress.
-- **Save Game** makes a manual checkpoint for the current Journey. Press **H** in the village to save through the Field Guide, or press **Esc** in the village to save on the title screen. Saving again replaces just that Journey’s manual checkpoint.
-- In **Load Game**, select a Journey. Choose **Continue** for its latest autosave or **Restore copy** to open its checkpoint in a new Journey. Both return you to Willowbrook. Browser saves stay in the current browser profile. Clearing site data or ending a private browsing session can remove them.
-
 ## Achievements
 
-Select **Achievements** in Willowbrook or the Guild Ledger. Press **B** to open and close the book. The left and right arrows change pages. Red badges count rewards waiting for collection. Open the [illustrated list](ACHIEVEMENTS.md) for all 18 goals and rewards.
+Select **Achievements** in Willowbrook or the Guild Ledger. Press **B** to open and close the book. The left and right arrows move among Story, Guild, Trials, Tower, Journal and Mastery. Red badges count unclaimed rewards. The [36 illustrated goals](ACHIEVEMENTS.md) offer a total of **18,350 gold and 32 cores** per Journey.
 
-Each reward can be claimed once per Journey. It remains available after changing gear or putting a hero in reserve. Earlier saves receive credit for verifiable milestones. Win in each dungeon and claim an expedition reward after this update to earn those two entries.
+Bronze frames mark unfinished goals. Select **Claim** on a gold frame to collect its reward. The frame turns jade after the payment is saved. Each reward can be claimed once per Journey. It remains available after changing gear or moving a hero to reserve. Earlier saves receive credit for milestones their records can verify.
+
+Choose **Find foes** on a monster goal or **All monsters** in Oren’s Field Journal. The [Monster Guide](docs/screenshots/monster-guide.jpg) lists unseen creatures first, with a chapter and wave, upcoming Tower floor or special challenge. Enter a battle to record a sighting. Clearing the campaign, challenging the Bell Keeper and reaching Tower floor 50 lets a fresh Journey encounter all 26 monsters. The last new Tower boss is the Flame Tyrant.
 
 ## Guild Ledger and party orders
 
@@ -104,15 +110,19 @@ At **Victory**, choose **Continue** to climb immediately or **Quit** to return t
 
 This sequence repeats after floor 50. Prop placement changes within each set of ten. The three daily dungeons have their own treasure, book and crystal arrangements.
 
-Both modes share a party HUD with a combined enemy health bar. **Auto On** makes your fighter approach enemies, use attacks and skills, and pick new targets after a kill or wave. Click a point or move with the keyboard to take control. **Auto Off** leaves the selected fighter under manual control. Teammates still fight. Click an enemy or hold Space to close the gap. Select **Pause** or press Esc to stop the fight and **Resume** to return.
+## Combat and movement
+
+With **Auto On**, your fighter approaches, attacks and changes position while skills recharge. Ranged heroes back away from pressure. Nyra approaches from an angle, and Torren can step between a threat and a ranged ally. Monsters can flank, spread out, dodge and step away from a committed attack. Watch their windups and move before the hit lands.
+
+Click a point or press a movement key to override Auto. With **Auto Off**, you control the selected fighter while teammates keep their orders. Click an enemy or hold **Space** to approach and attack. Select **Pause** or press **Esc** to stop a normal battle and **Resume** to return.
 
 ## A route through Willowbrook
 
-1. Press **M** and select **The Old Hearth**. Your leader walks to the house. Inside, press **E** or select Aldren. Listen to his greeting, ask who brought you there, then choose **Dance**. All eight resident homes and five roaming residents have voiced greetings. Questions and answers are text. To leave the home, choose **Village**, use the door or press Esc.
-2. Open the map and select **Guild Hall**. Switch missions with the side arrows or use **Recruit Guildmates** to visit the roster. You can also select **Armory** directly in the village.
-3. Choose **Armory → Collection**. The six tabs show your equipment and the five rarity previews. All eight guildmates have a weapon, headpiece, body armor, boots and accessory. You can browse gear for any guildmate. Selecting a recruited hero’s item opens the smith at its current rank. Previewing gear never spends currency.
-4. Upgrade Halla’s armor three times. The purchases cost 375, 750 and 1,125 gold. In **Details**, head, body and feet should now all show green Uncommon icons and +3. The weapon and accessory ranks should be unchanged. Raising a weapon increases attack. A set raises health. Accessory mastery uses cores to increase skill damage or Liora’s healing.
-5. On Journey, try **The North Road** at the Quest Board. The first victory awards 6,400 gold. In **Party** buy the second slot for 4,000 and recruit Garrick for 2,400. Use **Deploy** if he is in reserve. Select **Lead** or press 1–4 in the village to change who walks around.
+1. Press **M** to open the [village map](docs/screenshots/village-map.jpg). Select **The Old Hearth**. Walk around with **WASD**, the arrow keys or a click. Press **E** or select Aldren to speak. All eight homes have walkable interiors. Residents have voiced greetings and written replies. Leave by the door, **Village** or **Esc**.
+2. Meet the five roaming villagers. Speak to [Mara](docs/screenshots/mara.jpg) near the western market and select **Dance** or press **D**. Only Mara offers this action. Hover over a guildmate on the map, in the village or in the hall to see their name and current errand. All eight heroes have staggered schedules. Your leader and heroes on expedition stay out of the roaming group.
+3. Enter the [Guild Hall](docs/screenshots/willowbrook-hall.jpg) or [Armory](docs/screenshots/armory.jpg). Both entrances lead to the same floor. Walk left to recruit, to the center for the mission board or right to buy equipment. Press **E** or **Enter** at a desk, or click its sign. Movement is slower indoors. A movement key cancels a click destination.
+4. Try **The North Road** at the mission board. The first victory awards 6,400 gold. If Halla is your starter, buy the second party slot for 4,000 and recruit Garrick for 2,400. Use **Deploy** if he is in reserve. Select **Lead** or press **1–4** to change who walks around.
+5. Open **Armory → Collection** to preview each of the five rarities. Choose an owned hero’s item to see the actual rank. Checking a preview costs nothing. After earning more gold, buy three armor upgrades for one hero at 375, 750 and 1,125 gold. From +0, the head, body and feet should all reach Uncommon +3. Weapon and accessory ranks should stay unchanged.
 6. Follow the western Arena Road to Suncrest Colosseum. Practice with a hero or the entire party. Practice pays no rewards and an unresolved spar ends in a draw at 90 seconds. Monster Arena has 100 stages with three rewarded victories per day. Endless Tower increases in difficulty each floor.
 7. Try the eastern portal for Gold, XP and Monster Core dungeons. Each dungeon has two entries per local calendar day, shared among its ten levels. Entry spends an attempt even if you retreat.
 
@@ -133,7 +143,7 @@ At +0, you get full attack and health growth through level 5. Beyond the support
 
 Party averages on the map and at the dungeon entrance use all five equipped slots of each deployed hero. Each hero’s attack and health use their own equipment. A powerful accessory can raise the party average while leaving its wearer short on defense.
 
-At dungeon tier 10, aim for level 50 and +9 in XP, level 55 and +10 in Gold, and level 60 and +11 in Monster Core. A warning appears before entry when the average is low. The first tier retains its previous difficulty. Daily attempts are still spent on entry.
+At dungeon tier 10, aim for level 50 and +9 in XP, level 55 and +10 in Gold, and level 60 and +11 in Monster Core. A warning appears before entry when the average is low. Daily attempts are spent on entry.
 
 ## Equipment progression
 
@@ -151,10 +161,14 @@ Tiers follow the existing saved ranks. Reaching a threshold changes the art and 
 
 | Action | Input |
 | --- | --- |
+| Prologue dialogue | Click, Space or Enter to reveal or advance a line |
+| Prologue duel | 1–4 or portraits for orders, Space to pause, Skip Battle to continue to the defeat |
 | Walk | WASD, arrows or click ground |
 | Village map | M or Map |
 | Visit a stop or talk | Click a building or resident, or press E nearby |
-| During a conversation | 1 or 2 to ask, D to dance, Esc to leave |
+| During a conversation | 1 or 2 to ask, D to request Mara’s dance, Esc to leave |
+| Use a Guild Hall or Armory desk | E or Enter nearby, or click its sign |
+| Show a guildmate’s activity | Hover over them in the village, hall or map |
 | Party, quests, field guide, guild ledger, achievements | P, J, H, G, B in the village |
 | Backpack | I in the village, roster, armory or dungeon lobby |
 | Music and sound | Title screen or village Help menu |
@@ -170,40 +184,79 @@ The first click enables browser audio. The story uses written dialogue, characte
 
 ## Automated checks
 
-Use **qa/Run-bots.cmd** to repeat the 24 Godot 4.7.2 test suites with isolated test characters. Run **node build-web.cjs** to export **game** into **web**. New equipment art is in **game/art/gear**.
+All **30 suites passed 214,832 checks** in the recorded Godot 4.7.2 run. Run `node run-tests.cjs` from the project root or open **qa/Run-bots.cmd** on Windows. The suites use isolated profiles. Run `node build-web.cjs` separately to refresh the browser build.
 
 | Suite | Coverage | Checks |
 | --- | --- | --- |
-| Village | 8 homes, 13 residents, 26 answers, 13 dances, 5 venues, 200 equipment images and 30 purchases | 19,381 |
-| Interface | 147 screen states, hit areas, controls, equipment routing and dungeon entry | 26,328 |
-| Starter story | Eight perspectives, speaker portraits, cue timing, rescue and legacy saves | 788 |
+| Village | 8 homes, 13 residents, 26 replies, Mara’s 48-frame dance by click and keyboard, 5 venues, 200 equipment images and 30 purchases | 27,466 |
+| Interiors | Keyboard and click movement, indoor speed, desk interactions, all 8 homes and the player cottage | 1,162 |
+| Guildmate routines | All 8 schedules, street and hall routes, spacing and expedition availability | 79,778 |
+| Interface | 147 screen states, hit areas, controls, equipment routing and dungeon entry | 26,303 |
+| Starter story | Eight perspectives, speaker portraits, cue timing, rescue and legacy saves | 908 |
+| Player names | Name entry and limit, keyboard focus, canceling, saves and restored Journeys | 460 |
 | Starter battles | Recruitment, saved leaders and 384 first quest and chapter battles | 467 |
-| Prologue | 60-second fight and hero orders | 87 |
+| Prologue | 60-second fight, orders, mandatory scenes and battle-only skip in live and paused play | 444 |
+| Prologue movement | Footwork and animations at four frame rates, melee distance, manual orders and checks for violet fire | 143 |
 | Controls | Auto, Pause, countdown, defeat, scaling, 100 tower layouts and 80 room previews | 21,252 |
 | Campaign | 8 chapters, replay rewards, 17 campaign battles and enemy assets across 50 tower floors | 7,202 |
-| Combat | 225 simulated battles | 2,159 |
-| Home | Save migration, item transfers, upgrades, capacity limits, selling and salvage | 2,715 |
+| Combat | 225 simulated battles | 2,154 |
+| Opening difficulty | 104 battles covering all starters, opening time and health, movement after approach, team readiness and progression | 627 |
+| Footwork | 39 bouts covering post-attack movement, flanking, spacing, enemy reactions and manual control | 149 |
+| Home | Save migration, item transfers, upgrades, capacity limits, selling and salvage | 2,674 |
 | Equipment | Dungeon drops, five gear slots, old gear, save compatibility and stat changes | 388 |
-| Title menu | 21 layouts, scene and track rotation, mute, manual checkpoints, eight Journeys and restore copies | 1,956 |
+| Title menu | 25 layouts, scene and track rotation, mute, manual checkpoints, eight Journeys, interrupted prologues and restore copies | 2,385 |
 | Music | Looping, crossfades, dialogue volume, reloads and controls | 2,729 |
 | Combat decisions | Five linked skills, cooldowns, evasions, tactics and starter viability across 312 fights | 586 |
 | Story objectives | Mission conditions, Bell Keeper, guard limits, legendary choice and epilogues | 1,579 |
 | Contracts | Board and desk, both waves, previews, first-clear and replay rewards, failure and saved progress | 145 |
-| Equipment sets | Individual locks, old saves, swaps, protection and damage reduction | 544 |
-| Guild and village | Timed expeditions, day limits, mill, training, trophy and council views | 1,219 |
-| Journal | Actual encounters, counters, victories, dropped gear, page controls and persistence | 957 |
+| Equipment sets | Individual locks, old saves, swaps, protection and damage reduction | 543 |
+| Guild and village | Timed expeditions, day limits, mill, training, trophy and council views | 1,213 |
+| Journal | Actual encounters, counters, victories, dropped gear, page controls and persistence | 1,141 |
 | Orders | Three party presets, tactics, slots, save migration and availability | 1,096 |
 | Campaign balance | All 70 four-member rosters, 507 battles, level 100 without upgrades and recommended teams | 517 |
 | High-level gear | 180 fights across the campaign, Bell Keeper, tower, daily dungeons and arena | 3,816 |
 | Stat scaling | 1,323 deployments covering every hero, gear rank, equipment comparisons, swaps, old saves and synergies | 16,206 |
-| Achievements | All 18 awards, actual battle starts, legacy saves, failed writes, duplicate claims and checkpoint copies | 616 |
-| Achievement interface | 48 views, keyboard and mouse navigation, 18 distinct icons and 18 individual payouts | 2,515 |
+| Achievements | 36 awards, actual encounters, legacy saves, failed writes, duplicate claims and checkpoint copies | 1,693 |
+| Achievement interface | 110 views, keyboard and mouse navigation, 36 individual payouts, 3 frame states and the Monster Guide | 9,606 |
 
-All 24 suites passed **115,248 checks** in development. The progression test uses Auto and one fixed order per four-hero combination. At level 10 without upgrades, the 70 teams scored zero wins in each of Chapters VI, VII and VIII. At the suggested level and gear rank, Halla, Garrick, Kestrel and Liora won all 15 trials across IV–VIII. Five other teams without Liora each won all nine of their VI–VIII trials with level 45 and rank 9 gear.
+### Opening battles and first hires
 
-Level 100 parties with all five equipment slots at +0 lost Chapter VIII in 70 of 70 roster trials. With four test lineups at levels 45 and 100, rank-zero parties won just 3 of 80 fights across ten challenges, including no victories in the 24 tier 10 dungeon runs. The same four teams at the recommended tier 10 levels and gear ranks won all 12 dungeon fights. All eight individual heroes at level 24 with +5 equipment had more attack and health than their own level 100 version with +0 gear.
+A separate Auto playtest ran **672 battles**. Each solo mission used all eight level 1 starters with +0 equipment and six fixed seeds each. Each two-hero mission used all 28 possible pairs with three seeds each, in a fixed order per pair. HP is the average percentage left at the end of a battle, including losses. Times are simulated combat seconds.
 
-Two fresh browser Journeys in Chrome covered the ledger, expeditions, roster, tactics, smith, Guildmate Details and tier 10 dungeon warning. Halla also cleared The North Road and earned 6,400 gold, 350 XP and a gear drop on each run. Simulated battles do not measure time spent grinding or human win rates.
+| Encounter | Team | Wins | Mean HP left | Mean time |
+| --- | --- | ---: | ---: | ---: |
+| The North Road | Solo, level 1, +0 | 48/48 | 66.6% | 18.8 s |
+| Chapter I | Solo, level 1, +0 | 48/48 | 72.9% | 17.7 s |
+| Tower floor 1 | Solo, level 1, +0 | 48/48 | 84.4% | 12.9 s |
+| Monster Arena stage 1 | Solo, level 1, +0 | 48/48 | 80.5% | 12.5 s |
+| Gold Dungeon level 1 | Solo, level 1, +0 | 43/48 | 58.4% | 29.7 s |
+| A Stolen Banner | Solo, level 1, +0 | 1/48 | 0.1% | 21.8 s |
+| A Stolen Banner | Pair, level 3, +0 | 84/84 | 75.2% | 19.4 s |
+| Chapter II | Solo, level 1, +0 | 3/48 | 9.8% | 21.7 s |
+| Chapter II | Pair, level 3, +0 | 84/84 | 74.4% | 17.2 s |
+| Chapter III | Pair, level 5, +1 | 69/84 | 46.6% | 26.4 s |
+| Shadow at the Ruins | Pair, level 10, +2 | 84/84 | 75.3% | 19.2 s |
 
+Every starter cleared **The North Road** and **Chapter I** on every tested seed. The jump in difficulty at the next mission makes the first recruit a useful investment. Try Halla and Garrick together for **Shatter**. At level 5 with +1 gear they cleared Chapter III on all three seeds. Other pairings needed more preparation.
+
+After first reaching basic attack range in each wave, the solo heroes kept moving in all 336 encounters. In Chapter I they averaged 747 pixels of walking per fight after closing in, excluding dashes. Enemies averaged 706 pixels of walking and completed 6.1 attacks. A completed attack can still miss a hero who moved away.
+
+### Campaign and gear
+
+The campaign test used Auto and one fixed order per four-hero combination. At level 1 with +0 gear, 8 of 70 teams cleared Chapter IV and none cleared Chapter V. At level 10 with +0 gear, none of the 70 teams cleared Chapters VI, VII or VIII. At the suggested level and gear rank, Halla, Garrick, Kestrel and Liora won all 15 trials across IV–VIII. Five teams without Liora each won all nine of their VI–VIII trials at level 45 with +9 gear.
+
+Level 100 parties with all five equipment slots at +0 lost Chapter VIII in 70 of 70 roster trials. Across ten challenges at levels 45 and 100, four +0 teams won just **2 of 80 fights**, both in Chapter V. They lost all 24 tier 10 dungeon attempts. At the recommended levels and equipment ranks, the same four teams won **11 of 12** tier 10 attempts. They cleared all four XP runs and all four Gold runs, plus three of four Monster Core runs.
+
+All eight individual heroes at level 24 with +5 equipment had more attack and health than their level 100 counterparts with +0 gear. These simulations measure combat outcomes. They do not estimate time spent earning upgrades or human win rates.
+
+| [Chapter VIII with +0 gear](docs/screenshots/rank-zero-finale.jpg) | [Chapter VIII with +9 gear](docs/screenshots/rank-nine-finale.jpg) |
+| :---: | :---: |
+| ![The final defense with starter gear](docs/screenshots/rank-zero-finale.jpg) | ![The final defense with upgraded gear](docs/screenshots/rank-nine-finale.jpg) |
+
+### Browser checks
+
+Two fresh browser Journeys in Chrome covered the ledger, expeditions, roster, tactics, smith, Guildmate Details and tier 10 dungeon warning. Halla also cleared The North Road and earned 6,400 gold, 350 XP and a gear drop on each run.
 
 In a separate Chrome Journey, Halla completed The North Road with 6,400 gold, claimed 150 from Roadwarden and remained at 6,550 after a second click. A full reload and Continue restored the claimed badge and 6,550 balance.
+
+In Chrome, a fresh Journey with Liora and the name Rowan stayed on the opening exchange when Esc was pressed. Advancing the dialogue led to the duel. **Skip Battle** worked while paused and returned to the Necromancer’s dialogue. After a reload during the rescue, **Continue** replayed the Archmage’s spell. A separate village check covered keyboard and click movement, visiting the armory and speaking to Aldren inside The Old Hearth.
