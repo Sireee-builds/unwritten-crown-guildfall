@@ -1,5 +1,16 @@
 # Guildfall patch notes
 
+## Eight beginnings in Willowbrook
+
+- Start a new Journey with any guildmate. Preview all eight portraits, animated stances and skills before confirming. Back cancels the selection without creating a new save.
+- Each starter confronts the Necromancer in their own words. The Archmage calls the chosen hero by name, and that hero wakes in Willowbrook. The original quartet still fights the one-minute duel.
+- Your starter is free. Choosing another hero puts Halla on the roster for 1,800 gold. Other recruitment prices are unchanged. Older saves keep their existing parties.
+- Willowbrook opens the first visit. The sky, mountain ridge, castle, cottages and trees move at different depths. Clouds drift, leaves fall and village windows glow. Later visits cycle through the four soundtrack illustrations before returning to the village. Your audio choice stays saved.
+- The title menu and three-column Credits screen share gold tree borders and animated scenery. The web loader now shows the actual download progress. Browser Exit stops play until you reopen the game.
+- The web game pack is 142.4 MB. All 12 Godot suites passed 79,141 checks, including 384 first battles across all eight starters.
+
+[See the new title menu, starter selection and prologue](README.md).
+
 ## Four songs and a place to save
 
 - **Music** pairs each track with its own title scene. Theme I follows the party on the Road to Aurelis. Theme II shows a cellist at Moonlit Crossing. Festival I brings the village together for Lantern Reel. Festival II follows a flautist at the River Fair.

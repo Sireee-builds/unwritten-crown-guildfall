@@ -9,11 +9,13 @@ After an update, reload with Ctrl+F5. If the link stops responding after a resta
 - Open **Backpack** on a dungeon victory screen, press **I** in the village or open **Armory → Details → Backpack**. Select a drop, choose **Equip**, check the change and confirm. The item goes to its named guildmate, including heroes in reserve. The old item returns to the same backpack space with its precise rank, even if the backpack is full.
 - At **My Home → Manage items**, choose a stored item to equip it directly. Keep one backpack slot free for the old item. If your backpack is full, deposit something first.
 - Each armor piece adds 4% of base health per rank. Individual swaps leave the other two pieces alone. The smith upgrades all three equipped pieces together up to rank 15. Weapon ranks add attack and accessories improve skills.
-- Select **Music** from the title screen or **Help** in the village. Choose one of the four tracks using a click or keys 1–4. Adjust music alone with the volume bar or arrow keys. **Mute all** silences the whole game. **Settings** lets you change music, sound effects and voices independently. The illustration on the title screen follows your choice of track. The browser needs a click or keypress to start playback. The theme and sound settings persist across journeys.
+- Select **Music** from the title screen or **Help** in the village. Choose one of the four tracks using a click or keys 1–4. Adjust music alone with the volume bar or arrow keys. **Mute all** silences the whole game. **Settings** lets you change music, sound effects and voices independently. The matching illustration appears on the title screen. Select **Village scene** to return to the layered village. Each launch advances the background while preserving the audio settings. The browser needs a click or keypress to start playback. The theme and sound settings persist across journeys.
 
 ## Where to begin
 
-- **New Game** begins The Broken Oath. Halla confronts the Necromancer, then Torren, Nyra, Corvin and Liora fight the Fallen Sovereign for one minute. The defeat and rescue are scripted. The fight doesn't cost gold or dungeon attempts. Select a hero with 1–4 or their portrait. Select them when their purple meter is full to use an ultimate. Space pauses the battle.
+- **New Game** lets you choose Halla, Garrick, Kestrel, Edda, Torren, Corvin, Nyra or Liora. Click a portrait or use the arrow keys or **1–8**. Confirm with **Begin** or **Enter**. Returning with **Back** or **Esc** leaves all saves unchanged.
+- Your chosen guildmate starts free with one party slot. Recruit the others with gold. Halla costs 1,800 gold if you choose someone else. Changing the party leader later leaves the starter’s identity intact.
+- In **The Broken Oath**, your starter confronts the Necromancer, then Torren, Nyra, Corvin and Liora fight the Fallen Sovereign for one minute. The defeat and rescue are scripted. The fight doesn't cost gold or dungeon attempts. Select a hero with 1–4 or their portrait. Select them when their purple meter is full to use an ultimate. Space pauses the battle.
 - During dialogue, click or press Space or Enter to reveal a line or advance. **Skip intro** or Esc takes you to Willowbrook. The Archmage appears at level 80. The Sovereign and Sage use the highest-tier sprite sheets in the supplied library.
 - **My Home** in the village takes you to your cottage. Inside, press E or choose **Manage items** to deposit spare loot, retrieve it, sell for gold, or salvage for cores. When your backpack is full, you receive a warning and miss the new gear drop. Your gold, XP and core rewards are unaffected.
 - **Improve house** costs 4,500 then 14,000 gold and raises backpack capacity from 8 to 12 to 16. **Expand chest** costs 2,500 then 8,000 gold and raises storage from 12 to 18 to 24. Equipped gear stays with the guildmate.
@@ -89,19 +91,21 @@ The first click enables browser audio. The story uses written dialogue, characte
 
 ## Automated checks
 
-Use **qa/Run-bots.cmd** to repeat the ten Godot 4.7.2 test suites with isolated test characters. Run **node build-web.cjs** to export **game** into **web**. New equipment art is in **game/art/gear**.
+Use **qa/Run-bots.cmd** to repeat the twelve Godot 4.7.2 test suites with isolated test characters. Run **node build-web.cjs** to export **game** into **web**. New equipment art is in **game/art/gear**.
 
 | Suite | Coverage | Checks |
 | --- | --- | --- |
 | Village | 8 homes, 13 residents, 26 answers, 13 dances, 5 venues, 200 equipment images and 30 purchases | 14,868 |
-| Interface | 146 screen states, hit areas, controls, equipment routing and dungeon entry | 25,562 |
+| Interface | 147 screen states, hit areas, controls, equipment routing and dungeon entry | 25,645 |
+| Starter story | Eight perspectives, speaker portraits, cue timing, rescue and legacy saves | 788 |
+| Starter battles | Recruitment, saved leaders and 384 first quest and chapter battles | 467 |
 | Prologue | 60-second fight and hero orders | 87 |
 | Controls | Auto, Pause, countdown, defeat, scaling, 100 tower layouts and 80 room previews | 21,035 |
 | Campaign | 8 chapters, replay rewards, 17 campaign battles and enemy assets across 50 tower floors | 6,463 |
 | Combat | 225 simulated battles | 2,206 |
 | Home | Save migration, item transfers, upgrades, capacity limits, selling and salvage | 2,558 |
 | Equipment | Dungeon drops, five gear slots, old gear, save compatibility and stat changes | 388 |
-| Title menu | 18 layouts, button bounds, restarts, manual checkpoints, eight Journeys and restore copies | 1,639 |
-| Music | Looping, crossfades, dialogue volume, reloads and controls | 2,505 |
+| Title menu | 21 layouts, button bounds, restarts, manual checkpoints, eight Journeys and restore copies | 1,907 |
+| Music | Looping, crossfades, dialogue volume, reloads and controls | 2,729 |
 
-All ten suites passed in development. The combat simulator uses a simple rotation. Its results do not predict a human player’s win rate.
+All twelve suites passed 79,141 checks in development. The combat simulator uses a simple rotation. Its results do not predict a human player’s win rate.

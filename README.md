@@ -2,35 +2,46 @@
 
 [Patch notes](PATCH_NOTES.md) · [Play guide](QA.md) · [Godot project](game/project.godot)
 
-![Guildfall title menu with the party overlooking the road to Aurelis at sunrise](docs/screenshots/title.jpg)
+![Guildfall title screen at dusk, with an autumn canopy framing the village of Willowbrook](docs/screenshots/title.jpg)
 
-After the Fallen Sovereign betrays the guild, Halla awakens in Willowbrook. Recruit eight guildmates, choose a party of four and lead them across the river to Aurelis. The campaign spans eight chapters, with daily dungeons, monster battles and the Endless Tower.
+Choose one of eight guildmates to challenge the Fallen Sovereign. Each hero has a different reason to break their oath. After the Archmage saves the guild, your hero wakes in Willowbrook and takes on quests to bring the others home. Recruit the remaining seven with gold, build a party of four and lead them across the river to Aurelis. The campaign spans eight chapters, with daily dungeons, monster battles and the Endless Tower.
+
+## Choose your hero
+
+Select **New Game** and click a portrait or use **1–8**. Preview the hero’s abilities, then confirm with **Begin** or **Enter**. **Esc** cancels without creating a Journey.
+
+| Starter selection | The Broken Oath |
+| :---: | :---: |
+| ![Liora and her four skills alongside the full guild](docs/screenshots/starter.jpg) | ![Liora confronting the Necromancer about the captain](docs/screenshots/prologue.jpg) |
 
 ## Title menu
 
-Choose **Music** to change the soundtrack and title illustration together. **Settings** adjusts music, voices and effects separately. **Credits** lists the creator, artwork, engine and typefaces.
+The first visit opens on Willowbrook at dusk. On each new launch the title moves through **Road to Aurelis**, **Moonlit Crossing**, **Lantern Reel** and **River Fair**, then returns to Willowbrook. This changes the scenery while keeping your preferred soundtrack. Choose **Music** to hear a track and see its illustration immediately. **Village scene** restores Willowbrook.
+
+**Settings** adjusts music, voices and effects separately. **Credits** lists the artists, tools, engine and typefaces over the moving landscape. In the browser, **Exit** stops play and offers a way back without closing the tab.
 
 Use **Save Game** on the title screen or press **H** in Willowbrook to save from the Field Guide. Each Journey keeps one manual checkpoint alongside its autosave. **Load Game → Restore copy** opens the checkpoint in a new Journey, leaving the original Journey intact. Browser saves stay in the current browser profile on this device.
 
-| Moonlit Crossing | Load Game |
+| Road to Aurelis | Willowbrook credits |
 | :---: | :---: |
+| ![Heroes and banners on the road to the castle](docs/screenshots/road.jpg) | ![Three-column credits on the village scene](docs/screenshots/credits.jpg) |
+| **Moonlit Crossing** | **Load Game** |
 | ![Continue an existing Journey beside a cellist on the lakeshore](docs/screenshots/continue.jpg) | ![Compare an autosave with a manual checkpoint before restoring](docs/screenshots/load.jpg) |
 | **Lantern Reel** | **River Fair** |
 | ![A fiddler and dancers at the harvest festival](docs/screenshots/lantern.jpg) | ![A flautist and a fox beside the river market](docs/screenshots/river.jpg) |
-| **Settings** | **Credits** |
-| ![Three audio level controls and master mute](docs/screenshots/settings.jpg) | ![Guildfall game credits](docs/screenshots/credits.jpg) |
+| **Settings** | **Music themes** |
+| ![Three audio level controls and master mute](docs/screenshots/settings.jpg) | ![Choose a theme or return to the village scene](docs/screenshots/music.jpg) |
 
 ## Screenshots
 
 | Willowbrook | Campaign route |
 | :---: | :---: |
-| ![Halla beside the fountain in Willowbrook](docs/screenshots/village.jpg) | ![Chapter markers on the road to Aurelis](docs/screenshots/campaign.jpg) |
+| ![Liora beside the fountain in Willowbrook](docs/screenshots/village.jpg) | ![Chapter markers on the road to Aurelis](docs/screenshots/campaign.jpg) |
 | **Guild roster** | **Daily dungeons** |
 | ![Eight guildmates and party slots](docs/screenshots/roster.jpg) | ![Gold, XP and Monster Core dungeon selection](docs/screenshots/dungeons.jpg) |
 | **Endless Tower** | **Home storage** |
 | ![Four guildmates facing the Astral Colossus on floor ten](docs/screenshots/tower.jpg) | ![Backpack, chest and equipment at home](docs/screenshots/storage.jpg) |
-| **Equipment swaps** | **Music themes** |
-| ![Comparing a drop with the item a hero wears](docs/screenshots/equipment.jpg) | ![Music selection with the Lantern Reel scene and volume controls](docs/screenshots/music.jpg) |
+
 
 Select a screenshot for a larger view. The save previews, later tower floors and inventory examples use test parties.
 
@@ -55,7 +66,7 @@ Then open [Guildfall on this computer](http://127.0.0.1:8429/). The server liste
 
 - Walk with **WASD** or click. **M** opens the map and **E** interacts with residents or doors.
 - Switch heroes with **1–4**, cast skills with **Q E R F**, and dodge with **Shift**.
-- Open the backpack with **I** in the village or select **Backpack** after a dungeon win. [Equipping a drop](Updates/Equipped.png) returns the previous item to your bag at its exact rank.
+- Open the backpack with **I** in the village or select **Backpack** after a dungeon win. [Equipping a drop](docs/screenshots/equipment.jpg) returns the previous item to your bag at its exact rank.
 - Choose a [music theme](docs/screenshots/music.jpg) from the title screen or the village Help menu.
 
 See the [play guide and test coverage](QA.md) for upgrades, rewards, controls and game modes.
@@ -66,6 +77,8 @@ The game loads the original JPEG backgrounds directly and caches each texture on
 
 ## Development
 
-The source lives in `game/`. The `qa/` directory contains ten automated suites. With Godot available, run `node run-tests.cjs` from the root. The runner imports assets and uses temporary fixtures for test inventory and audio settings.
+The source lives in `game/`. The `qa/` directory contains twelve automated suites. With Godot available, run `node run-tests.cjs` from the root. The runner imports assets and uses temporary fixtures for test inventory and audio settings.
+
+Development guides used for this update include [dialogue systems](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/dialogue-systems/SKILL.md), [GDScript patterns](https://github.com/alexmeckes/godot-claude-skills) and [Godot testing and exports](https://github.com/Randroids-Dojo/Godot-Claude-Skills).
 
 Font license notices are included for [Cinzel](game/art/fonts/Cinzel-OFL.txt) and [Inter](game/art/fonts/Inter-OFL.txt).
