@@ -29,6 +29,7 @@ var bell_impact=0.0
 var bell_delay=0.0
 var bell_marks=[]
 var bell_rings=0
+var bell_interrupts=0
 var bell_keeper={}
 
 func campaign_objective(index):
@@ -95,6 +96,7 @@ func combat(m,rank=1):
  bell_marks=[]
  bell_keeper={}
  bell_rings=0
+ bell_interrupts=0
  bell_impact=0.0
  if m==BELL_MODE:
   # Borrow the standard campaign formation and team initialization only.
@@ -132,18 +134,41 @@ func _summon_keeper():
  # A geared party can clear it at Chapter VIII. Stronger parties meet a
  # veteran version but retain the advantage from equipment and synergies.
  var extra=clampf(levels/team.size()-21.0,0.0,58.0)
- bell_keeper=init_unit(-1,"ironridge_captain",Vector2(1090,523),175000+extra*3400,2050+extra*17,168)
+ bell_keeper=init_unit(-1,"ironridge_captain",Vector2(1090,523),163000+extra*3400,2050+extra*17,168)
  bell_keeper.boss=true
  bell_keeper.speed=178
  bell_keeper.dir=Vector2.LEFT
  bell_keeper.rad=149
  foes=[bell_keeper]
 
+func _summon_bell_guard():
+ # The Keeper always occupies the first position. A fallen guard frees its
+ # place for a later toll without leaving an ever-growing roster of corpses.
+ for i in range(foes.size()-1,0,-1):
+  if foes[i].hp<=0:foes.remove_at(i)
+ if foes.size()>=3:return
+ var entry=Vector2(1225,369 if bell_rings%2 else 621)
+ var guard=init_unit(-1,"undead_knight",entry,bell_keeper.maxhp*.04,bell_keeper.power*.33,128)
+ guard.speed=211
+ guard.dir=Vector2.LEFT
+ guard.evade_cd=1.25
+ guard.cool=.65
+ foes.append(guard)
+ fx("poisoned_blades",entry-Vector2(0,66),193,.72)
+
 func _bell_tick(d):
  if bell_keeper.is_empty() or bell_keeper.hp<=0:
   bell_marks.clear()
+  bell_impact=0.0
   return
  if bell_impact>0:
+  if bell_keeper.freeze>0:
+   bell_impact=0.0
+   bell_marks.clear()
+   bell_interrupts+=1
+   bell_delay=3.3 if bell_keeper.hp<bell_keeper.maxhp*.5 else 5.2
+   notify("Toll interrupted! No guard was summoned.")
+   return
   bell_impact=maxf(0,bell_impact-d)
   if bell_impact>0:return
   for spot in bell_marks:fx("ground_breaker",spot-Vector2(0,52),266,.68)
@@ -155,11 +180,12 @@ func _bell_tick(d):
      break
   bell_marks.clear()
   bell_rings+=1
+  _summon_bell_guard()
   snd("shockwave",-10)
   bell_delay=3.3 if bell_keeper.hp<bell_keeper.maxhp*.5 else 5.2
  else:
   bell_delay-=d
-  if bell_delay>0:return
+  if bell_delay>0 or bell_keeper.freeze>0:return
   bell_impact=1.65
   for ally in team:
    if ally.hp>0:bell_marks.append(ally.p)
@@ -382,7 +408,11 @@ func battlefield():
  if mode==BELL_MODE and result=="" and not paused:
   var pct=bell_keeper.hp/bell_keeper.maxhp
   var warning=bell_impact>0
-  var caption="Dodge the toll!   %.1f s"%bell_impact if warning else "Keeper   •   %d%%"%ceili(100*pct)
+  var caption="Stun or dodge!   %.1f s"%bell_impact if warning else "Keeper   •   %d%%"%ceili(100*pct)
+  if bell_keeper.hp<=0:
+   var survivors=foes.filter(func(f):return f.hp>0)
+   caption="Defeat the remaining guards" if survivors.size()>0 else "The bell falls silent"
+   for guard in survivors:pct+=guard.hp/guard.maxhp/survivors.size()
   ink(caption,Vector2(793,40),23,RED if warning else LIGHT,true)
   status_meter(520,70,548,15,pct,true)
  if mode==7 and tier==8 and result=="Victory" and not paused:
@@ -471,8 +501,8 @@ func _bell_screen():
  guild_box(Rect2(716,145,790,623),true)
  image_at("chronicle/bell",1111,227,127)
  txt("The Keeper’s Clapper",1111,321,30,GOLD,0,true)
- _chronicle_text("Each toll calls another soul to the crown. Silence the Keeper before he can summon the dead of Northwatch.",785,386,659)
- txt("When the bell swings, dodge away from your position.",1111,510,21,GOLD)
+ _chronicle_text("Each toll raises a fallen guard of Northwatch. Stun the Keeper as the bell swings to stop the toll and prevent the summoning.",785,386,659)
+ txt("If you cannot stop the toll, dodge away from its impact.",1111,510,21,GOLD)
  draw_line(Vector2(795,553),Vector2(1427,553),EDGE,1.4,true)
  txt("Bounty already claimed" if won else "First victory",1111,595,19,SUB)
  if won:txt("Replay for the challenge. No additional rewards.",1111,654,21,LIGHT)

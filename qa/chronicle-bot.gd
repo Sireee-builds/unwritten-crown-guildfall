@@ -139,6 +139,50 @@ func loss_conditions():
  for i in 70:tick()
  check(a.result=="Victory" and a.task_charge==1.0,"manual rescue after wave clears")
 
+func interrupt_and_summon():
+ # Let the Keeper close the distance to a single manually controlled Torren.
+ # Hold the defender invulnerable long enough to observe the guard cap.
+ strong()
+ a.save_data.campaign=6
+ a.save_data.party=[4]
+ a.save_data.owned=[4]
+ a.auto_attack=false
+ a.combat(a.BELL_MODE)
+ a.team[0].inv=999
+ for i in 96:
+  if a.bell_impact>0:break
+  tick()
+ check(a.bell_impact>0 and not a.bell_marks.is_empty(),"bell attack marks active party")
+ await frame()
+ var time_left=a.bell_impact
+ a.paused=true
+ tick()
+ check(a.bell_impact==time_left,"bell attack frozen while paused")
+ a.paused=false
+ a.skill(a.team[0],0)
+ check(a.bell_keeper.freeze>0,"Shield Bash stuns the Keeper")
+ tick()
+ check(a.bell_interrupts==1 and a.bell_impact==0 and a.bell_marks.is_empty(),"stun interrupts a winding bell")
+ check(a.bell_rings==0 and a.foes.size()==1,"a stopped toll cannot summon a guard")
+ for toll in range(1,4):
+  for i in 175:
+   if a.bell_rings==toll:break
+   tick()
+  check(a.bell_rings==toll and a.foes.size()==1+mini(2,toll),"guard limit after toll "+str(toll))
+  for f in a.foes.slice(1):
+   check(f.kind=="undead_knight" and f.hp>0 and a.beasts.has(f.kind),"a living guard joins the battle")
+ await frame()
+ if a.foes.size()!=3:return
+ a.hurt(a.foes[1],a.foes[1].maxhp*2)
+ for i in 175:
+  if a.bell_rings==4:break
+  tick()
+ check(a.bell_rings==4 and a.foes.size()==3 and a.foes.all(func(f):return f.hp>0),"a later toll replaces a slain guard")
+ a.hurt(a.bell_keeper,a.bell_keeper.maxhp*2)
+ for i in 175:tick()
+ check(a.bell_rings==4 and a.bell_impact==0 and a.result=="","kill the remaining guards after the Keeper falls")
+ await frame()
+
 func keeper():
  strong()
  a.save_data.campaign=6
@@ -155,14 +199,7 @@ func keeper():
  a.enter("chronicle")
  await frame()
  click("challenge")
- for j in 58:tick()
- check(a.bell_impact>0 and not a.bell_marks.is_empty(),"bell attack marks active party")
- await frame()
- var time_left=a.bell_impact
- a.paused=true
- tick()
- check(a.bell_impact==time_left,"bell attack frozen while paused")
- a.paused=false
+ check(a.bell_rings==0 and a.bell_interrupts==0 and a.foes.size()==1,"challenge starts without summons")
  if not play():return
  var s=a.save_data
  check(s.campaign==6 and s.tower==before.tower and s.paid==before.paid and s.runs==before.runs,"bell keeps campaign and limits intact")
@@ -208,6 +245,7 @@ func run():
  a.set_process(false)
  await road()
  loss_conditions()
+ await interrupt_and_summon()
  await keeper()
  a.queue_free()
  await process_frame
