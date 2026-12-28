@@ -1,5 +1,39 @@
 extends "res://achievements.gd"
 
+var routines=preload("res://routines.gd").new()
+
+func draw_guildmate(actor,at,player,ratio=1.0):
+ var near=absf(at.x-player.x)<71*ratio and absf(at.y-player.y)<102*ratio
+ var cycle=fposmod(actor.id*.173+age*.76,1.0) if actor.moving else -1.0
+ var tint=Color(1,1,1,.51) if near and at.y>=player.y else Color.WHITE
+ oval(at,42*ratio,11*ratio,Color("09041980"))
+ hero(actor.id,at,actor.dir,"walk" if actor.moving else "stand",cycle,ratio,tint)
+
+func routine_caption(members,offset=Vector2.ZERO,ratio=1.0):
+ if npc_id>=0 or age<until:return
+ var mouse=get_local_mouse_position()
+ for actor in members:
+  var point=actor.p*ratio-offset
+  if not Rect2(point-Vector2(55,155)*ratio,Vector2(110,161)*ratio).has_point(mouse):continue
+  var x=clampf(point.x,207,1393)
+  var y=clampf(point.y-177*ratio,171,710)
+  ink(NAMES[actor.id]+"   •   "+actor.activity,Vector2(x,y),18,GOLD)
+  return
+
+func draw_hall_party():
+ var leader=selected if screen=="shop" else save_data.party[0]
+ var others=routines.hall_members(self).filter(func(member):return member.id!=leader)
+ var actors=others.duplicate()
+ actors.append({"id":leader,"p":hall_pos})
+ actors.sort_custom(func(a,b):return a.p.y<b.p.y)
+ for actor in actors:
+  if actor.id==leader:
+   oval(hall_pos,58,15,Color("1007119f"))
+   ring(hall_pos,64,Color("f3bf67"))
+   hero(leader,hall_pos,hall_dir,"walk" if hall_moving else "stand",walk_cycle() if hall_moving else -1,1.08)
+  else:draw_guildmate(actor,actor.p,hall_pos)
+ routine_caption(others)
+
 const GEAR=["Weapon","Armor","Skill mastery"]
 const MODENAMES=["Practice Arena","Monster Arena","Endless Tower"]
 const HELPLINES=[
@@ -14,6 +48,13 @@ const HELPLINES=[
 var selected=0
 var arena_tab=0
 var nav_origin="village"
+const TOWN_SPEED=245.0
+const ROOM_SPEED=175.0
+
+# The eight-frame walk loops use a slower cadence indoors. Combat retains
+# its own timing for attacks, approaches and dodges.
+func walk_cycle(outside=false):
+ return fposmod(age*(9.2 if outside else 7.2)/8.0,1.0)
 
 func _process(dt):
  if screen=="rest":return
@@ -26,12 +67,14 @@ func _process(dt):
   reset_trips()
  if screen=="intro":intro_update(minf(dt,.4))
  elif screen=="title":at_title+=d
+ if screen in ["village","map","guild","shop","home","estate"]:routines.update(self,d)
  if screen=="village":travel(d)
  if screen=="fight":
   if mode==6 and result=="Victory":tower_next_tick(dt)
   else:update_combat(d)
  if screen=="estate":estate_update(d)
  if screen=="home":home_update(d)
+ if on_hall_floor():hall_update(d)
  queue_redraw()
 func _input(e):
  if e is InputEventMouseMotion and screen in ["title","exit_prompt"]:menu_pointer(e.position)
@@ -69,6 +112,13 @@ func _input(e):
   return
  if screen=="home":
   home_key(k)
+  return
+ if on_hall_floor() and k!=KEY_ESCAPE:
+  if k in [KEY_E,KEY_ENTER,KEY_KP_ENTER]:hall_interact()
+  elif k>=KEY_1 and k<=KEY_4 and k-KEY_1<save_data.party.size():
+   lead(k-KEY_1)
+   if screen=="shop":selected=save_data.party[0]
+  elif k==KEY_G and screen=="guild":ledger_action(["ledger","ledger"])
   return
  if k==KEY_M and screen in ["map","village"]:
   enter("map" if screen=="village" else "village")
@@ -185,6 +235,13 @@ func tap(p):
  if screen=="home":
   home_tap(p)
   return
+ if on_hall_floor() and p.y>=500 and p.y<718:
+  hall_goal=hall_point(p)
+  return
+ if screen=="estate" and not estate_bags and estate_pending=="":
+  if ESTATE_WALK_AREA.has_point(p) and not ESTATE_CHEST_AREA.has_point(p):
+   estate_goal=p.clamp(ESTATE_MIN,ESTATE_MAX)
+   return
  if screen in ["village","map"]:
   for b in buttons:
    if b[0].has_point(p):
@@ -208,6 +265,13 @@ func tap(p):
 func enter(target):
  if screen=="starter" and target!="starter":close_player_name()
  halt_walk()
+ stop_hall_walk()
+ if target=="guild" and screen not in ["shop","ledger","roster","quests","fight"]:
+  hall_pos=Vector2(800,636)
+  hall_dir=Vector2.UP
+ if target=="shop" and (screen!="guild" or hall_station()!=2):
+  hall_pos=Vector2(1245,632)
+  hall_dir=Vector2.UP
  if target in ["roster","shop","quests"] and screen!="fight":
   if screen in ["village","guild","dungeons","arena","campaign"]:nav_origin=screen
   elif screen=="quests" and target=="roster":nav_origin="quests"
@@ -353,6 +417,7 @@ const FORGE_SKILLS=[
  ["Heal the most wounded ally.","Restore health to the whole party.","Revive a fallen ally.","Heal the party with radiant light."]]
 
 func forge_action(a):
+ stop_hall_walk()
  match a[1]:
   "lock":
    if screen=="shop" and forge_page==1 and selected==a[2]:toggle_fitted_lock(selected,a[3])
@@ -505,36 +570,12 @@ func armory():
  if forge_page==1:
   forge_details()
   return
- bg("guild")
- var members=[]
- for id in [6,1,0,2,7,4,3,5]:
-  if id!=selected and not is_away(id):members.append(id)
- var spots=[Vector2(232,638),Vector2(399,611),Vector2(1404,649),Vector2(547,692),Vector2(948,697)]
- var dirs=[Vector2.RIGHT,Vector2.LEFT,Vector2.LEFT,Vector2.RIGHT,Vector2.LEFT]
- for i in spots.size():
-  oval(spots[i],54,12,Color("090511a6"))
-  hero(members[i],spots[i],dirs[i],"stand",-1,1.0)
- var center=Vector2(1254,651)
- oval(center,82,21,Color("ffb34f30"))
- oval(center,63,16,Color("1007119f"))
- ring(center,83+sin(age*3)*1.5,Color("f3bf67"))
- hero(selected,center,Vector2.UP,"stand",-1,1.08)
- for i in 37:
-  var mote=Vector2(75+fposmod(93*i+6*sin(i+age),1430),112+fposmod(i*112-age*19,594))
-  draw_circle(mote,1.4,Color(1,.82,.45,.37+.32*sin(i+age*2)))
+ draw_hall_room()
  btn("Guild Hall" if nav_origin=="guild" else nav_origin.capitalize(),121,50,219,["go",nav_origin])
  btn("Details",335,50,184,["forge","details"],false,52,19)
  outlined("Willowbrook Armory",899,48,34)
  btn("Collection",552,50,218,["forge","collection"],false,52,18)
  wallet()
- var remaining=8-save_data.owned.size()
- var pending=0
- for i in QUESTS.size():
-  if (save_data.quests & (1<<i))==0:pending+=1
- var detail="%d new missions" % pending if pending>1 else ("1 new mission" if pending==1 else "Replay missions")
- guild_sign(308,170,351,"Recruit Guildmates","%d available" % remaining if remaining else "Manage party","ui/icons/item/guild_badge","roster",Rect2(121,209,366,290),false)
- guild_sign(800,152,300,"Mission Board",detail,"codex/achievements/contracts","quests",Rect2(648,200,304,260),false)
- guild_sign(1278,170,299,"Buy Equipment","View "+NAMES[selected]+"’s gear","codex/kit/icons/attack","shop",Rect2(1096,209,378,287),true)
  forge_strip()
 
 func forge_details():
@@ -1049,7 +1090,61 @@ func end_intro():
  way=Vector2.DOWN
  enter("village")
  say(save_data.party[0],"start_1",true)
-# Aurelis hall. The desks and notice board share the village's live destinations.
+# Willowbrook's guild and smith share a floor. Desk signs remain shortcuts.
+const HALL_STOPS=[Vector2(308,540),Vector2(800,540),Vector2(1278,540)]
+const HALL_DESKS=["roster","quests","shop"]
+const HALL_TABLE=Vector2(462,642)
+var hall_pos=Vector2(800,636)
+var hall_dir=Vector2.UP
+var hall_moving=false
+var hall_goal=Vector2.ZERO
+
+func on_hall_floor():
+ return screen=="guild" or (screen=="shop" and forge_page==0)
+
+func stop_hall_walk():
+ hall_goal=Vector2.ZERO
+ hall_moving=false
+
+func hall_point(point:Vector2):
+ var p=point.clamp(Vector2(160,530),Vector2(1350,688))
+ if p.x<HALL_TABLE.x:p.y=minf(p.y,HALL_TABLE.y)
+ return p
+
+func hall_update(d):
+ var before=hall_pos
+ var direction=keys_dir()
+ if direction!=Vector2.ZERO:
+  hall_goal=Vector2.ZERO
+  var p=before+direction*d*ROOM_SPEED
+  if before.y>HALL_TABLE.y:p.x=maxf(p.x,HALL_TABLE.x)
+  hall_pos=hall_point(p)
+ elif hall_goal!=Vector2.ZERO:
+  var next=hall_goal
+  # Take the inside corner when crossing the edge of the map table.
+  if (before.x<HALL_TABLE.x and next.y>HALL_TABLE.y) or (next.x<HALL_TABLE.x and before.y>HALL_TABLE.y):
+   next=HALL_TABLE
+  hall_pos=before.move_toward(next,d*ROOM_SPEED)
+  if hall_pos==hall_goal:hall_goal=Vector2.ZERO
+ hall_moving=before!=hall_pos
+ if hall_moving:hall_dir=before.direction_to(hall_pos)
+
+func hall_station():
+ for j in HALL_STOPS.size():
+  if hall_pos.distance_to(HALL_STOPS[j])<=195:return j
+ return -1
+
+func hall_route(route):
+ return ["forge","details"] if route=="shop" and screen=="shop" else ["go",route]
+
+func hall_interact():
+ var j=hall_station()
+ if j<0:
+  notify("Walk closer to a desk or select its sign.")
+  return
+ hall_dir=Vector2.UP
+ execute(hall_route(HALL_DESKS[j]))
+
 func guild_sign(x,y,w,caption,detail,icon_path,route,hotspot,highlight):
  var r=Rect2(x-w*.5,y-35,w,70)
  var lit=r.has_point(get_local_mouse_position()) or hotspot.has_point(get_local_mouse_position())
@@ -1063,7 +1158,7 @@ func guild_sign(x,y,w,caption,detail,icon_path,route,hotspot,highlight):
  image_at(icon_path,r.position.x+39,y,47)
  txt(caption,x+25,y-11,21,GOLD if highlight or lit else LIGHT,0,true)
  txt(detail,x+25,y+14,16,Color("efcf90"))
- var act=["forge","details"] if route=="shop" and screen=="shop" else ["go",route]
+ var act=hall_route(route)
  mark(r.grow(3),act)
  mark(hotspot,act)
 
@@ -1092,37 +1187,33 @@ func guild_mission_strip():
   draw_polyline(arrow,GOLD,3,true)
   mark(target,["choose",posmod(selected_q+side,QUESTS.size())])
 
-func guild_menu():
+func draw_hall_room():
  bg("guild")
- var leader=save_data.party[0]
- var members=[]
- for id in [6,1,0,2,7,4,3,5]:
-  if id!=leader and not is_away(id):members.append(id)
- var spots=[Vector2(232,638),Vector2(399,611),Vector2(1245,636),Vector2(547,692),Vector2(1060,697)]
- var dirs=[Vector2.RIGHT,Vector2.LEFT,Vector2.UP,Vector2.RIGHT,Vector2.LEFT]
- for i in spots.size():
-  oval(spots[i],54,12,Color("090511a6"))
-  hero(members[i],spots[i],dirs[i],"stand",-1,1.0)
- var center=Vector2(800,636)
- oval(center,82,21,Color("ffb34f30"))
- oval(center,63,16,Color("1007119f"))
- ring(center,83+sin(age*3)*1.5,Color("f3bf67"))
- hero(leader,center,Vector2.UP,"stand",-1,1.08)
+ if hall_goal!=Vector2.ZERO:ring(hall_goal,28,GOLD)
+ draw_hall_party()
  for i in 40:
   var mote=Vector2(75+fposmod(93*i+6*sin(i+age),1430),112+fposmod(i*112-age*19,594))
   draw_circle(mote,1.4,Color(1,.82,.45,.37+.32*sin(i+age*2)))
- btn("Village",141,50,215,["go","village"])
- tree_button("Guild Ledger",414,50,269,61,["ledger","ledger"])
- outlined("Willowbrook Guild Hall",842,48,32)
- wallet()
+ var smith=screen=="shop"
+ var near=hall_station()
  var remaining=8-save_data.owned.size()
  var pending=0
  for i in QUESTS.size():
   if (save_data.quests & (1<<i))==0:pending+=1
  var detail="%d new missions" % pending if pending>1 else ("1 new mission" if pending==1 else "Replay missions")
- guild_sign(308,170,351,"Recruit Guildmates","%d available" % remaining if remaining else "Manage party","ui/icons/item/guild_badge","roster",Rect2(121,209,366,290),false)
- guild_sign(800,152,300,"Mission Board",detail,"codex/achievements/contracts","quests",Rect2(648,200,304,260),true)
- guild_sign(1278,170,299,"Armory","Weapons & armor","codex/kit/icons/attack","shop",Rect2(1096,209,378,287),false)
+ guild_sign(308,170,351,"Recruit Guildmates","%d available" % remaining if remaining else "Manage party","ui/icons/item/guild_badge","roster",Rect2(121,209,366,290),near==0)
+ guild_sign(800,152,300,"Mission Board",detail,"codex/achievements/contracts","quests",Rect2(648,200,304,260),near==1)
+ guild_sign(1278,170,299,"Buy Equipment" if smith else "Armory","View "+NAMES[selected]+"’s gear" if smith else "Weapons & armor","codex/kit/icons/attack","shop",Rect2(1096,209,378,287),near==2)
+ var hint="Approach a desk"
+ if near>=0:hint="E   "+["Recruit Guildmates","Mission Board","View equipment" if smith else "Armory"][near]
+ ink("WASD, arrows or click to walk    •    "+hint+"    •    1–4   Change leader",Vector2(800,880),17,LIGHT)
+
+func guild_menu():
+ draw_hall_room()
+ btn("Village",141,50,215,["go","village"])
+ tree_button("Guild Ledger",414,50,269,61,["ledger","ledger"])
+ outlined("Willowbrook Guild Hall",842,48,32)
+ wallet()
  guild_mission_strip()
 
 
@@ -1256,11 +1347,11 @@ func tick_neighbors(dt):
    continue
   var anchor=pair(town.npc[i])
   var t=fposmod(outdoors_clock+i*3.7,23.0)
-  var amount=clampf((t-1)/4,0,1)-clampf((t-10)/4,0,1)
+  var amount=clampf((t-1)/5.1,0,1)-clampf((t-10)/5.1,0,1)
   var offset=[Vector2(244,0),Vector2(-248,0),Vector2(176,0),Vector2(-297,0),Vector2(-235,0)][i]
   var target=anchor+amount*offset
   var now=outdoor[i].p
-  var next=now.move_toward(target,dt*92)
+  var next=now.move_toward(target,dt*76)
   if not can_stand(next):next=now
   if now.distance_to(next)>.04:
    outdoor[i].act="walk"
@@ -1275,14 +1366,14 @@ func travel(delta):
  if dir!=Vector2.ZERO:
   halt_walk()
   way=dir
-  var dx=dir*delta*421
+  var dx=dir*delta*TOWN_SPEED
   var old=pos
   if can_stand(pos+Vector2(dx.x,0)):pos.x+=dx.x
   if can_stand(pos+Vector2(0,dx.y)):pos.y+=dx.y
   moving=old!=pos
  elif walking_path.size()>0:
   moving=true
-  var distance=delta*480
+  var distance=delta*TOWN_SPEED
   while distance>0 and walking_path.size()>0:
    var dest=walking_path[0]
    var d=pos.distance_to(dest)
@@ -1333,14 +1424,23 @@ func village():
   if p.y>900 and not hover:continue
   if p.y>194:outlined(world_name(k),p.x,maxf(146,y),22 if k.begins_with("home") else 24,GOLD if hover or stop_name==k else LIGHT)
  if goal!=Vector2.ZERO:ring(goal-cam,29,GOLD)
- var order=[0,1,2,3,4,5]
- order.sort_custom(func(a,b):return (pos.y if a==5 else outdoor[a].p.y)<(pos.y if b==5 else outdoor[b].p.y))
- for i in order:
+ var others=routines.town_members(self)
+ var order=[Vector2(pos.y,5)]
+ for i in outdoor.size():order.append(Vector2(outdoor[i].p.y,i))
+ for i in others.size():order.append(Vector2(others[i].p.y,i+6))
+ order.sort()
+ for row in order:
+  var i=int(row.y)
+  if i>=6:
+   var member=others[i-6]
+   var draw_at=member.p-cam
+   if Rect2(-80,85,1760,980).has_point(draw_at):draw_guildmate(member,draw_at,pos-cam,.99)
+   continue
   if i==5:
    var at=pos-cam
    oval(at,50,13,Color("09041999"))
    ring(at,54,GOLD)
-   hero(save_data.party[0],at,way,"walk" if moving else "stand",-1,1.07)
+   hero(save_data.party[0],at,way,"walk" if moving else "stand",walk_cycle(true) if moving else -1,1.07)
    continue
   var pt=outdoor[i].p-cam
   if pt.x<0 or pt.x>1600 or pt.y<100 or pt.y>1000:continue
@@ -1350,6 +1450,7 @@ func village():
  fade_rect(Rect2(0,0,1600,155),"090616bf","09061600")
  fade_rect(Rect2(0,704,1600,196),"09061600","070415f2")
  if npc_id>=0:return
+ routine_caption(others,cam)
  village_overlay()
  var near=nearest_stop()
  if age>=until and npc_id<0:
@@ -1383,6 +1484,10 @@ func town_map():
   var p=outdoor[i].p*MAP_FACTOR+MAP_OFFSET
   draw_villager(i+8,p,.37)
   ink(VILLAGERS[i+8][0],p+Vector2(0,11),15,Color("97e5fb"))
+ var others=routines.town_members(self)
+ for member in others:
+  draw_guildmate(member,MAP_OFFSET+member.p*MAP_FACTOR,MAP_OFFSET+pos*MAP_FACTOR,.32)
+ routine_caption(others,-MAP_OFFSET,MAP_FACTOR)
  var here=MAP_OFFSET+pos*MAP_FACTOR
  ring(here,21,GOLD)
  hero(save_data.party[0],here,way,"stand",-1,.41)
@@ -1435,9 +1540,13 @@ const VILLAGERS=[
 ]
 var home_resident=Vector2(838,448)
 const HOME_DOOR=Vector2(800,768)
+const HOME_MIN=Vector2(480,384)
+const HOME_MAX=Vector2(1135,780)
+const HOME_CLEARANCE=62.0
 var home_index=0
 var home_pos=Vector2.ZERO
 var home_goal=Vector2.ZERO
+var home_steps=PackedVector2Array()
 var home_dir=Vector2.UP
 var home_moving=false
 var home_intent=0
@@ -1486,7 +1595,7 @@ func draw_villager(id,foot:Vector2,scale_factor=1.0,action="idle",go_left=false)
   draw_texture_rect_region(tex("homes/mara_dance"),Rect2(foot-Vector2(80,192)*zoom,cell*zoom),src)
   return
  elif action=="walk":
-  frame=int(age*10+id)%8
+  frame=int(age*6.2+id)%8
  else:
   flip=false
  if frame>=0:source=Rect2(frame*112,id*168,112,168)
@@ -1497,7 +1606,7 @@ func draw_villager(id,foot:Vector2,scale_factor=1.0,action="idle",go_left=false)
 
 func resident_move(dt):
  home_action="idle"
- if home_intent==1 or home_resident.distance_to(home_pos)<161:return
+ if home_goal!=Vector2.ZERO or home_resident.distance_to(home_pos)<161:return
  home_motion=fposmod(home_motion+dt,19.0)
  var target=Vector2(838,448)
  if home_motion>2 and home_motion<7:target.x=685
@@ -1505,7 +1614,7 @@ func resident_move(dt):
  if absf(target.x-home_resident.x)>1.0:
   home_left=target.x<home_resident.x
   home_action="walk"
-  home_resident=home_resident.move_toward(target,dt*74)
+  home_resident=home_resident.move_toward(target,dt*60)
 
 func open_home(id):
  if id<0 or id>=HOME_NAMES.size():return
@@ -1515,60 +1624,83 @@ func open_home(id):
  home_action="idle"
  home_pos=Vector2(783,695)
  home_dir=Vector2.UP
- home_goal=Vector2.ZERO
- home_intent=0
+ stop_home_walk()
  npc_id=-1
- home_moving=false
  enter("home")
  snd("gate",-18)
 
-func home_leave():
+func stop_home_walk():
  home_intent=0
  home_goal=Vector2.ZERO
+ home_steps.clear()
  home_moving=false
+
+func home_leave():
+ stop_home_walk()
  npc_id=-1
  enter("village")
  snd("gate",-19)
+
+func home_clear_point(p:Vector2):
+ p=p.clamp(HOME_MIN,HOME_MAX)
+ if p.distance_to(home_resident)>=HOME_CLEARANCE:return p
+ var away=home_resident.direction_to(p)
+ if away==Vector2.ZERO:away=Vector2.DOWN
+ return home_resident+away*HOME_CLEARANCE
+
+func home_clear_lane(from:Vector2,to:Vector2):
+ var nearest=Geometry2D.get_closest_point_to_segment(home_resident,from,to)
+ return nearest.distance_to(home_resident)>=HOME_CLEARANCE-.01
+
+func home_walk_to(point,intent=0):
+ stop_home_walk()
+ home_goal=home_clear_point(point)
+ home_intent=intent
+ if home_clear_lane(home_pos,home_goal):return
+ # The resident is the only obstacle on the rug. A short detour also lets
+ # the player return to the door from behind the resident at the hearth.
+ var path=AStar2D.new()
+ var points=[home_pos,home_goal]
+ for x in [-76,76]:
+  for y in [-64,76]:points.append(home_resident+Vector2(x,y))
+ for i in points.size():
+  path.add_point(i,points[i])
+  for j in i:
+   if home_clear_lane(points[i],points[j]):path.connect_points(i,j)
+ home_steps=path.get_point_path(0,1)
+ if not home_steps.is_empty():home_steps.remove_at(0)
 
 func home_update(d):
  if npc_id>=0:return
  resident_move(d)
  var direction=keys_dir()
+ var before=home_pos
  if direction!=Vector2.ZERO:
-  home_goal=Vector2.ZERO
-  home_intent=0
+  stop_home_walk()
+  home_pos=home_clear_point(before+direction*ROOM_SPEED*d)
  elif home_goal!=Vector2.ZERO:
-  direction=home_pos.direction_to(home_goal)
- home_moving=direction!=Vector2.ZERO
- if home_moving:
-  home_dir=direction
-  var step=320*d
-  if home_goal!=Vector2.ZERO:step=minf(step,home_pos.distance_to(home_goal))
-  home_pos=(home_pos+direction*step).clamp(Vector2(480,384),Vector2(1135,780))
-  var gap=home_pos-home_resident
-  if gap.length()<62 and home_intent!=2:
-   home_pos=home_resident+gap.normalized()*62
-   if home_goal!=Vector2.ZERO and home_intent==0:home_goal=Vector2.ZERO
- if home_goal!=Vector2.ZERO and home_pos.distance_to(home_goal)<5:
-  home_goal=Vector2.ZERO
-  home_moving=false
+  var next=home_goal if home_steps.is_empty() else home_steps[0]
+  home_pos=before.move_toward(next,ROOM_SPEED*d)
+  if home_pos==next and not home_steps.is_empty():home_steps.remove_at(0)
+ home_moving=not before.is_equal_approx(home_pos)
+ if home_moving:home_dir=before.direction_to(home_pos)
+ if home_pos==home_goal:
   var intent=home_intent
-  home_intent=0
-  if intent==1:npc_talk(home_index)
-  if intent==2:home_leave()
+  stop_home_walk()
+  if intent==1:home_interact()
+  elif intent==2:home_leave()
 
 func home_interact():
  if home_pos.distance_to(home_resident)<195:
   home_dir=home_pos.direction_to(home_resident)
   npc_talk(home_index)
  else:
-  home_intent=1
-  home_goal=(home_resident+home_pos.direction_to(home_resident)*-119).clamp(Vector2(480,384),Vector2(1135,780))
+  home_walk_to(home_resident+home_resident.direction_to(home_pos)*119,1)
 
 func home_key(k):
  if k==KEY_ESCAPE:
   home_leave()
- elif k==KEY_E or k==KEY_ENTER:
+ elif k in [KEY_E,KEY_ENTER,KEY_KP_ENTER]:
   if home_pos.distance_to(HOME_DOOR)<52:home_leave()
   else:home_interact()
  elif k>=KEY_1 and k<=KEY_4:lead(k-KEY_1)
@@ -1577,13 +1709,11 @@ func home_tap(p):
  if Rect2(28,19,228,67).has_point(p):
   home_leave()
  elif Rect2(660,783,280,90).has_point(p):
-  home_intent=2
-  home_goal=HOME_DOOR
+  home_walk_to(HOME_DOOR,2)
  elif Rect2(home_resident-Vector2(102,223),Vector2(204,248)).has_point(p):
   home_interact()
  elif p.y>177:
-  home_intent=0
-  home_goal=p.clamp(Vector2(480,384),Vector2(1135,780))
+  home_walk_to(p)
 
 func home_draw():
  draw_texture_rect(getres("art/homes/home_"+str(home_index)+".jpg"),Rect2(0,0,1600,900),false)
@@ -1599,22 +1729,21 @@ func home_draw():
   btn("Village",142,53,228,["home_leave"])
   var exit_ready=home_pos.distance_to(HOME_DOOR)<52
   btn("E   Leave" if exit_ready else "Leave house",800,834,270,["home_leave"],exit_ready)
-  txt("Click "+VILLAGERS[home_index][0]+" or press E to talk",49,843,18,LIGHT,-1)
+  txt("WASD, arrows or click to walk",49,821,18,LIGHT,-1)
+  txt("Click "+VILLAGERS[home_index][0]+" or press E to talk",49,852,18,SUB,-1)
   txt("1–4   Change leader",1548,843,18,SUB,1)
 
 func home_player():
  oval(home_pos,47,12,Color("08031389"))
  ring(home_pos,49,GOLD)
- hero(save_data.party[0],home_pos,home_dir,"walk" if home_moving else "stand",-1,1.08)
+ hero(save_data.party[0],home_pos,home_dir,"walk" if home_moving else "stand",walk_cycle() if home_moving else -1,1.08)
 
 func npc_talk(id):
  if id<0 or id>=VILLAGERS.size():return
  npc_id=id
  npc_reply=0
  npc_focus=0
- home_moving=false
- home_goal=Vector2.ZERO
- home_intent=0
+ stop_home_walk()
  goal=Vector2.ZERO
  site=-1
  moving=false
@@ -1928,6 +2057,7 @@ func open_pack(after_win=false):
  if screen=="fight" and (result!="Victory" or mode==6):return
  pack_from=screen
  halt_walk()
+ stop_hall_walk()
  screen="pack"
  estate_source=false
  estate_pending=""
@@ -2030,6 +2160,10 @@ func gear_confirm():
  crest_button("kit_equip","Confirm",978,680,278,73,["estate","accept"])
 
 # Willowbrook player residence
+const ESTATE_WALK_AREA=Rect2(473,310,610,341)
+const ESTATE_CHEST_AREA=Rect2(1019,373,248,167)
+const ESTATE_MIN=Vector2(526,408)
+const ESTATE_MAX=Vector2(1034,627)
 var estate_bags=false
 var estate_source=false
 var estate_index=-1
@@ -2062,16 +2196,16 @@ func estate_back():
 
 func estate_update(dt):
  if estate_bags or estate_pending!="":return
- var d=keys_dir()
- if d!=Vector2.ZERO:estate_goal=Vector2.ZERO
+ var direction=keys_dir()
+ var before=estate_pos
+ if direction!=Vector2.ZERO:
+  estate_goal=Vector2.ZERO
+  estate_pos=(before+direction*dt*ROOM_SPEED).clamp(ESTATE_MIN,ESTATE_MAX)
  elif estate_goal!=Vector2.ZERO:
-  if estate_pos.distance_to(estate_goal)<4:estate_goal=Vector2.ZERO
-  else:d=estate_pos.direction_to(estate_goal)
- estate_walk=d!=Vector2.ZERO
- if estate_walk:
-  estate_dir=d
-  var distance=minf(dt*305,estate_pos.distance_to(estate_goal)) if estate_goal!=Vector2.ZERO else dt*305
-  estate_pos=(estate_pos+d*distance).clamp(Vector2(526,433),Vector2(1034,627))
+  estate_pos=before.move_toward(estate_goal,dt*ROOM_SPEED)
+  if estate_pos==estate_goal:estate_goal=Vector2.ZERO
+ estate_walk=estate_pos!=before
+ if estate_walk:estate_dir=before.direction_to(estate_pos)
 
 func estate_key(k):
  if k==KEY_ESCAPE:estate_back()
@@ -2096,9 +2230,9 @@ func estate_action(a):
    estate_index=0 if not estate_items().is_empty() else -1
    estate_walk=false
    estate_goal=Vector2.ZERO
-  "walk":
-   estate_goal=get_local_mouse_position().clamp(Vector2(526,433),Vector2(1034,627))
   "home","chest":
+   estate_walk=false
+   estate_goal=Vector2.ZERO
    if save_data["home_rank" if op=="home" else "chest_rank"]<3:estate_pending=op
   "select":
    estate_source=a[2]
@@ -2153,17 +2287,17 @@ func estate_room():
   oval(Vector2(x,y-4),w*.55,12,Color("12091b95"))
   image_at("estate/storage_trunk_open" if opened else "estate/storage_trunk",x,y-h*.5,w,h)
  var id=save_data.party[0]
+ if estate_goal!=Vector2.ZERO:ring(estate_goal,28,GOLD)
  oval(estate_pos,59,14,Color("10091589"))
- hero(id,estate_pos,estate_dir,"walk" if estate_walk else "stand",-1,1.22)
- mark(Rect2(473,310,541,341),["estate","walk"])
- mark(Rect2(1019,373,248,167),["estate","open"])
+ hero(id,estate_pos,estate_dir,"walk" if estate_walk else "stand",walk_cycle() if estate_walk else -1,1.22)
+ mark(ESTATE_CHEST_AREA,["estate","open"])
  if estate_bags:return
  crest_arrow(Vector2(1144,352+4*sin(age*3)))
  txt("Your Home",800,51,36,LIGHT,0,true)
  txt(["Timber Cottage","Sunlit House","Willowbrook Manor"][level_id-1],800,91,18,GOLD)
  crest_button("home_exit","Village",157,53,245,63,["estate","back"])
  wallet()
- txt("WASD to walk    •    E to open storage    •    1–4 to change leader",800,664,18,LIGHT)
+ ink("WASD, arrows or click to walk    •    E   Storage    •    1–4   Change leader",Vector2(800,664),18,LIGHT)
  for i in 3:
   var x=283+i*517
   panel(Rect2(x-244,696,488,175))
