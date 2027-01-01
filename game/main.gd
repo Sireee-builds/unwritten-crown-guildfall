@@ -48,6 +48,7 @@ const HELPLINES=[
 var selected=0
 var arena_tab=0
 var nav_origin="village"
+var quest_origin="village"
 const TOWN_SPEED=245.0
 const ROOM_SPEED=175.0
 
@@ -273,7 +274,10 @@ func enter(target):
   hall_dir=Vector2.UP
  if target in ["roster","shop","quests"] and screen!="fight":
   if screen in ["village","guild","dungeons","arena","campaign"]:nav_origin=screen
-  elif screen=="quests" and target=="roster":nav_origin="quests"
+  elif screen=="quests" and target=="roster":
+   quest_origin=nav_origin
+   nav_origin="quests"
+  elif target=="quests" and nav_origin=="quests":nav_origin=quest_origin
   elif nav_origin==target:nav_origin="village"
  if target=="village" and screen in ["title","intro","profile","saves"]:hint_until=age+14
  var from_roster=screen=="roster" and target=="shop" and selected in save_data.owned
