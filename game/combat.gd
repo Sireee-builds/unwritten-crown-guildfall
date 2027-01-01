@@ -1128,14 +1128,21 @@ func update_combat(d):
     if sep<87:f.p=(f.p+f.p.direction_to(b.p)*(sep-87)*3*d).clamp(Vector2(130,floor_limit()),Vector2(1360,682))
 func battle_tap(p):
  if paused or result!="":return
- for f in foes:
-  if f.hp>0 and (p-(f.p-Vector2(0,65))).length()<110:
-   focus=f
-   auto_hold=0.0
-   goal=Vector2.ZERO
-   return
- goal=p.clamp(Vector2(134,floor_limit()),Vector2(1360,682))
+ # Several enemies can share the tap radius. Select the body nearest
+ # the pointer, independent of which monster entered the wave first.
  focus=null
+ var best=110.0*110.0
+ for f in foes:
+  if f.hp<=0:continue
+  var distance=p.distance_squared_to(f.p-Vector2(0,65))
+  if distance<best:
+   focus=f
+   best=distance
+ if focus!=null:
+  auto_hold=0.0
+  goal=Vector2.ZERO
+  return
+ goal=p.clamp(Vector2(134,floor_limit()),Vector2(1360,682))
 func draw_fighter(a):
  var is_hero=a.id>=0
  var ally=a in team
