@@ -1438,6 +1438,7 @@ func village():
   if p.y>194:outlined(world_name(k),p.x,maxf(146,y),22 if k.begins_with("home") else 24,GOLD if hover or stop_name==k else LIGHT)
  if goal!=Vector2.ZERO:ring(goal-cam,29,GOLD)
  var others=routines.town_members(self)
+ var near=nearest_stop()
  var order=[Vector2(pos.y,5)]
  for i in outdoor.size():order.append(Vector2(outdoor[i].p.y,i))
  for i in others.size():order.append(Vector2(others[i].p.y,i+6))
@@ -1459,13 +1460,12 @@ func village():
   if pt.x<0 or pt.x>1600 or pt.y<100 or pt.y>1000:continue
   draw_villager(i+8,pt,1.0,outdoor[i].act,outdoor[i].left)
   if pt.y>=265 and npc_id!=i+8:outlined(VILLAGERS[i+8][0],pt.x,pt.y-173,18,GOLD)
-  if npc_id<0 and pos.distance_to(outdoor[i].p)<190:ink("E   Talk",pt-Vector2(0,199),17,LIGHT)
+  if npc_id<0 and near==str(i):ink("E   Talk",pt-Vector2(0,199),17,LIGHT)
  fade_rect(Rect2(0,0,1600,155),"090616bf","09061600")
  fade_rect(Rect2(0,704,1600,196),"09061600","070415f2")
  if npc_id>=0:return
  routine_caption(others,cam)
  village_overlay()
- var near=nearest_stop()
  if age>=until and npc_id<0:
   var line="WASD or click to walk    •    E to interact    •    M for map    •    I for backpack"
   if stop_name!="":line="Walking to "+world_name(stop_name)

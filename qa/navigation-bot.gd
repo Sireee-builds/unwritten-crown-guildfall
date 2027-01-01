@@ -3,6 +3,13 @@ extends SceneTree
 # Follow real menu routes in a temporary party without reading a personal Journey.
 class Trial:
  extends "res://main.gd"
+ var talk_labels=0
+ func ink(s,p,fs,color,fancy=false,width=4):
+  if s=="E   Talk":talk_labels+=1
+  super.ink(s,p,fs,color,fancy,width)
+ func _draw():
+  talk_labels=0
+  super._draw()
  func persist():pass
  func save_path():return "user://guildfall-tests/no-navigation-profile.json"
  func _ready():
@@ -38,6 +45,7 @@ func run():
  test_campaign_pick()
  test_armory_target()
  test_quest_return()
+ await test_street_prompt()
  a.queue_free()
  await process_frame
  print("NAVIGATION checks=",checks," failures=",errors)
@@ -120,3 +128,17 @@ func test_quest_return():
  a.execute(["go","quests"])
  press(KEY_ESCAPE)
  check(a.screen=="village","An unrelated quest visit must not inherit the hall")
+
+func test_street_prompt():
+ a.enter("village")
+ a.save_data.mill=true
+ a.pos=a.BAKEHOUSE_DOOR
+ a.queue_redraw()
+ await process_frame
+ await process_frame
+ check(a.talk_labels==0,"No talk prompt when E will open the bakehouse")
+ a.pos=a.outdoor[0].p
+ a.queue_redraw()
+ await process_frame
+ await process_frame
+ check(a.talk_labels==1,"Show a talk prompt when E will speak to Mara")
