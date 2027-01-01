@@ -70,7 +70,9 @@ func monster_step(f,d):
    if ally.hp<=0 or ally.p.distance_to(f.aim)>=f.rad:continue
    if ally.inv>0:response=NAMES[ally.id]+" evaded a swing during its impact."
    elif ally.guard>0:response=NAMES[ally.id]+" used a guard to soften the blow."
-   else:response=""
+   # A swing can hit several allies. An exposed leader does not cancel a
+   # later guildmate's successful defense against the same blow.
+   else:continue
    break
  super.monster_step(f,d)
  if response!="" and f.cast<=0 and f.act=="attack1":
