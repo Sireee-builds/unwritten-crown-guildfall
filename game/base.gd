@@ -150,12 +150,33 @@ func _ready():
  add_child(voice_bus)
  music_init()
  var slots=ConfigFile.new()
- if slots.load(slots_path())==OK:
+ var indexed=slots.load(slots_path())==OK
+ if indexed:
   journey_count=maxi(1,slots.get_value("slots","count",1))
   journey=clampi(slots.get_value("slots","current",1),1,journey_count)
+ recover_journey_index(indexed)
  profile(false)
  screen="title"
  randomize()
+
+# A failed index write must not hide later saves or let New Game reuse
+# an occupied slot. Match only the exact save and checkpoint filenames.
+func recover_journey_index(indexed):
+ var directory=journey_path(1).get_base_dir()
+ if not DirAccess.dir_exists_absolute(directory):return
+ var suffix=RegEx.create_from_string("[0-9]+$")
+ var last_auto=0
+ for filename in DirAccess.get_files_at(directory):
+  if not filename.ends_with(".json"):continue
+  var number=suffix.search(filename.get_basename())
+  var n=int(number.get_string()) if number else 1
+  if n<1:continue
+  if filename==journey_path(n).get_file():last_auto=maxi(last_auto,n)
+  elif filename!=snapshot_path(n).get_file():continue
+  journey_count=maxi(journey_count,n)
+ if last_auto>0 and (not indexed or not FileAccess.file_exists(journey_path(journey))):
+  journey=last_auto
+
 func choose_journey(n):
  journey=n
  journey_count=maxi(journey_count,n)
