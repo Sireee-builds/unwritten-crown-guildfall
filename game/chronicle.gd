@@ -332,6 +332,7 @@ func _task_line():
  if tier==1:return campaign_objective(0)
  if tier==3:return "Collect iron   •   %d / 2"%(2-task_caches.size())
  if tier==7:
+  if _mission_done():return "Wagon across   •   Clear the road"
   var word="Escort the wagon" if _living_distance(task_at)<=340 else "Return to the wagon"
   return word+"   •   %d%%"%floori(task_charge*100)
  if tier in [4,8]:return "Guard the "+_task_name()+"   •   %d%%"%ceili(100.0*task_hp/task_max_hp)
@@ -339,12 +340,15 @@ func _task_line():
  return {2:"Stand by the scout",5:"Stand in the spring",6:"Stand by the beacon"}[tier]+"   •   %d%%"%floori(task_charge*100)
 
 func _task_hud():
- var fill=task_hp/task_max_hp if _protecting() else task_charge
+ # Health stays visible above the scout and wagon. The top bar tracks the
+ # printed percentage, which is health only on the two defense missions.
+ var defense=tier in [4,8]
+ var fill=task_hp/task_max_hp if defense else task_charge
  if tier==3:fill=(2-task_caches.size())*.5
  var label=_task_line()
  bevel(Rect2(578,100,430,58),8,Color("130f20ef"),EDGE)
  txt(label,793,123,19,LIGHT)
- status_meter(600,141,386,8,fill,not _protecting())
+ status_meter(600,141,386,8,fill,not defense)
 
 func _target_art():
  if tier==1:return

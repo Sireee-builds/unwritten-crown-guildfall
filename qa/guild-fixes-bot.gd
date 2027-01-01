@@ -4,6 +4,14 @@ extends SceneTree
 class Trial:
  extends "res://main.gd"
  var last_save={}
+ var meter=-1.0
+ var objective_progress=false
+ func _draw():
+  if screen=="fight" and mode==7 and tier>1:_task_hud()
+ func status_meter(x,y,w,h,pct,purple=false):
+  meter=pct
+  objective_progress=purple
+  super.status_meter(x,y,w,h,pct,purple)
  func _ready():
   muted=true
   add_child(voice_bus)
@@ -95,6 +103,26 @@ func scout_windup():
  for i in 18:a.update_combat(.05)
  check(a.task_hp<a.task_max_hp and not a._mission_done(),"uncanceled scout attack did no damage")
 
+func objective_meter():
+ for rank in [2,3,4,5,6,7,8]:
+  begin(rank,[0])
+  a.task_charge=.25
+  a.task_hp=a.task_max_hp*.75
+  if rank==3:a.task_caches.pop_front()
+  var defense=rank in [4,8]
+  var expected=.75 if defense else (.5 if rank==3 else .25)
+  a.meter=-1
+  a.queue_redraw()
+  await process_frame
+  await process_frame
+  check(is_equal_approx(a.meter,expected),"bar disagrees with Chapter %d objective (%s)"%[rank,a._task_line()])
+  check(a.objective_progress!=defense,"wrong progress or health color in Chapter "+str(rank))
+  if rank==7:
+   a.task_at.x=a.WAGON_END
+   a.task_charge=1.0
+   a.team[0].p=Vector2(200,400)
+   check(a._mission_done() and not a._task_line().contains("Return"),"complete escort sends party back to wagon")
+
 func run():
  a=Trial.new()
  root.add_child(a)
@@ -102,6 +130,7 @@ func run():
  a.set_process_input(false)
  journal_counter()
  scout_windup()
+ await objective_meter()
  a.queue_free()
  await process_frame
  print("GUILD FIXES checks=",checks," failures=",failures)
