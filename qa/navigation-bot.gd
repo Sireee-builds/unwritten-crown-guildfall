@@ -35,6 +35,7 @@ func run():
  root.add_child(a)
  a.set_process(false)
  test_bakehouse()
+ test_campaign_pick()
  a.queue_free()
  await process_frame
  print("NAVIGATION checks=",checks," failures=",errors)
@@ -56,3 +57,22 @@ func test_bakehouse():
  a.enter("village")
  a.pos=a.outdoor[0].p
  check(a.nearest_stop()=="0","Mara still answers E when she is closer")
+
+func test_campaign_pick():
+ a.save_data.campaign=5
+ a.enter("campaign")
+ check(a.campaign_index==5,"Entering from town offers the next chapter")
+ a.execute(["chapter",1])
+ press(KEY_P)
+ press(KEY_ESCAPE)
+ check(a.screen=="campaign" and a.campaign_index==1,"Change Party should preserve a replay chapter")
+ a.execute(["chapter",7])
+ a.execute(["go","roster"])
+ a.execute(["go","campaign"])
+ check(a.campaign_index==7,"A locked chapter preview survives a roster visit")
+ a.execute(["start",7])
+ check(a.screen=="campaign","A preserved locked preview cannot start a battle")
+ a.enter("village")
+ a.enter("campaign")
+ check(a.campaign_index==5,"A fresh visit still highlights the next chapter")
+ a.enter("village")

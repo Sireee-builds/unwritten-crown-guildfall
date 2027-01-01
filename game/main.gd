@@ -276,10 +276,11 @@ func enter(target):
   elif screen=="quests" and target=="roster":nav_origin="quests"
   elif nav_origin==target:nav_origin="village"
  if target=="village" and screen in ["title","intro","profile","saves"]:hint_until=age+14
+ var returning_to_chapter=target=="campaign" and nav_origin=="campaign" and screen in ["roster","shop"]
  super.enter(target)
  if screen=="estate":estate_open()
  if screen=="shop":forge_page=0
- if screen=="campaign":campaign_index=mini(save_data.campaign,CHAPTERS.size()-1)
+ if screen=="campaign" and not returning_to_chapter:campaign_index=mini(save_data.campaign,CHAPTERS.size()-1)
  reset_day()
  if screen in ["shop","roster"]:selected=save_data.party[0]
  until=0.0
