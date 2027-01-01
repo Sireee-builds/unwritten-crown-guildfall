@@ -1278,8 +1278,11 @@ func route_to(point,k="",person=-1):
   walking_path.append(path[i])
  if walking_path.size()==0:walking_path.append(pos)
  goal=walking_path[-1]
+# The restored stall is an overlay, so its door isn't in the base town data.
+const BAKEHOUSE_DOOR=Vector2(618,1074)
 func visit_stop(k):
- var door=pair(town.sites[k].door)
+ if k=="mill" and not save_data.mill:return
+ var door=BAKEHOUSE_DOOR if k=="mill" else pair(town.sites[k].door)
  route_to(door,k)
 func find_speaker(i):
  var p=outdoor[i].p
@@ -1319,6 +1322,7 @@ func nearest_stop():
   if d<dist:
    target=key
    dist=d
+ if save_data.mill and pos.distance_to(BAKEHOUSE_DOOR)<dist:return "mill"
  return target
 func interact():
  var dest=nearest_stop()
@@ -1329,7 +1333,7 @@ func town_tap(p,full=false):
  var point=(p-MAP_OFFSET)/MAP_FACTOR if full else p+world_cam()
  if full:enter("village")
  if save_data.mill and Rect2(476,765,245,242).has_point(point):
-  route_to(Vector2(618,1074),"mill")
+  visit_stop("mill")
   return
  for j in outdoor.size():
   var feet=outdoor[j].p
