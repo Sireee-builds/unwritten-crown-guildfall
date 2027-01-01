@@ -316,12 +316,8 @@ func credits_screen():
 # Only read profiles when selecting a row. Browsing never switches the live party.
 func read_journey(path):
  if not FileAccess.file_exists(path):return {}
- var data=JSON.parse_string(FileAccess.get_file_as_string(path))
- if not data is Dictionary or not data.get("begun",true):return {}
- var group=data.get("party",[])
- if not group is Array or group.is_empty() or group.size()>4:return {}
- for hero in group:
-  if not (hero is float or hero is int) or int(hero)<0 or int(hero)>=NAMES.size():return {}
+ var data=profile_data(path)
+ if not data.get("begun",true) or not data.has("party"):return {}
  return data
 
 func write_checkpoint(path,data):

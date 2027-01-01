@@ -30,6 +30,7 @@ var save_data={}
 var qa=false
 var journey=1
 var journey_count=1
+var damaged_journey=false
 var screen="village"
 var age=0.0
 var pos=Vector2(1800,1320)
@@ -206,14 +207,54 @@ func set_starter(id:int) -> bool:
  # Only a fresh Journey can choose its free recruit. Changing the party
  # leader later must leave both the founder and purchased slots intact.
  if qa or save_data.get("begun",true) or id<0 or id>=NAMES.size():return false
+ if damaged_journey:
+  # Keep the unreadable slot and its checkpoint available for recovery.
+  choose_journey(journey_count+1)
+  if damaged_journey or save_data.begun:return false
  save_data.starter=id
  save_data.player_name=NAMES[id]
  save_data.party=[id]
  save_data.owned=[id]
  save_data.slots=1
  return true
+
+func save_integer(value):
+ return (value is int or value is float) and value==int(value)
+
+# Both Continue and the checkpoint browser must validate the same fields
+# before indexing arrays. Legacy saves can omit fields added in later builds.
+func profile_data(path):
+ var json=JSON.new()
+ if json.parse(FileAccess.get_file_as_string(path))!=OK:return {}
+ var data=json.data
+ if not data is Dictionary or data.is_empty():return {}
+ if not data.get("day","") is String or not data.get("begun",true) is bool:return {}
+ for key in ["starter","slots","gold","cores","quests","campaign","tower","arena","paid","home_rank","chest_rank"]:
+  if data.has(key) and not save_integer(data[key]):return {}
+ for key in ["owned","party"]:
+  if not data.has(key):continue
+  var group=data[key]
+  if not group is Array or group.is_empty() or group.size()>(4 if key=="party" else NAMES.size()):return {}
+  var seen=[]
+  for id in group:
+   if not save_integer(id) or id<0 or id>=NAMES.size() or id in seen:return {}
+   seen.append(id)
+ for key in ["xp","weapon","armor","talent","helm","boots","runs"]:
+  if not data.has(key):continue
+  var values=data[key]
+  if not values is Array or values.size()!=(3 if key=="runs" else NAMES.size()):return {}
+  if not values.all(save_integer):return {}
+ for key in ["backpack","vault"]:
+  var items=data.get(key,[])
+  if not items is Array:return {}
+  for item in items:
+   if not item is Array or item.size()<3 or not item.all(save_integer):return {}
+   if item[0]<0 or item[0]>=NAMES.size() or item[1]<0 or item[1]>=SLOT_RANK.size() or item[2]<0 or item[2]>=LOOT_GRADE.size():return {}
+ return data
+
 func profile(test):
  qa=test
+ damaged_journey=false
  save_data={"begun":false,"starter":0,"gold":0,"cores":0,"slots":1,"owned":[0],"party":[0],"xp":[0,0,0,0,0,0,0,0],"weapon":[0,0,0,0,0,0,0,0],"armor":[0,0,0,0,0,0,0,0],"talent":[0,0,0,0,0,0,0,0],"quests":0,"campaign":0,"tower":1,"arena":1,"day":"","runs":[0,0,0],"paid":0}
  if qa:
   save_data.gold=200000
@@ -224,8 +265,11 @@ func profile(test):
   save_data.xp.fill(5400)
  var path=save_path()
  if FileAccess.file_exists(path):
-  var loaded=JSON.parse_string(FileAccess.get_file_as_string(path))
-  if loaded is Dictionary:
+  var loaded=profile_data(path)
+  if loaded.is_empty():
+   damaged_journey=true
+   notify("Journey %d could not be read. Check Load Game for a manual save."%journey)
+  else:
    save_data.merge(loaded,true)
    if not loaded.has("begun"):save_data.begun=true
  for k in ["starter","slots","gold","cores","quests","campaign","tower","arena","paid"]:
@@ -248,6 +292,8 @@ func snapshot_path(n):
 func save_path():
  return "user://lab.json" if qa else journey_path(journey)
 func persist():
+ # Initializing daily counters must never overwrite a damaged autosave.
+ if damaged_journey:return
  var f=FileAccess.open(save_path(),FileAccess.WRITE)
  if f:
   f.store_string(JSON.stringify(save_data))

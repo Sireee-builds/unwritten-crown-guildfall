@@ -79,6 +79,44 @@ func recover_slots():
  a.view_journey(3)
  check(a.manual_preview.get("gold")==74,"recovered checkpoint can be previewed")
 
+func damaged_save():
+ await boot("damaged")
+ var path=a.journey_path(1)
+ var checkpoint=a.snapshot_path(1)
+ check(a.write_checkpoint(checkpoint,{"party":[0],"gold":521}),"write backup")
+ check(a.write_checkpoint(path,[]),"write damaged autosave")
+ await boot("damaged")
+ check(not a.save_data.begun,"damaged autosave cannot activate Continue")
+ check(FileAccess.get_file_as_string(path)=="[]","day rollover preserves damaged file")
+ a.execute(["saves"])
+ check(a.manual_preview.get("gold")==521,"valid checkpoint remains accessible")
+ a.execute(["title"])
+ a.execute(["new_game"])
+ a.execute(["begin_journey"])
+ check(a.screen=="intro" and a.journey==2,"New Game gets a fresh slot")
+ check(FileAccess.get_file_as_string(path)=="[]","starting again preserves damaged file")
+ a.view_journey(1)
+ a.load_journey(true)
+ check(a.screen=="village" and a.journey==3 and a.save_data.gold==521,"restore into a separate slot")
+ for patch in [{"party":[2.5]},{"party":[0,0]},{"party":[-1]},{"xp":[180]},{"runs":[]},{"boots":[0]},{"backpack":[[0,3]]},{"vault":[[8,2,1]]},{"gold":"?"}]:
+  var bad={"party":[0],"begun":true}
+  bad.merge(patch,true)
+  check(a.write_checkpoint(checkpoint,bad),"write damaged fixture")
+  check(a.read_journey(checkpoint).is_empty(),"reject broken checkpoint "+str(patch))
+ check(a.write_checkpoint(checkpoint,{"party":[7],"owned":[7],"backpack":[[7,1,3]]}),"write legacy checkpoint")
+ check(not a.read_journey(checkpoint).is_empty(),"legacy three-field items still load")
+
+ await boot("truncated")
+ var broken=FileAccess.open(a.journey_path(1),FileAccess.WRITE)
+ broken.store_string('{"begun":true,')
+ broken.close()
+ await boot("truncated")
+ check(not a.save_data.begun and a.title_actions()[1][1]==["no_journey"],"no Continue on truncated data")
+ check(FileAccess.get_file_as_string(a.journey_path(1))=='{"begun":true,',"parser failure preserves original bytes")
+ check(a.write_checkpoint(a.journey_path(1),{"party":[],"begun":true}),"write broken roster")
+ await boot("truncated")
+ check(not a.save_data.begun and a.save_data.party==[0],"an empty party cannot break the title HUD")
+
 func run():
  var base=OS.get_environment("GUILDFALL_QA_DIR")
  if base.is_empty():base=OS.get_user_data_dir()
@@ -86,6 +124,7 @@ func run():
  var mute=AudioServer.is_bus_mute(0)
  await xp_meter()
  await recover_slots()
+ await damaged_save()
  a.queue_free()
  await process_frame
  AudioServer.set_bus_mute(0,mute)
