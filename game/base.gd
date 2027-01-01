@@ -409,8 +409,10 @@ func village_overlay():
  txt(NAMES[lead],126,40 if named else 49,23 if named else 25,LIGHT,-1,true)
  txt("Lv. "+str(level(lead)),343,40 if named else 48,18,GOLD,1)
  if named:txt(player,235,67,fitted_text_size(player,215,17),SUB)
- bar(134,87,201,15,(save_data.xp[lead]%600)/600.0,Color("4fd4af"))
- txt(str(save_data.xp[lead]%600)+" / 600 XP" if level(lead)<100 else "MAX",234,94,14)
+ var capped=level(lead)>=100
+ var xp=save_data.xp[lead]%600
+ bar(134,87,201,15,1.0 if capped else xp/600.0,Color("4fd4af"))
+ txt("MAX" if capped else str(xp)+" / 600 XP",234,94,14)
  mark(Rect2(20,21,343,98),["go","roster"])
  crest_button("campaign","Campaign",800,49,292,88,["go","campaign"])
  txt("Willowbrook    •    "+("Ch. "+str(save_data.campaign+1) if save_data.campaign<8 else "Cleared"),800,102,19,GOLD)
