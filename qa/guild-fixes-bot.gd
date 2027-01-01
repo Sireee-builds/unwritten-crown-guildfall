@@ -64,12 +64,44 @@ func journal_counter():
   a.enter("campaign")
   check(a.last_save.journal[foe.journal_id].counter!="" and a.last_save.journal[foe.journal_id].counter==entry.counter,"saved journal lost "+defense+" credit")
 
+func scout_windup():
+ # A raider winds up on the scout. The rescue succeeds before the impact.
+ # That old cast cannot become a free attack on whoever helped the scout.
+ begin(2,[0])
+ var raider=a.foes[0]
+ for other in a.foes.slice(1):other.hp=0
+ var hero=a.team[0]
+ hero.p=a.task_at
+ raider.p=a.task_at+Vector2(94,0)
+ raider.cool=0.0
+ a.task_charge=.7
+ a.update_combat(.05)
+ check(raider.get("attacking_target",false) and raider.cast>0,"raider did not target scout")
+ for i in 7:a.update_combat(.05)
+ check(a._mission_done(),"scout was not rescued")
+ check(not raider.get("attacking_target",false),"enemy still targeting rescued scout")
+ var original=hero.hp
+ for i in 10:a.update_combat(.05)
+ check(hero.hp==original,"rescued scout's incoming hit transferred to rescuer")
+ check(a.task_hp==a.task_max_hp,"scout took damage after rescue")
+ for i in 60:a.update_combat(.05)
+ check(hero.hp<original,"raider failed to resume ordinary attacks")
+ # If the party is too late, the scout must still take damage.
+ begin(2,[0])
+ raider=a.foes[0]
+ a.team[0].p=Vector2(310,535)
+ raider.p=a.task_at+Vector2(94,0)
+ raider.cool=0.0
+ for i in 18:a.update_combat(.05)
+ check(a.task_hp<a.task_max_hp and not a._mission_done(),"uncanceled scout attack did no damage")
+
 func run():
  a=Trial.new()
  root.add_child(a)
  a.set_process(false)
  a.set_process_input(false)
  journal_counter()
+ scout_windup()
  a.queue_free()
  await process_frame
  print("GUILD FIXES checks=",checks," failures=",failures)

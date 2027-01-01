@@ -285,6 +285,13 @@ func _mission_tick(d):
  if distance<=176:
   task_charge=minf(1,task_charge+d/(1.15 if tier==2 else 3.0))
   if task_charge>=1:
+   # Clear the scout's pending hits before raiders switch to ordinary
+   # targeting. Otherwise the rescue redirects those blows onto the party.
+   if tier==2:
+    for raider in foes:
+     if raider.get("attacking_target",false):
+      raider.attacking_target=false
+      raider.cast=0.0
    fx("dawnlight",task_at-Vector2(0,60),245,1.12)
    snd("heal",-13)
 
