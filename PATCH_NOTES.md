@@ -1,5 +1,31 @@
 # Guildfall patch notes
 
+## Party, combat and Journey fixes
+
+### Walking and menus
+
+- Press **E** at [Mara’s bakehouse](docs/screenshots/bakehouse-entry.jpg) after repairing the mill. The **Talk** prompt appears only when the key will actually start a conversation.
+- Opening **Armory** from the roster keeps the recruited hero you selected, including a reserve hero. [Liora at the smith](docs/screenshots/reserve-armory.jpg) shows the name and weapon before purchase.
+- **Change Party** preserves the chapter you picked, including replay and locked previews. Entering the map from Willowbrook still selects the next chapter.
+- When you manage a quest party inside the Guild Hall, the Quest Board remembers which door you came through. Back returns you to the hall.
+- The XP bar stays full at level 100.
+
+### Combat and campaign
+
+- Tapping overlapping enemies selects the closest living target under your pointer.
+- A manual dodge travels the same distance at six tested frame rates. Switching heroes no longer cuts its cooldown. A frozen hero cannot waste it, and it cannot carry over into the next wave.
+- Leap, Shadow Step and Thousand Cuts keep any longer invulnerability already in effect. Challenge preserves the remaining duration of a longer guard.
+- Oren’s Journal credits a guard or evasion even when a different guildmate takes the same attack unprotected.
+- In [The Lost Scout](docs/screenshots/auto-combat.jpg), rescuing the scout cancels attacks aimed at the scout. They no longer hit the rescuer instead.
+- The scout and [wagon escort](docs/screenshots/wagon-escort.jpg) objective bars match their progress percentages. Health stays above the protected character or wagon. Completing the crossing stops the return prompt.
+
+### Existing Journeys
+
+- **Load Game** finds autosaves and manual checkpoints even if the Journey list is missing or out of date.
+- A damaged autosave is kept intact during daily resets and New Game. Restore a readable manual checkpoint into a separate Journey from **Load Game**. This protects the original file but cannot recreate progress missing from it.
+
+The [test report](QA.md#automated-checks) covers all 34 suites and 215,000 checks.
+
 ## The Broken Oath and life in Willowbrook
 
 ### Opening story

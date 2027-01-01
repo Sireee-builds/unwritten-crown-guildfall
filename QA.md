@@ -184,10 +184,14 @@ The first click enables browser audio. The story uses written dialogue, characte
 
 ## Automated checks
 
-All **30 suites passed 214,832 checks** in the recorded Godot 4.7.2 run. Run `node run-tests.cjs` from the project root or open **qa/Run-bots.cmd** on Windows. The suites use isolated profiles. Run `node build-web.cjs` separately to refresh the browser build.
+All **34 suites passed 215,000 checks** in the recorded Godot 4.7.2 run. Run `node run-tests.cjs` from the project root or open **qa/Run-bots.cmd** on Windows. The suites use isolated profiles. Run `node build-web.cjs` separately to refresh the browser build.
 
 | Suite | Coverage | Checks |
 | --- | --- | --- |
+| Village and menu navigation | E at the bakehouse, resident prompts, Chapter selection, quest return and reserve hero upgrades | 22 |
+| Combat regressions | Nearest tapped target, dodge timing and overlapping protection | 45 |
+| Quest regressions | Area attacks, journal counter credit, rescue targeting, scout and wagon progress | 34 |
+| Journey recovery | Level cap meter, missing indexes, unreadable saves and restoration to a new slot | 67 |
 | Village | 8 homes, 13 residents, 26 replies, Mara’s 48-frame dance by click and keyboard, 5 venues, 200 equipment images and 30 purchases | 27,466 |
 | Interiors | Keyboard and click movement, indoor speed, desk interactions, all 8 homes and the player cottage | 1,162 |
 | Guildmate routines | All 8 schedules, street and hall routes, spacing and expedition availability | 79,778 |
@@ -221,7 +225,9 @@ All **30 suites passed 214,832 checks** in the recorded Godot 4.7.2 run. Run `no
 
 ### Opening battles and first hires
 
-A separate Auto playtest ran **672 battles**. Each solo mission used all eight level 1 starters with +0 equipment and six fixed seeds each. Each two-hero mission used all 28 possible pairs with three seeds each, in a fixed order per pair. HP is the average percentage left at the end of a battle, including losses. Times are simulated combat seconds.
+In this build, all eight starters won The North Road on Auto in the opening difficulty test. None beat A Stolen Banner alone at level 1. Twelve level 3 pairs cleared it in all twelve trials.
+
+The table below records a separate **672-battle** Auto playtest from before the combat fixes. Each solo mission used all eight level 1 starters with +0 equipment and six fixed seeds each. Each two-hero mission used all 28 possible pairs with three seeds each, in a fixed order per pair. HP is the average percentage left at the end of a battle, including losses. Times are simulated combat seconds.
 
 | Encounter | Team | Wins | Mean HP left | Mean time |
 | --- | --- | ---: | ---: | ---: |
@@ -243,7 +249,7 @@ After first reaching basic attack range in each wave, the solo heroes kept movin
 
 ### Campaign and gear
 
-The campaign test used Auto and one fixed order per four-hero combination. At level 1 with +0 gear, 8 of 70 teams cleared Chapter IV and none cleared Chapter V. At level 10 with +0 gear, none of the 70 teams cleared Chapters VI, VII or VIII. At the suggested level and gear rank, Halla, Garrick, Kestrel and Liora won all 15 trials across IV–VIII. Five teams without Liora each won all nine of their VI–VIII trials at level 45 with +9 gear.
+The campaign test used Auto and one fixed order per four-hero combination. At level 1 with +0 gear, 9 of 70 teams cleared Chapter IV and none cleared Chapter V. At level 10 with +0 gear, none of the 70 teams cleared Chapters VI, VII or VIII. At the suggested level and gear rank, Halla, Garrick, Kestrel and Liora won all 15 trials across IV–VIII. The 6 parties without Liora won 53 of 54 trials in VI–VIII at level 45 with +9 gear.
 
 Level 100 parties with all five equipment slots at +0 lost Chapter VIII in 70 of 70 roster trials. Across ten challenges at levels 45 and 100, four +0 teams won just **2 of 80 fights**, both in Chapter V. They lost all 24 tier 10 dungeon attempts. At the recommended levels and equipment ranks, the same four teams won **11 of 12** tier 10 attempts. They cleared all four XP runs and all four Gold runs, plus three of four Monster Core runs.
 
@@ -254,6 +260,8 @@ All eight individual heroes at level 24 with +5 equipment had more attack and he
 | ![The final defense with starter gear](docs/screenshots/rank-zero-finale.jpg) | ![The final defense with upgraded gear](docs/screenshots/rank-nine-finale.jpg) |
 
 ### Browser checks
+
+In Chrome, a fresh Journey with Liora reached Willowbrook through the opening battle and rescue. Previewing **The Empty Wagon**, pressing **P**, and returning with **Esc** kept Chapter IV selected and locked. Opening **Manage Party** from the Quest Board and pressing **Esc** returned to the contracts.
 
 Two fresh browser Journeys in Chrome covered the ledger, expeditions, roster, tactics, smith, Guildmate Details and tier 10 dungeon warning. Halla also cleared The North Road and earned 6,400 gold, 350 XP and a gear drop on each run.
 

@@ -31,6 +31,12 @@ The **Guild Hall** and **Armory** share one floor. Walk to the left desk to recr
 | ![Willowbrook streets and destinations around the square](docs/screenshots/village-map.jpg) | ![Guildmates walking between the recruitment desk, mission board and smith](docs/screenshots/willowbrook-hall.jpg) |
 | **Armory** | **The Old Hearth** |
 | ![Equipment selection at the right-hand desk](docs/screenshots/armory.jpg) | ![Visit Aldren by his hearth](docs/screenshots/old-hearth.jpg) |
+
+Choose a recruited hero in **Party**, then open **Armory** to upgrade that hero, even if they are in reserve. Check the name under the equipment before buying. After restoring Nell’s mill, walk to the bread stall and press **E** to enter.
+
+| Reserve hero at the smith | Mara’s bakehouse |
+| :---: | :---: |
+| ![Liora’s staff selected while Halla leads the party](docs/screenshots/reserve-armory.jpg) | ![The bakehouse keyboard prompt at the stall](docs/screenshots/bakehouse-entry.jpg) |
 | **Mara at the market** | **Your cottage** |
 | ![Mara dancing near Arena Road](docs/screenshots/mara.jpg) | ![A walkable cottage with backpack, chest and upgrade controls](docs/screenshots/cottage.jpg) |
 
@@ -69,6 +75,10 @@ Press **G** in Willowbrook or select **Guild Ledger** inside the Guild Hall. Sen
 | ![Nell’s repaired mill and Mara’s bread stall](docs/screenshots/mill.jpg) | ![Halla and Corvin fighting beside the scout in Chapter II](docs/screenshots/auto-combat.jpg) |
 
 ## Gear and leveling
+
+The progress bar for [The Lost Scout](docs/screenshots/auto-combat.jpg) and the [wagon escort](docs/screenshots/wagon-escort.jpg) tracks the objective. Look above the scout or wagon for its health. You can change your party without losing your selected chapter.
+
+![Escorting the wagon in Chapter VII with 61% progress](docs/screenshots/wagon-escort.jpg)
 
 Starter gear gives full stat growth through level 5. As heroes level up, improve weapons for attack and head, body and foot armor for health. **Armory → Details** shows where growth slows. Equipping a better item immediately applies more of the levels already earned. Check your party’s average gear rank against the [campaign](docs/screenshots/campaign.jpg) and [dungeon](docs/screenshots/dungeons.jpg) recommendations before fighting.
 
@@ -151,7 +161,7 @@ The game loads the original JPEG backgrounds directly and caches each texture on
 
 ## Development
 
-The source lives in `game/`. The `qa/` directory contains 30 automated suites. With Godot available, run `node run-tests.cjs` from the root. The runner imports assets and uses temporary fixtures for test inventory and audio settings. See the [test results](QA.md#automated-checks) for the opening fights, team progression and equipment comparisons.
+The source lives in `game/`. The `qa/` directory contains 34 automated suites. With Godot available, run `node run-tests.cjs` from the root. The runner imports assets and uses temporary fixtures for test inventory and audio settings. See the [test results](QA.md#automated-checks) for the opening fights, team progression and equipment comparisons.
 
 Development guides used for this update include [dialogue systems](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/dialogue-systems/SKILL.md), [GDScript patterns](https://github.com/alexmeckes/godot-claude-skills) and [Godot testing and exports](https://github.com/Randroids-Dojo/Godot-Claude-Skills).
 
