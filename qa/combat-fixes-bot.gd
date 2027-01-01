@@ -51,10 +51,45 @@ func targeting():
  a.battle_tap(point)
  check(a.focus==null and a.goal==point,"ground click clears focus")
 
+func manual_rolls():
+ for dt in [1.0/120,1.0/60,1.0/30,1.0/24,.05,.07]:
+  prepare([0])
+  var hero=a.team[0]
+  var start=hero.p
+  a.dodge()
+  var elapsed=0.0
+  while elapsed<.31:
+   a.update_combat(dt)
+   elapsed+=dt
+  var travel=start.x-hero.p.x
+  check(absf(travel-990*.18)<.01,"roll dt %.5f moved %.2f px instead of 178.2"%[dt,travel])
+  check(absf(a.dodge_cd-(2.3-elapsed))<.0001,"shared cooldown length")
+  var remaining=a.dodge_cd
+  a.dodge()
+  check(a.dodge_cd==remaining,"repeat input blocked")
+ prepare([0,1])
+ var other=a.team[1]
+ var origin=other.p
+ a.dodge()
+ a.switch_to(1)
+ a.update_combat(.04)
+ check(other.p==origin,"changing leader does not transfer roll")
+ check(absf(a.dodge_cd-2.26)<.0001,"changing leader does not shorten the cooldown")
+ prepare([0])
+ a.team[0].freeze=1
+ a.dodge()
+ check(a.dodge_cd<=0 and a.team[0].inv<=0,"frozen hero does not spend dodge without moving")
+ a.team[0].freeze=0
+ for f in a.foes:f.hp=0
+ a.update_combat(.04)
+ a.dodge()
+ check(a.dodge_cd<=0 and a.team[0].inv<=0,"no delayed roll during wave break")
+
 func run():
  a=Trial.new()
  root.add_child(a)
  targeting()
+ manual_rolls()
  a.queue_free()
  await process_frame
  print("COMBAT FIXES checks=",checks," failures=",failures)

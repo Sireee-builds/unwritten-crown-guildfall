@@ -92,6 +92,7 @@ var next_wave=0.0
 var show_intro=0.0
 var shake=0.0
 var dodge_cd=0.0
+var dodge_left=0.0
 var dodge_dir=Vector2.RIGHT
 var focus=null
 var opponent=1
@@ -233,6 +234,7 @@ func combat(m,rank=1):
  auto_hold=0.0
  shake=0
  dodge_cd=0
+ dodge_left=0.0
  goal=Vector2.ZERO
  team.clear()
  sparks.clear()
@@ -640,7 +642,7 @@ func switch_to(j):
  if j>=team.size() or team[j].hp<=0:return
  if active!=j:
   last_lead=team[active].id
-  dodge_cd=minf(dodge_cd,2.12)
+  dodge_left=0.0
  active=j
  team[j].evade_t=0.0
  team[j].mind=0.0
@@ -649,8 +651,10 @@ func switch_to(j):
  focus=null
  say(team[j].id,"start_2",true)
 func dodge():
- if paused or result!="" or dodge_cd>0:return
+ if paused or result!="" or dodge_cd>0 or next_wave>0:return
  var a=team[active]
+ if a.hp<=0 or a.freeze>0 or not foes.any(func(f):return f.hp>0):return
+ dodge_left=.18
  dodge_dir=keys_dir()
  if dodge_dir==Vector2.ZERO:dodge_dir=-a.dir
  a.inv=max(.47,a.inv)
@@ -868,8 +872,12 @@ func controlled_step(a,d):
   move_unit(a,a.evade_dir,step,790)
   a.evade_t-=step
   return
- if dodge_cd>2.12:
-  move_unit(a,dodge_dir,d,990)
+ # A roll lasts 180 ms. Consume the last fractional frame as well,
+ # independently of the party's cooldown and the hero's Auto evasions.
+ if dodge_left>0:
+  var step=minf(dodge_left,d)
+  move_unit(a,dodge_dir,step,990)
+  dodge_left-=step
   return
  if dir!=Vector2.ZERO:
   goal=Vector2.ZERO
@@ -1092,6 +1100,7 @@ func update_combat(d):
     switch_to(j)
     break
  if not foes.any(func(f):return f.hp>0):
+  dodge_left=0.0
   if next_wave<=0:next_wave=1.03
   next_wave-=d
   if next_wave<=0:
