@@ -85,11 +85,42 @@ func manual_rolls():
  a.dodge()
  check(a.dodge_cd<=0 and a.team[0].inv<=0,"no delayed roll during wave break")
 
+func protection():
+ for slot in [[0,1],[6,0],[6,3]]:
+  prepare([slot[0],4])
+  var jumper=a.team[0]
+  var tank=a.team[1]
+  a.skill(tank,3)
+  check(is_equal_approx(jumper.inv,5.0),"Lion's Bastion protects the party")
+  var start=jumper.p
+  a.skill(jumper,slot[1])
+  var name=a.KIT[jumper.id][slot[1]]
+  check(jumper.p.distance_to(start)>100,name+" actually moves its caster")
+  check(is_equal_approx(jumper.inv,5.0),name+" preserves Lion's Bastion")
+  jumper.inv=maxf(0,jumper.inv-1.0)
+  a.hurt(jumper,70)
+  check(jumper.hp==jumper.maxhp,"still protected one second after "+name)
+  prepare([slot[0]])
+  jumper=a.team[0]
+  a.skill(jumper,slot[1])
+  check(is_equal_approx(jumper.inv,.48),name+" still grants ordinary leap protection")
+ prepare([4,6])
+ var torren=a.team[0]
+ a.skill(a.team[1],2)
+ check(is_equal_approx(torren.guard,5.0),"Smoke protects the party")
+ a.skill(torren,1)
+ check(torren.taunt>0 and is_equal_approx(torren.guard,5.0),"Challenge preserves longer guard")
+ prepare([4])
+ torren=a.team[0]
+ a.skill(torren,1)
+ check(is_equal_approx(torren.guard,4.0),"Challenge retains normal guard without Smoke")
+
 func run():
  a=Trial.new()
  root.add_child(a)
  targeting()
  manual_rolls()
+ protection()
  a.queue_free()
  await process_frame
  print("COMBAT FIXES checks=",checks," failures=",failures)

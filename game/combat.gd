@@ -580,7 +580,7 @@ func skill(a,j,hostile=false):
    if code=="war_cry":a.taunt=4
   elif code=="challenge":
    a.taunt=6
-   a.guard=4
+   a.guard=maxf(a.guard,4.0)
    for f in targets:f.cast=0
   else:
    for f in friends:
@@ -590,7 +590,8 @@ func skill(a,j,hostile=false):
   return
  if code in ["leap","shadow_step","thousand_cuts"]:
   a.p=(at-dir*88).clamp(Vector2(134,floor_limit()),Vector2(1360,682))
-  a.inv=.48
+  # A short dash should never cancel a longer protective effect.
+  a.inv=maxf(a.inv,.48)
  var rad=455 if j==3 else (260 if code in ["whirl","cleave","storm_cloud","arrow_rain","ground_breaker","frost_bottle","fire_bottle"] else 90)
  if code in ["chain_spark","split_arrow"]:rad=650
  var center=a.p if code=="whirl" else at
